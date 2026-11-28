@@ -16,11 +16,12 @@
             </div>
 
             <div class="nav-label">Danh mục Log (4)</div>
-            <div class="nav-item disabled">
+
+            
+            <a href="{{ route('admin.logactkhach') }}" class="nav-item">
                 <span>1. Activity log khách</span>
-                <span class="badge-soon">Chờ làm</span>
-            </div>
-            <a href="{{ route('Admin.index') }}" class="nav-item active">
+            </a>
+            <a href="{{ route('admin.logtrangthai') }}" class="nav-item active">
                 <span>2. Log trạng thái</span>
             </a>
             <div class="nav-item disabled">
@@ -62,7 +63,7 @@
                 </div>
 
                 <section class="panel">
-                    <form action="{{ route('Admin.index') }}" method="GET" class="filter-bar">
+                    <form action="{{ route('admin.logtrangthai') }}" method="GET" class="filter-bar">
                         <select name="loai">
                             <option value="">-- Tất cả loại đối tượng --</option>
                             <option value="DON_HANG" {{ ($loai ?? '') === 'DON_HANG' ? 'selected' : '' }}>DON_HANG</option>
@@ -73,13 +74,13 @@
                             type="text"
                             name="ma"
                             value="{{ $ma ?? '' }}"
-                            placeholder="đang load"
+                            placeholder="Nhập mã đơn hàng hoặc mã giao dịch QR..."
                         >
 
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
-                        <a href="{{ route('Admin.index') }}" class="btn-reset">Xóa lọc</a>
+                        <a href="{{ route('admin.logtrangthai') }}" class="btn-reset">Xóa lọc</a>
 
-                        <a href="{{ route('logs.export', request()->only(['loai', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV </a>
+                        <a href="{{ route('logs.export', request()->only(['loai', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV</a>
                     </form>
 
                     <div class="table-wrap">

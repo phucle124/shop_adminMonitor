@@ -125,8 +125,13 @@ class AuthController extends Controller
         else 
             $KH_Info = KhachHang::where('sdt',$identifier)->first();
 
+
+        
         if( !$KH_Info || !Hash::check($loginReq->matkhau, $KH_Info->matkhau)){
             return back()->withInput($loginReq->only('identifier'))->with('auth_message','Sai thông tin đăng nhập hoặc mật khẩu !');
+        
+            
+
         }
 
         $ten_avatar = $KH_Info->hoten;
