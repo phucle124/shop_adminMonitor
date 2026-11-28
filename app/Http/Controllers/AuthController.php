@@ -206,7 +206,7 @@ class AuthController extends Controller
         ]);
 
         return redirect()
-            ->route('Admin.index')
+            ->route('admin.logtrangthai')
             ->with('success', 'Đăng nhập quản trị viên thành công.');
     }
 

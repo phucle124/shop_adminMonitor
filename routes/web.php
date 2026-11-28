@@ -68,7 +68,6 @@ Route::prefix('admin')->group(function () {
     Route::middleware('admin.auth')->group(function () {
         Route::get('/', [LogTrangThaiController::class, 'adminIndex'])->name('admin.logtrangthai');
         Route::get('/log-act-khach', [LogActivityKhachController::class, 'adminIndex'])->name('admin.logactkhach');
-        Route::get('/index', [LogTrangThaiController::class, 'adminIndex']);
         Route::get('/logs/export', [LogExportController::class, 'export'])->name('logs.export');
     });
     
