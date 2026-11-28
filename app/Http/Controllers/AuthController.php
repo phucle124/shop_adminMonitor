@@ -128,10 +128,13 @@ class AuthController extends Controller
 
         
         if( !$KH_Info || !Hash::check($loginReq->matkhau, $KH_Info->matkhau)){
-            return back()->withInput($loginReq->only('identifier'))->with('auth_message','Sai thông tin đăng nhập hoặc mật khẩu !');
-        
-            
 
+            app(LogActivityKhachController::class)->ghiLogActKhach(
+                $KH_Info->makh,
+                'LOGIN_FAILED',
+            );
+
+            return back()->withInput($loginReq->only('identifier'))->with('auth_message','Sai thông tin đăng nhập hoặc mật khẩu !');
         }
 
         $ten_avatar = $KH_Info->hoten;
@@ -144,6 +147,11 @@ class AuthController extends Controller
             'ma_khach_hang' => $KH_Info->makh,
             'ten_khach_hang' => $KH_Info->hoten,
         ]);
+
+        app(LogActivityKhachController::class)->ghiLogActKhach(
+                session('ma_khach_hang'),
+                'LOGIN_SUCCESS',
+        );
 
         //Chuyển tiếp tới trang mặc định khi Khách hàng đăng nhập/đăng ký thành công
         
