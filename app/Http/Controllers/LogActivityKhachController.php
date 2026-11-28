@@ -89,7 +89,7 @@ class LogActivityKhachController extends Controller
 
         $tongLog      = LogActivityKhach::count();
         $tongLoginSuccess  = LogActivityKhach::where('loai_hanhdong', 'LOGIN_SUCCESSS')->count();
-        $tongLoginFailed = LogActivityKhach::where('loai_doituong', 'LOGIN_FAILED')->count();
+        $tongLoginFailed = LogActivityKhach::where('loai_hanhdong', 'LOGIN_FAILED')->count();
 
         return view('AdminView.index', compact(
             'logs',
