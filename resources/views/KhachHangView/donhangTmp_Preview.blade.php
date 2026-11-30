@@ -153,7 +153,7 @@
                 @php
                     $expiresIso = '';
                     if (!empty($donHang->qr_expires_at)) {
-                        $expiresIso = Carbon::parse($donHang->qr_expires_at)->toIso8601String();
+                        $expiresIso = Carbon\Carbon::parse($donHang->qr_expires_at)->toIso8601String();
                     }
                 @endphp
 
