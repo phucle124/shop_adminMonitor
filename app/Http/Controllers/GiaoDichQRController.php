@@ -258,12 +258,15 @@ class GiaoDichQRController extends Controller
 
                 $paidAt = now('Asia/Ho_Chi_Minh');
 
+                
+                $expiresAt = $qr_created_at->copy()->addMinute(15);
 
                 $updatedRows = DonHang::where('madh', (int) $donHang->madh)->update([
                     'trangthai_donhang'   => 'DA_XAC_NHAN',
                     'trangthai_thanhtoan' => 'DA_THANH_TOAN',
                     'qr_created_at' => $qr_created_at,
-                    'paid_at'             => $paidAt,
+                    'qr_expires_at' => $expiresAt,
+                    'paid_at'       => $paidAt,
                 ]);
 
                 Log::info('[VQR][transactionSync] Đã cập nhật đơn hàng', [

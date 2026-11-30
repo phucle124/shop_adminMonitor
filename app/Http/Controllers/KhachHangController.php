@@ -251,9 +251,7 @@ class KhachHangController extends Controller
                 ]);
             }
 
-
-
-
+            
             session(['madh_cho_thanh_toan' => $donHang->madh]);
             session()->forget('don_hang_tam');
 
