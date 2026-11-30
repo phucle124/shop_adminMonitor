@@ -153,7 +153,7 @@
                 @php
                     $expiresIso = '';
                     if (!empty($donHang->qr_expires_at)) {
-                        $expiresIso = \Illuminate\Support\Carbon::parse($donHang->qr_expires_at)->toIso8601String();
+                        $expiresIso = Carbon::parse($donHang->qr_expires_at)->toIso8601String();
                     }
                 @endphp
 
@@ -264,7 +264,7 @@
                         stopAllTimers();
 
                         if (countdownEl) {
-                            const currentText = (countdownEl.textContent || '').trim();
+                            const currentText = (countdownEl.textContent).trim();
                             const stoppedAt = (currentText && currentText !== '--:--') ? currentText : 'Đã dừng';
                             countdownEl.textContent = `${stoppedAt} (Đã thanh toán)`;
                         }

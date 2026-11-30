@@ -56,7 +56,7 @@ class VietQrAuthController extends Controller
         $qrEndpoint = 'https://api.vietqr.org/vqr/api/qr/generate-customer';
 
                         /***************************Ghi chú****************************/
-        $info = [       //info : NganHanginfo + DonHanginfo + field bắt buộc và optional của vietqr
+        $info = [       //info : NganHanginfo + DonHanginfo + optional của vietqr
             'bankCode'     => $request->input('bankCode', 'BIDV'),
             'bankAccount'  => $request->input('bankAccount', '8910920473'),
             'userBankName' => $request->input('userBankName', 'LE HOANG PHUC'),
@@ -85,9 +85,9 @@ class VietQrAuthController extends Controller
             }
 
             return response()->json([
-                // 'status'       => $response->status(),   //Do Response từ api này có dạng là "data", KO PHẢI là status + message
+                // 'status'       => $response->status(),   //Do Response từ api này có dạng là "data", KO PHẢI là status
                 'message' => 'Tạo mã QR thành công', //message nội bộ
-                'object'       => $response->json() //?? $response->body(),
+                'object'       => $response->json(), // Hứng object trả về
             ], 200);
 
         } catch (Exception $e) {

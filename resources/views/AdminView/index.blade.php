@@ -17,7 +17,7 @@
 
             <div class="nav-label">Danh mục Log (4)</div>
 
-            
+
             <a href="{{ route('admin.logactkhach') }}" class="nav-item">
                 <span>1. Activity log khách</span>
             </a>
@@ -70,12 +70,7 @@
                             <option value="GIAO_DICH_QR" {{ ($loai ?? '') === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO_DICH_QR</option>
                         </select>
 
-                        <input
-                            type="text"
-                            name="ma"
-                            value="{{ $ma ?? '' }}"
-                            placeholder="Nhập mã đơn hàng hoặc mã giao dịch QR..."
-                        >
+                        <input type="text"name="ma"value="{{ $ma ?? '' }}" placeholder="Nhập mã đơn hàng">
 
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
                         <a href="{{ route('admin.logtrangthai') }}" class="btn-reset">Xóa lọc</a>

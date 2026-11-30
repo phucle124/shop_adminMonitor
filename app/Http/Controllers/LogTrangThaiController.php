@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 class LogTrangThaiController extends Controller
 {
 
-    public function ghiLogTrangThai(string $maDoiTuong,string $loaiDoiTuong = 'DON_HANG', ?string $trangThaiDh = null, ?string $trangThaiTt = null
-    ): void {
+    public function ghiLogTrangThai(string $maDoiTuong,string $loaiDoiTuong = 'DON_HANG', ?string $trangThaiDh = null, ?string $trangThaiTt = null): void {
         LogTrangThai::create([
             'ma_doituong'  => $maDoiTuong,
             'loai_doituong' => $loaiDoiTuong,
