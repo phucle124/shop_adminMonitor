@@ -7,7 +7,6 @@ use App\Models\GiaoDichQR;
 use App\Models\SanPham;
 use Carbon\Carbon;
 use Exception;
-use Firebase\JWT\ExpiredException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\Request;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DonHang;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -250,19 +251,6 @@ class KhachHangController extends Controller
                 ]);
             }
 
-            //Giả lập xử lý Timer đếm ngược (Do api môi trường test KHÔNG HỖ TRỢ)
-            if ($qrInfo) {
-                $now = now();
-                $expiresAt = $now->copy()->addMinutes(15);
-
-                $donHang->update([
-                    'qr_created_at' => $now,
-                    'qr_expires_at' => $expiresAt,
-                ]);
-
-                // Ghi đè thay đổi lên record có sẵn => để giao diện popup dùng giá trị mới nhất (metaData)
-                $donHang->refresh();
-            }
 
 
 
@@ -296,8 +284,8 @@ class KhachHangController extends Controller
         return redirect()->route('sanphamIntroduce.index',compact('ten_avatar'))->with('message', 'Đơn hàng đã hủy. Bạn được chuyển về trang "Products"');
     }
 
-    // Trong KhachHangController
-    public function kiemTraTrangThaiDonHang($madh) {
+
+    public function kiemTraTrangThaiDonHang($madh){
 
         $maKhachHang = session('ma_khach_hang');
         if (!$maKhachHang) {
@@ -312,18 +300,22 @@ class KhachHangController extends Controller
             return response()->json(['found' => false], 404);
         }
 
+        $nowVN_TZ = Carbon::now('Asia/Ho_Chi_Minh');
         $isExpired = false;
+
         if (
             (string) $donHang->trangthai_thanhtoan !== 'DA_THANH_TOAN'
             && !empty($donHang->qr_expires_at)
-            && now()->greaterThan($donHang->qr_expires_at)
         ) {
-            $isExpired = true;
-            if ((string) $donHang->trangthai_donhang !== 'DA_HUY') {
-                DonHang::where('madh', (int) $donHang->madh)->update([
-                    'trangthai_donhang' => 'DA_HUY',
-                ]);
-                $donHang->refresh();
+            $expiresAt = Carbon::parse($donHang->qr_expires_at, 'Asia/Ho_Chi_Minh');
+            if ($nowVN_TZ->greaterThan($expiresAt)) {
+                $isExpired = true;
+                if ((string) $donHang->trangthai_donhang !== 'DA_HUY') {
+                    DonHang::where('madh', (int) $donHang->madh)->update([
+                        'trangthai_donhang' => 'DA_HUY',
+                    ]);
+                    $donHang->refresh();
+                }
             }
         }
 
