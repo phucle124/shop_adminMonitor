@@ -157,18 +157,17 @@
                 </div>
 
                 @php
-                    
 
+                    $qrCreatedAt = null;
+                    $qrExpiresAt = null;
+                    
                     if(!empty($donHang->qr_created_at)){
-                        $qrCreatedAt = Carbon\Carbon::parse($donHang->qr_created_at, 'Asia/Ho_Chi_Minh');
+                        $qrCreatedAt = Carbon\Carbon::parse($donHang->qr_created_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
                     }
                     
                     if (!empty($donHang->qr_expires_at)) {
-                        $qrExpiresAt = Carbon\Carbon::parse($donHang->qr_expires_at, 'Asia/Ho_Chi_Minh');
+                        $qrExpiresAt = Carbon\Carbon::parse($donHang->qr_expires_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
                     }
-
-                    $qrCreatedText = $qrCreatedAt?->format('d/m/Y H:i:s');
-                    $qrExpiresText = $qrExpiresAt?->format('d/m/Y H:i:s');
                     
                 @endphp
 
