@@ -73,7 +73,7 @@ class QuanTriVienController extends Controller
 
         return [
             'from' => Carbon::createFromTimestamp($tgianThen,'Asia/Ho_Chi_Minh'),
-            'to' => $tgianThen,
+            'to' => $tgianNow,
         ];
     }
 
