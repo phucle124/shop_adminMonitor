@@ -28,12 +28,12 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && npm run build
 
 # Cấu hình Apache trỏ vào public/
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     TZ=Asia/Ho_Chi_Minh
 
-    
+
 
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
     && echo "date.timezone=${TZ}" > /usr/local/etc/php/conf.d/timezone.ini
