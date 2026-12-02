@@ -260,16 +260,19 @@ class KhachHangController extends Controller
 
             return view('KhachHangView.donhangTmp_Preview', compact('donhang', 'donHang', 'donhangtmp_KH', 'donhangtmp_SP', 'qrInfo', 'qrLink', 'open_qr_modal'))->with('open_qr_modal', true);
         
-            } catch (\Exception $e) {
+        } catch (\Exception $e) {
+
             Log::error('Lỗi gọi/kích hoạt môđun buyNow từ xacNhanDatHang đến KhachHangController', [
                 'message' => $e->getMessage(),
                 'makh'    => $maKhachHang,
                 'masp'    => $masp,
             ]);
 
-            return redirect()->back()->with('error', $e->getMessage() ?: 'Không thể xác nhận đặt hàng.');
+            return redirect()->back()->with('error', 'không thể đặt hàng');
         }
     }
+
+
 
     public function HuyDatHang()
     {

@@ -112,24 +112,30 @@
                 </h2>
 
                 <div style="line-height: 1.65; margin-bottom: 14px; font-size: 14px; color: #334155;">
-                    <div><strong>Mã đơn hàng:</strong> {{ $donHang->madh }}</div>
-                    <div>
-                        <strong>Tổng tiền:</strong>
-                        <span style="color: #2563eb; font-weight: bold;">
-                            {{ number_format((float) ($qrInfo['amount'] ?? $donHang->tongtien), 0, ',', '.') }} đ
-                        </span>
-                    </div>
-                    <div><strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}</div>
-                    <div><strong>Trạng thái đơn hàng:</strong> {{ $donHang->trangthai_donhang }}</div>
+                <div><strong>Mã đơn hàng:</strong> {{ $donHang->madh }}</div>
 
-                    @if (!empty($qrInfo))
-                        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 10px 0;">
-                        <div><strong>Ngân hàng:</strong> {{ $qrInfo['bankName'] ?? '' }} ({{ $qrInfo['bankCode'] ?? '' }})</div>
-                        <div><strong>Số tài khoản:</strong> {{ $qrInfo['bankAccount'] ?? '' }}</div>
-                        <div><strong>Chủ tài khoản:</strong> {{ $qrInfo['userBankName'] ?? '' }}</div>
-                        <div><strong>Nội dung CK:</strong> {{ $qrInfo['content'] ?? (string) $donHang->madh }}</div>
-                    @endif
-                </div>
+            <div>
+                <strong>Tổng tiền:</strong>
+                <span style="color: #2563eb; font-weight: bold;">
+                    {{ number_format((float) ($qrInfo['amount'] ?? $donHang->tongtien), 0, ',', '.') }} đ
+                </span>
+            </div>
+
+            <div><strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}</div>
+            <div><strong>Trạng thái đơn hàng:</strong> {{ $donHang->trangthai_donhang }}</div>
+
+            <div><strong>Thời điểm tạo QR:</strong> {{ $qrCreatedText ?? '--' }}</div>
+            <div><strong>Hết hạn QR (15 phút):</strong> {{ $qrExpiresText ?? '--' }}</div>
+
+            @if (!empty($qrInfo))
+                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 10px 0;">
+
+                <div><strong>Ngân hàng:</strong> {{ $qrInfo['bankName'] ?? '' }} ({{ $qrInfo['bankCode'] ?? '' }})</div>
+                <div><strong>Số tài khoản:</strong> {{ $qrInfo['bankAccount'] ?? '' }}</div>
+                <div><strong>Chủ tài khoản:</strong> {{ $qrInfo['userBankName'] ?? '' }}</div>
+                <div><strong>Nội dung CK:</strong> {{ $qrInfo['content'] ?? (string) $donHang->madh }}</div>
+            @endif
+        </div>
 
                 <div style="text-align: center; padding: 16px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; margin-bottom: 14px;">
                     @if (!empty($qrLink))
@@ -151,16 +157,26 @@
                 </div>
 
                 @php
-                    $expiresIso = '';
-                    if (!empty($donHang->qr_expires_at)) {
-                        $expiresIso = Carbon\Carbon::parse($donHang->qr_expires_at)->toIso8601String();
+                    use Carbon\Carbon;
+
+
+                    $qrCreatedText = null;
+                    $qrExpiresText = null;
+
+                    if(!empty($donHang->qr_created_at)){
+                        $qrCreatedText = Carbon::parse($donHang->qr_created_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
                     }
+                    
+                    if (!empty($donHang->qr_expires_at)) {
+                        $qrExpiresText = Carbon::parse($donHang->qr_expires_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
+                    }
+                    
                 @endphp
 
                 <div id="qrPaymentPanel"
-                     data-status-url="{{ route('khachhang.donhang.trang-thai', ['madh' => $donHang->madh]) }}"
-                     data-expires-at="{{ $expiresIso }}"
-                     style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                    data-status-url="{{ route('khachhang.donhang.trang-thai', ['madh' => $donHang->madh]) }}"
+                    data-expires-at="{{ $qrExpiresAt?->toIso8601String() }}"
+                    style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
 
                     <div style="font-size: 13px; color: #334155; margin-bottom: 10px;">
                         <div><strong>Thời gian còn lại:</strong> <span id="qrCountdown">--:--</span></div>
@@ -205,172 +221,118 @@
         </div>
 
         <script>
+                        
             document.addEventListener('DOMContentLoaded', function () {
-            const panel = document.getElementById('qrPaymentPanel');
-            if (!panel) return;
 
-            const statusUrl = panel.dataset.statusUrl;
-            const expiresAtRaw = panel.dataset.expiresAt;
-            const countdownEl = document.getElementById('qrCountdown');
-            const statusTextEl = document.getElementById('liveOrderStatusText');
-            const checkBtn = document.getElementById('btnCheckPaymentStatus');
+                const panel = document.getElementById('qrPaymentPanel');
+                if (!panel) return;
 
-            const testCallbackForm = document.getElementById('formTestVqrCallback');
-            const testCallbackBtn = document.getElementById('btnTestVqrCallback');
+                const statusUrl = panel.dataset.statusUrl;
+                const countdownEl = document.getElementById('qrCountdown');
+                const statusTextEl = document.getElementById('liveOrderStatusText');
+                const checkBtn = document.getElementById('btnCheckPaymentStatus');
+                const testForm = document.getElementById('formTestVqrCallback');
+                const testBtn = document.getElementById('btnTestVqrCallback');
 
-            let pollTimer = null;
-            let countdownTimer = null;
-            let isFinished = false;
+                let expiresAt = new Date(panel.dataset.expiresAt).getTime();
+                let finished = false;
+                let expiredChecked = false;
 
-            function stopAllTimers() {
-                if (pollTimer !== null) {
-                    clearInterval(pollTimer);
-                    pollTimer = null;
-                }
-                if (countdownTimer !== null) {
-                    clearInterval(countdownTimer);
-                    countdownTimer = null;
-                }
-            }
+                // Countdown
+                function countdown() {
+                    if (finished || !expiresAt || isNaN(expiresAt)) return;
 
-            function formatCountdown(targetTime) {
-                const diffMs = targetTime - Date.now();
-                if (diffMs <= 0) return '00:00';
-                const totalSec = Math.floor(diffMs / 1000);
-                const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-                const secs = String(totalSec % 60).padStart(2, '0');
-                return `${mins}:${secs}`;
-            }
+                    let time = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
 
-            async function checkStatus(manual = false) {
-                if (isFinished && !manual) return;
+                    countdownEl.textContent =
+                        `${String(Math.floor(time / 60)).padStart(2, '0')}:` +
+                        `${String(time % 60).padStart(2, '0')}`;
 
-                try {
-                    if (manual && checkBtn && checkBtn.style.display !== 'none') {
-                        checkBtn.disabled = true;
-                        checkBtn.textContent = 'Đang kiểm tra thanh toán...';
+                    if (time === 0 && !expiredChecked){ 
+                        expiredChecked = true;
+                        checkStatus();
                     }
+                }
 
-                    const res = await fetch(statusUrl, {
+                // Kiểm tra trạng thái đơn hàng
+                function checkStatus() {
+                    if (finished) return;
+
+                    fetch(statusUrl, {
                         headers: { 'Accept': 'application/json' }
+                    })
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => {
+                        if (!data) return;
+
+                        if (data.qr_expires_at) {
+                            expiresAt = new Date(data.qr_expires_at).getTime();
+                        }
+
+                        if (data.trangthai_thanhtoan === 'DA_THANH_TOAN') {
+                            finished = true;
+                            countdownEl.textContent += ' (Đã thanh toán)';
+                            statusTextEl.textContent = 'Đã thanh toán thành công!';
+                            checkBtn.style.display = 'none';
+                            testBtn.style.display = 'none';
+                        }
+                        else if (data.is_expired || data.trangthai_donhang === 'DA_HUY') {
+                            finished = true;
+                            countdownEl.textContent = '00:00 (Hết hạn)';
+                            statusTextEl.textContent = 'Mã QR đã hết hạn hoặc đơn hàng đã bị hủy.';
+                            checkBtn.disabled = true;
+                            testBtn.disabled = true;
+                        }
                     });
-                    if (!res.ok) return;
-
-                    const data = await res.json();
-                    if (!data.found) return;
-
-                    if (data.trangthai_thanhtoan === 'DA_THANH_TOAN') {
-                        isFinished = true;
-                        stopAllTimers();
-
-                        if (countdownEl) {
-                            const currentText = (countdownEl.textContent).trim();
-                            const stoppedAt = (currentText && currentText !== '--:--') ? currentText : 'Đã dừng';
-                            countdownEl.textContent = `${stoppedAt} (Đã thanh toán)`;
-                        }
-
-                        if (statusTextEl) {
-                            statusTextEl.innerHTML = `<strong style="color:#059669;">Đã thanh toán thành công!</strong> (Lúc: ${data.paid_at || 'vừa xong'})`;
-                        }
-                        if (checkBtn) checkBtn.style.display = 'none';
-                        if (testCallbackBtn) testCallbackBtn.style.display = 'none';
-                        return;
-                    }
-
-                    if (data.is_expired || data.trangthai_donhang === 'DA_HUY') {
-                        isFinished = true;
-                        stopAllTimers();
-
-                        if (countdownEl) countdownEl.textContent = '00:00 (Hết hạn)';
-                        if (statusTextEl) {
-                            statusTextEl.innerHTML = `<strong style="color:#dc2626;">Mã QR đã quá 15 phút, đơn hàng đã chuyển sang DA_HUY.</strong>`;
-                        }
-                        if (checkBtn) checkBtn.disabled = true;
-                        if (testCallbackBtn) testCallbackBtn.disabled = true;
-                        return;
-                    }
-                } finally {
-                    if (manual && checkBtn && checkBtn.style.display !== 'none' && !isFinished) {
-                        checkBtn.disabled = false;
-                        checkBtn.textContent = 'Tôi đã chuyển khoản — Kiểm tra trạng thái';
-                    }
                 }
-            }
 
-            if (expiresAtRaw && countdownEl) {
-                const targetTime = new Date(expiresAtRaw).getTime();
-                if (!Number.isNaN(targetTime)) {
-                    const updateCountdown = () => {
-                        if (isFinished) {
-                            stopAllTimers();
-                            return;
-                        }
-                        const formatted = formatCountdown(targetTime);
-                        countdownEl.textContent = formatted;
-                        if (formatted === '00:00') {
-                            checkStatus(false);
-                        }
-                    };
-                    updateCountdown();
-                    countdownTimer = setInterval(updateCountdown, 1000);
-                }
-            }
+                // Kiểm tra thủ công
+                checkBtn.addEventListener('click', checkStatus);
 
-            window.addEventListener('pageshow', function (event) {
-                if (event.persisted) {
-                    if (isFinished) {
-                        stopAllTimers();
-                    } else {
-                        checkStatus(false);
-                    }
-                }
+                // Test callback VietQR
+                testForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    if (finished) return;
+
+                    testBtn.disabled = true;
+                    testBtn.textContent = 'Đang gọi test callback...';
+
+                    fetch(testForm.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': testForm.querySelector('[name="_token"]').value,
+                            'Accept': 'application/json'
+                        },
+                        body: new FormData(testForm)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'SUCCESS') {
+                            checkStatus();
+                        } else {
+                            statusTextEl.textContent = data.message || 'Test callback thất bại.';
+                        }
+                    })
+                    .catch(() => {
+                        statusTextEl.textContent = 'Lỗi kết nối khi gọi test callback.';
+                    })
+                    .finally(() => {
+                        if (!finished) {
+                            testBtn.disabled = false;
+                            testBtn.textContent = 'Test Callback VietQR (SUCCESS)';
+                        }
+                    });
+                });
+
+                // Khởi chạy
+                countdown();
+                setInterval(countdown, 1000);
+                checkStatus();
+                setInterval(checkStatus, 5000);
+
             });
 
-            if (checkBtn) {
-                checkBtn.addEventListener('click', () => checkStatus(true));
-            }
-
-            if (testCallbackForm && testCallbackBtn) {
-                testCallbackForm.addEventListener('submit', async function (e) {
-                    e.preventDefault();
-                    if (isFinished) return;
-
-                    testCallbackBtn.disabled = true;
-                    testCallbackBtn.textContent = 'Đang gọi test callback...';
-
-                    try {
-                        const formData = new FormData(testCallbackForm);
-                        const res = await fetch(testCallbackForm.action, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': formData.get('_token'),
-                                'Accept': 'application/json'
-                            },
-                            body: formData
-                        });
-
-                        const data = await res.json();
-                        if (res.ok && data.status === 'SUCCESS') {
-                            await checkStatus(true);
-                        } else if (statusTextEl) {
-                            statusTextEl.innerHTML = `<strong style="color:#dc2626;">Test callback thất bại: ${data.message || res.status}</strong>`;
-                        }
-                    } catch (err) {
-                        if (statusTextEl) {
-                            statusTextEl.innerHTML = `<strong style="color:#dc2626;">Lỗi kết nối khi gọi test callback.</strong>`;
-                        }
-                    } finally {
-                        if (!isFinished && testCallbackBtn && testCallbackBtn.style.display !== 'none') {
-                            testCallbackBtn.disabled = false;
-                            testCallbackBtn.textContent = 'Test Callback VietQR (SUCCESS)';
-                        }
-                    }
-                });
-            }
-
-            checkStatus(false);
-            pollTimer = setInterval(() => checkStatus(false), 5000);
-        });
         </script>
     @endif
 </body>

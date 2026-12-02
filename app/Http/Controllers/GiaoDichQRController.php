@@ -6,6 +6,7 @@ use App\Models\DonHang;
 use App\Models\GiaoDichQR;
 use App\Models\SanPham;
 use Carbon\Carbon;
+use DateTime;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -90,8 +91,8 @@ class TransactionResponseObject{
 }
 
 /*Chiều từ VietQR đổ về*/
-class GiaoDichQRController extends Controller
-{
+class GiaoDichQRController extends Controller{
+
     public function transactionSync(Request $request){
 
         $secretKey    = (string) (env('VIETQR_JWT_SECRET') ?: 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA');
@@ -205,6 +206,7 @@ class GiaoDichQRController extends Controller
 
 
                 if (!empty($donHang->qr_expires_at) && now()->greaterThan($donHang->qr_expires_at)) {
+                    
                     DonHang::where('madh', (int) $donHang->madh)->update([
                         'trangthai_donhang' => 'DA_HUY',
                     ]);
@@ -216,7 +218,7 @@ class GiaoDichQRController extends Controller
                     throw new \Exception('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
                 }
 
-                //Convert timestamp từ (ms) sang (date)
+                
 
 
                 $soTienFloat  = (float) $amount;
@@ -249,26 +251,22 @@ class GiaoDichQRController extends Controller
                 }
 
 
-                //Convert timestamp từ (ms) sang (date)
                 
-                $date_converted_ms = Carbon::createFromTimestampMs($transactionTime, 'Asia/Ho_Chi_Minh');
-                $qr_created_at = $date_converted_ms;
-
-                //Lấy Now theo TZ Việt Nam
+                
+           
 
                 $paidAt = now('Asia/Ho_Chi_Minh');
-
-                
-                $expiresAt = $qr_created_at->copy()->addMinute(15);
 
                 $updatedRows = DonHang::where('madh', (int) $donHang->madh)->update([
                     'trangthai_donhang'   => 'DA_XAC_NHAN',
                     'trangthai_thanhtoan' => 'DA_THANH_TOAN',
-                    'qr_created_at' => $qr_created_at,
-                    'qr_expires_at' => $expiresAt,
-                    'paid_at'       => $paidAt,
-                ]);
 
+                    //Được cập nhật ở getCustomer (ngay khi có được mã QR)
+                    // 'qr_created_at'       => $qr_created_at,
+                    // 'qr_expires_at'       => $qr_expires_at,
+
+                    'paid_at'              => $paidAt,
+                ]);
                 Log::info('[VQR][transactionSync] Đã cập nhật đơn hàng', [
                     'madh'         => (int) $donHang->madh,
                     'updated_rows' => $updatedRows,
@@ -342,6 +340,26 @@ class GiaoDichQRController extends Controller
         }
     }
 
+
+
+    public function capNhat_QR_Time(int $orderId): array{
+
+        $qrCreatedAt = now('Asia/Ho_Chi_Minh');
+        $qrExpiresAt = $qrCreatedAt->copy()->addMinutes(15);
+
+        DonHang::where('madh', $orderId)->update([
+            'qr_created_at' => $qrCreatedAt,
+            'qr_expires_at' => $qrExpiresAt,
+        ]);
+
+        return [
+            'qr_created_at' => $qrCreatedAt,
+            'qr_expires_at' => $qrExpiresAt,
+        ];
+    }
+
+
+
     private function validateToken(string $token, string $secretKey, string $algo): bool{
         try {
             JWT::decode($token, new Key($secretKey, $algo));
@@ -404,11 +422,9 @@ class GiaoDichQRController extends Controller
                 ], 200);
             }
 
-            $errCode = (string) (
+            $errCode = (
                 $body['message']
                 ?? $body['errorReason']
-                ?? data_get($body, 'data.message')
-                ?? ('HTTP_' . $response->status())
             );
 
             return response()->json([

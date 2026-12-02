@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DonHang;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -83,6 +84,13 @@ class VietQrAuthController extends Controller
                     'object'       => $response->json() //?? $response->body(),
                 ], $response->status());    //status code từ VietQR
             }
+
+            /*Lấy để cập nhật ngay vào db và js => phục vụ timer đếm ngược*/
+
+            $OrderID = $request->input('orderId');
+            app(GiaoDichQRController::class)->capNhat_QR_Time($OrderID);
+
+            /**/
 
             return response()->json([
                 // 'status'       => $response->status(),   //Do Response từ api này có dạng là "data", KO PHẢI là status
