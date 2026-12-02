@@ -21,22 +21,26 @@ class LogTrangThaiController extends Controller
     public function adminIndex(Request $request){
         
         $loai = $request->input('loai');
-        $ma   = (string) $request->input('ma');
+        $ma = $request->input('ma');
 
-        $logs = app(QuanTriVienController::class)->dataTheoKhungGio( $request, 'log_trangthai')
-            ->when(in_array($loai, ['DON_HANG', 'GIAO_DICH_QR'], true), function ($q) use ($loai) {
-                $q->where('loai_doituong', $loai);
-            })
-            ->when($ma !== '', function ($q) use ($ma) {
-                $q->where('ma_doituong', 'like', '%' . $ma . '%');
-            })
-            ->orderByDesc('created_at')
+        $logs = app(QuanTriVienController::class)
+            ->dataTheoKhungGio($request, 'log_trangthai');
+
+        if (in_array($loai, ['DON_HANG', 'GIAO_DICH_QR'], true)) {
+            $logs->where('loai_doituong', $loai);
+        }
+
+        if ($ma != '') {
+            $logs->where('ma_doituong', 'like', "%$ma%");
+        }
+
+        $logs = $logs->orderByDesc('created_at')
             ->orderByDesc('malog_tt')
             ->paginate(10)
             ->withQueryString();
 
-        $tongLog      = LogTrangThai::count();
-        $tongDonHang  = LogTrangThai::where('loai_doituong', 'DON_HANG')->count();
+        $tongLog = LogTrangThai::count();
+        $tongDonHang = LogTrangThai::where('loai_doituong', 'DON_HANG')->count();
         $tongGiaoDich = LogTrangThai::where('loai_doituong', 'GIAO_DICH_QR')->count();
 
         return view('AdminView.index', compact(

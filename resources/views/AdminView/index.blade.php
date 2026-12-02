@@ -71,7 +71,7 @@
                         </select>
 
                         <select name="khunggio" onchange="window.location.href='{{ route('khunggio.statistic') }}?giatri=' + this.value">
-                            <option value="" disabled>-- Tất cả khung giờ --</option>
+                            <option value="">-- Tất cả khung giờ --</option>
                             <option value="12">Trong 12h</option>
                             <option value="24">Trong 24h</option>
                         </select>
