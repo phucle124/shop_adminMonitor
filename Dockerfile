@@ -1,6 +1,6 @@
 FROM php:8.4-apache
 
-# Cài các PHP extensions, tzdata và Node.js (LTS) cần thiết
+# Cài các dependencies
 RUN apt-get update && apt-get install -y \
     git unzip zip libzip-dev curl ca-certificates gnupg tzdata \
     libpng-dev libjpeg62-turbo-dev \
