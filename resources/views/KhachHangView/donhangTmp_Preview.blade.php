@@ -52,7 +52,7 @@
         <h1>Xem Lại Đơn Hàng Tạm Thời</h1>
 
         @if (session('error'))
-            <div class="alert alert-danger" style="padding: 10px 14px; margin-bottom: 14px; background: #fee2e2; color: #991b1b; border-radius: 6px;">
+            <div class="alert alert-danger" style="color: #991b1b; border-radius: 6px;">
                 {{ session('error') }}
             </div>
         @endif
@@ -183,11 +183,7 @@
                         </div>
                     </div>
 
-                    <button type="button"
-                            id="btnCheckPaymentStatus"
-                            style="width: 100%; padding: 10px 14px; background: #0f172a; color: #ffffff; font-weight: 600; font-size: 14px; border: 0; border-radius: 8px; cursor: pointer;">
-                        Tôi đã chuyển khoản — Kiểm tra trạng thái
-                    </button>
+                    
 
                     <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
                         
