@@ -183,7 +183,7 @@
                         </div>
                     </div>
 
-                    
+                    <p id="paymentStatusMessage"></p>
 
                     <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
                         
@@ -222,7 +222,7 @@
                 const statusUrl = panel.dataset.statusUrl;
                 const countdownEl = document.getElementById('qrCountdown');
                 const statusTextEl = document.getElementById('liveOrderStatusText');
-                const checkBtn = document.getElementById('btnCheckPaymentStatus');
+                const statusMessage = document.getElementById('paymentStatusMessage');
                 const testForm = document.getElementById('formTestVqrCallback');
                 const testBtn = document.getElementById('btnTestVqrCallback');
 
@@ -265,21 +265,21 @@
                             finished = true;
                             countdownEl.textContent += ' (Đã thanh toán)';
                             statusTextEl.textContent = 'Đã thanh toán thành công!';
-                            checkBtn.style.display = 'none';
+                            statusMessage.style.display = 'none';
                             testBtn.style.display = 'none';
                         }
                         else if (data.is_expired || data.trangthai_donhang === 'DA_HUY') {
                             finished = true;
                             countdownEl.textContent = '00:00 (Hết hạn)';
                             statusTextEl.textContent = 'Mã QR đã hết hạn hoặc đơn hàng đã bị hủy.';
-                            checkBtn.disabled = true;
+                            statusMessage.disabled = true;
                             testBtn.disabled = true;
                         }
                     });
                 }
 
                 // Kiểm tra thủ công
-                checkBtn.addEventListener('click', checkStatus);
+                statusMessage.addEventListener('click', checkStatus);
 
                 // Test callback VietQR
                 testForm.addEventListener('submit', function (e) {
