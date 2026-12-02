@@ -30,6 +30,14 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
 # Cấu hình Apache trỏ vào public/
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
+    TZ=Asia/Ho_Chi_Minh
+
+    
+
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
+    && echo "date.timezone=${TZ}" > /usr/local/etc/php/conf.d/timezone.ini
+
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
     /etc/apache2/sites-available/*.conf \
     /etc/apache2/apache2.conf \
