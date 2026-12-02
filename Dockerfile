@@ -1,8 +1,8 @@
 FROM php:8.4-apache
 
-# Cài các PHP extensions và Node.js (LTS) cần thiết
+# Cài các PHP extensions, tzdata và Node.js (LTS) cần thiết
 RUN apt-get update && apt-get install -y \
-    git unzip zip libzip-dev curl ca-certificates gnupg \
+    git unzip zip libzip-dev curl ca-certificates gnupg tzdata \
     libpng-dev libjpeg62-turbo-dev \
     libfreetype6-dev libicu-dev \
     && mkdir -p /etc/apt/keyrings \
@@ -27,17 +27,13 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && if [ -f package-lock.json ]; then npm ci; else npm install; fi \
     && npm run build
 
-# Cấu hình Apache trỏ vào public/
-
-
+# Cấu hình Apache trỏ vào public/ và múi giờ container/PHP
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     TZ=Asia/Ho_Chi_Minh
 
-
-
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone \
-    && echo "date.timezone=${TZ}" > /usr/local/etc/php/conf.d/timezone.ini
+    && echo "date.timezone=${TZ}" > /etc/local/etc/php/conf.d/timezone.ini
 
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
     /etc/apache2/sites-available/*.conf \
