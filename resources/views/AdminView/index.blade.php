@@ -38,7 +38,7 @@
             <header class="topbar">
                 <h1 class="topbar-title">Log trạng thái (Đơn hàng & Giao dịch QR)</h1>
                 <div class="topbar-right">
-                    <span>Quản trị: <strong>{{ session('admin_ten', 'Admin') }}</strong></span>
+                    <span>Quản trị: <strong>{{ session('admin_ten') }}</strong></span>
                     <form action="{{ route('admin.logout') }}" method="POST" style="margin: 0;">
                         @csrf
                         <button type="submit" class="btn-logout">Đăng xuất</button>
@@ -65,9 +65,15 @@
                 <section class="panel">
                     <form action="{{ route('admin.logtrangthai') }}" method="GET" class="filter-bar">
                         <select name="loai">
-                            <option value="">-- Tất cả loại đối tượng --</option>
+                            <option value="" disabled>-- Tất cả loại đối tượng --</option>
                             <option value="DON_HANG" {{ ($loai ?? '') === 'DON_HANG' ? 'selected' : '' }}>DON_HANG</option>
                             <option value="GIAO_DICH_QR" {{ ($loai ?? '') === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO_DICH_QR</option>
+                        </select>
+
+                        <select name="khunggio" onchange="window.location.href='{{ route('khunggio.statistic') }}?giatri=' + this.value">
+                            <option value="" disabled>-- Tất cả khung giờ --</option>
+                            <option value="12">Trong 12h</option>
+                            <option value="24">Trong 24h</option>
                         </select>
 
                         <input type="text"name="ma"value="{{ $ma ?? '' }}" placeholder="Nhập mã đơn hàng">

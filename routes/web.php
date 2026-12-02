@@ -7,6 +7,7 @@ use App\Http\Controllers\KhachHangController;
 use App\Http\Controllers\LogActivityKhachController;
 use App\Http\Controllers\LogExportController;
 use App\Http\Controllers\LogTrangThaiController;
+use App\Http\Controllers\QuanTriVienController;
 use App\Http\Controllers\SanPhamController;
 use App\Http\Controllers\VietQrAuthController;
 use Illuminate\Support\Facades\Route;
@@ -68,6 +69,8 @@ Route::prefix('admin')->group(function () {
     Route::middleware('admin.auth')->group(function () {
         Route::get('/', [LogTrangThaiController::class, 'adminIndex'])->name('admin.logtrangthai');
         Route::get('/log-act-khach', [LogActivityKhachController::class, 'adminIndex'])->name('admin.logactkhach');
+
+        Route::get('khung-gio', [QuanTriVienController::class,'khungGioTuyChon'])->name('khunggio.statistic');
         Route::get('/logs/export', [LogExportController::class, 'export'])->name('logs.export');
     });
     

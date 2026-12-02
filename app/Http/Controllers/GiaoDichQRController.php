@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\DonHang;
 use App\Models\GiaoDichQR;
 use App\Models\SanPham;
-use Carbon\Carbon;
-use DateTime;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;

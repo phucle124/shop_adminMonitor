@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LogTrangThai;
+use App\Models\QuanTriVien;
 use Illuminate\Http\Request;
 
 class LogTrangThaiController extends Controller
@@ -22,7 +23,7 @@ class LogTrangThaiController extends Controller
         $loai = $request->input('loai');
         $ma   = (string) $request->input('ma');
 
-        $logs = LogTrangThai::query()
+        $logs = app(QuanTriVienController::class)->dataTheoKhungGio( $request, 'log_trangthai')
             ->when(in_array($loai, ['DON_HANG', 'GIAO_DICH_QR'], true), function ($q) use ($loai) {
                 $q->where('loai_doituong', $loai);
             })
