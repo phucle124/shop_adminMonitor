@@ -183,16 +183,8 @@
                         </div>
                     </div>
 
-                    <button type="button"
-                            id="btnCheckPaymentStatus"
-                            style="width: 100%; padding: 10px 14px; background: #0f172a; color: #ffffff; font-weight: 600; font-size: 14px; border: 0; border-radius: 8px; cursor: pointer;">
-                        Tôi đã chuyển khoản — Kiểm tra trạng thái
-                    </button>
+                    <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
 
-                    <form id="formTestVqrCallback"
-                          action="{{ route('vqr.callback.test') }}"
-                          method="POST"
-                          style="margin-top: 8px;">
                         @csrf
                         <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount'] ?? '' }}">
                         <input type="hidden" name="content" value="{{ $qrInfo['content'] ?? (string) $donHang->madh }}">
