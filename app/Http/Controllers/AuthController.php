@@ -71,24 +71,29 @@ class AuthController extends Controller
 
         $identifier = (string) $request->input('identifier');
         $plainPassword = (string) $request->input('matkhau');
-        $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL);
+        $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false;
 
         $email = $isEmail ? $identifier : null;
+        $sdt = $isEmail ? null : $identifier;
 
-
-        if($isEmail !== false) $email = $identifier;
-        else $sdt = $identifier;
-        
-
-        // Kiểm tra tài khoản đã tồn tại theo email hoặc sđt
-        $existingUser = KhachHang::where('email', $email)->orWhere('sdt', $sdt)->first();
+        // Kiểm tra tài khoản đã tồn tại theo đúng loại định danh đã nhập
+        $existingUser = KhachHang::where(function ($query) use ($email, $sdt) {
+            if ($email !== null) {
+                $query->where('email', $email);
+            }
+            if ($sdt !== null) {
+                $query->orWhere('sdt', $sdt);
+            }
+        })->first();
 
         if ($existingUser) {
+            $message = ($email !== null && $existingUser->email === $email)
+                ? 'Email này đã được dùng'
+                : 'Số điện thoại này đã được dùng';
+
             return back()
                 ->withInput($request->except('matkhau'))
-                ->with('auth_message', $existingUser->email === $email
-                    ? 'Email này đã được dùng'
-                    : 'Số điện thoại này đã được dùng');
+                ->with('auth_message', $message);
         }
 
         $province = $provinceService->findProvinceByCode((int) $request->input('province_code'));
