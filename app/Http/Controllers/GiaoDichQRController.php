@@ -93,9 +93,9 @@ class GiaoDichQRController extends Controller{
 
     public function transactionSync(Request $request){
 
-        $secretKey    = (string) (env('VIETQR_JWT_SECRET') ?: 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA');
-        $algo         = (string) (env('VIETQR_JWT_TYPE') ?: 'HS512');
-        $bypassVerify = filter_var(env('VIETQR_BYPASS_TOKEN_VERIFY', true), FILTER_VALIDATE_BOOLEAN);
+        $secretKey    = (string) (env('VIETQR_JWT_SECRET'));
+        $algo         = (string) (env('VIETQR_JWT_TYPE'));
+        
 
         $authHeader = (string) (
             $request->header('Authorization')
@@ -106,24 +106,9 @@ class GiaoDichQRController extends Controller{
         );
 
         $token    = preg_match('/^Bearer\s+(.+)$/i', $authHeader, $m) ? trim($m[1]) : '';
-        $jwtParts = $token !== '' ? explode('.', $token) : [];
 
-        Log::info('[VQR][transactionSync] Raw auth check', [
-            'auth_header_length' => strlen($authHeader),
-            'auth_header_sample' => substr($authHeader, 0, 45),
-            'token_length'       => strlen($token),
-            'jwt_parts_count'    => count($jwtParts),
-            'bypass_verify'      => $bypassVerify,
-        ]);
 
-        if ($token === '' || !preg_match('/^Bearer\s+.+$/i', $authHeader)) {
-            return $this->respondWithError(
-                new ErrorResponse(true, 'INVALID_AUTH_HEADER', 'Authorization header is missing or invalid', null),
-                401
-            );
-        }
-
-        if (!$bypassVerify && !$this->validateToken($token, $secretKey, $algo)) {
+        if (!$this->validateToken($token, $secretKey, $algo)) {
             return $this->respondWithError(
                 new ErrorResponse(true, 'INVALID_TOKEN', 'Invalid or expired token', null),
                 401
@@ -163,13 +148,6 @@ class GiaoDichQRController extends Controller{
                 }
 
                 $amount  = (int) ($data['amount'] ?? $callback->amount ?? 0);
-
-                Log::info('[VQR][transactionSync] Raw content từ VietQR', [
-                    'content_raw' => $rawContent,
-                    'orderId_raw' => $rawOrderId,
-                    'orderId_int' => $orderId,
-                ]);
-
                 $transType       = strtoupper((string) ($data['transType'] ?? $callback->transType ?? 'C'));
                 $bankAccount     = (string) ($data['bankaccount'] ?? $callback->bankaccount);
                 $transactionId   = (string) ($data['transactionid'] ?? $callback->transactionid ?? '');
@@ -247,10 +225,6 @@ class GiaoDichQRController extends Controller{
 
                     throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
                 }
-
-
-                
-                
            
 
                 $paidAt = now('Asia/Ho_Chi_Minh');
@@ -265,11 +239,7 @@ class GiaoDichQRController extends Controller{
 
                     'paid_at'              => $paidAt,
                 ]);
-                Log::info('[VQR][transactionSync] Đã cập nhật đơn hàng', [
-                    'madh'         => (int) $donHang->madh,
-                    'updated_rows' => $updatedRows,
-                    'paid_at'      => (string) $paidAt,
-                ]);
+
 
                 // Trừ tồn kho sản phẩm theo từng dòng chitiet_donhang
                 foreach ($donHang->chitiet_donhangs as $chiTiet) {
@@ -323,14 +293,8 @@ class GiaoDichQRController extends Controller{
             );
 
             return response()->json($res, 200);
+            
         } catch (\Exception $e) {
-            Log::error('Lỗi xử lý transactionSync VietQR', [
-                'message' => $e->getMessage(),
-                'orderId' => (string) ($callback->orderId ?? ''),
-                'file'    => $e->getFile(),
-                'line'    => $e->getLine(),
-            ]);
-
             return $this->respondWithError(
                 new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null),
                 400
