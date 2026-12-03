@@ -37,7 +37,7 @@ class SanPhamController extends Controller
         $dssp3 = SanPham::where('loaisp', 'AI')->get();
        
 
-        return view('KhachHangView.productSpecial', compact('dssp3'));
+        return view('KhachHangView.productAI', compact('dssp3'));
     }
 
     /**
