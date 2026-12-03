@@ -68,17 +68,12 @@
                             <option value="LOGIN_FAILED" {{ ($loai ?? '') === 'LOGIN_FAILED' ? 'selected' : '' }}>LOGIN_FAILED</option>
                         </select>
 
-                        <input
-                            type="text"
-                            name="ma"
-                            value="{{ $ma ?? '' }}"
-                            placeholder="Nhập mã khách hàng..."
-                        >
+                        <input type="text" name="ma" value="{{ $ma ?? '' }}" placeholder="Nhập mã khách hàng">
 
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
                         <a href="{{ route('admin.logactkhach') }}" class="btn-reset">Xóa lọc</a>
 
-                        <a href="{{ route('logs.export', array_merge(request()->only(['loai', 'ma', 'from', 'to']), ['nguon' => 'activity_khach'])) }}" class="btn-filter">Xuất CSV</a>
+                        <a href="{{ route('logs.export', request()->only(['loai', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV</a>
                     </form>
 
                     <div class="table-wrap">

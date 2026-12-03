@@ -60,26 +60,18 @@
     <h1 class="page-title" style="color: #E4E4E4;">Phân Khúc Chuyên Dụng</h1>
 
     <div class="product-grid">
-        <!-- Sản phẩm 1 -->
-        <div class="product-card">
-            <img class="product-img" src="" >
-            <h2 class="tensp">Thiết Bị Chuyên Dụng A</h2>
-            <p class="don-gia">12.500.000 đ</p>
-        </div>
+       
+        @foreach ($dssp2 as $sp)
+            <div class="product-card">
+                <a href="{{ route('sanpham.show', ['masp' => $sp->masp]) }}">
+                    <img class="product-img" src="{{ asset('storage/' . $sp->hinh) }}" >
+                    <h2 class="tensp">{{ $sp->tensp }}</h2>
+                    <p class="don-gia">{{ $sp->dongia }}</p>
+             
+                </a>
+            </div>
+        @endforeach
 
-        <!-- Sản phẩm 2 -->
-        <div class="product-card">
-            <img class="product-img" src="" >
-            <h2 class="tensp">Thiết Bị Chuyên Dụng B</h2>
-            <p class="don-gia">18.000.000 đ</p>
-        </div>
-
-        <!-- Sản phẩm 3 -->
-        <div class="product-card">
-            <img class="product-img" src="" >
-            <h2 class="tensp">Thiết Bị Chuyên Dụng C</h2>
-            <p class="don-gia">25.000.000 đ</p>
-        </div>
     </div>
 </body>
 </html>

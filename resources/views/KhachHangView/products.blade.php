@@ -76,7 +76,7 @@
                 </a>
             </div>
             <div class="product-card">
-                <a href="/">
+                <a href="{{ route('sanpham3.index') }}">
                     <img class="img-ai" src="{{ asset('storage/images/typeAI.svg') }}" alt="">
                     <p class="typeAI-title">Tích hợp AI</p>
                 </a>

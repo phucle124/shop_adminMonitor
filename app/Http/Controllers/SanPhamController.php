@@ -10,33 +10,34 @@ class SanPhamController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        //Getall Data + Trả về View Giao diện sanpham.index
+    public function index(){
 
-        $ten_avatar = session('ten_khach_hang');
-        return view('KhachHangView.products',compact('ten_avatar'));
+        return view('KhachHangView.products');
         
     }
 
-    public function indexNormal()
-    {
-        //Dùng tạm eager loading để test
+    public function indexNormal(){
+
+        //Dùng eager loading
         $dssp1 = SanPham::where('loaisp', 'NORMAL')->get();
-        
-        $ten_avatar = session('ten_khach_hang');
 
-        return view('KhachHangView.productNormal', compact('dssp1', 'ten_avatar'));
+        return view('KhachHangView.productNormal', compact('dssp1'));
     }
 
-    public function indexSpecial()
-    {
-        //Dùng tạm eager loading để test
+    public function indexSpecial(){
+       
         $dssp2 = SanPham::where('loaisp', 'SPECIAL')->get();
        
-        $ten_avatar = session('ten_khach_hang');
 
-        return view('KhachHangView.productSpecial', compact('dssp2', 'ten_avatar'));
+        return view('KhachHangView.productSpecial', compact('dssp2'));
+    }
+
+    public function indexAI(){
+       
+        $dssp3 = SanPham::where('loaisp', 'AI')->get();
+       
+
+        return view('KhachHangView.productSpecial', compact('dssp3'));
     }
 
     /**
@@ -58,17 +59,15 @@ class SanPhamController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($masp)
-    {
+    public function show($masp){
+
         //Get data by id
 
         $sp = SanPham::where('masp',$masp)->first();
         if(!$sp) return redirect()->back()->with('error','Sản phẩm không tồn tại!');
-        
 
-        $ten_avatar = session('ten_khach_hang');
 
-        return view('KhachHangView.productDetails',compact('sp','ten_avatar'));
+        return view('KhachHangView.productDetails',compact('sp'));
     }
 
     /**

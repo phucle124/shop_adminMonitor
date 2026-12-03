@@ -79,9 +79,10 @@ class QuanTriVienController extends Controller
 
     public function dataTheoKhungGio(Request $request, $tenTable){
 
-        $dsBang = ['log_trangthai', 'donhang', 'giaodich_qr'];
+        $dsTable = ['log_trangthai', 'donhang', 'giaodich_qr'];
 
-        if (!in_array($tenTable, $dsBang, true)) {
+        //Bật optional 'true' để so sánh tuyệt đối (giá trị và kiểu dữ liệu của param 1 trong array-param 2)
+        if (!in_array($tenTable, $dsTable, true)) {
             abort(400);
         }
 
@@ -89,10 +90,13 @@ class QuanTriVienController extends Controller
 
         $khungGio = $request->integer('khunggio');
 
+        //Bật optional 'true' để so sánh tuyệt đối
         if (in_array($khungGio, [12, 24], true)) {
 
             $tgian = $this->khungGioTuyChon($khungGio);
 
+
+            //Ví dụ: cột UserTable.created_at
             $query->whereBetween($tenTable .'.created_at', [$tgian['from'], $tgian['to']]);
         }
         return $query;

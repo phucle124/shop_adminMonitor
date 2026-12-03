@@ -24,7 +24,7 @@
                     <button type="button" class="profile-trigger">
                         <div class="profile-container">
                             <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}" alt="{{ $displayName ?? 'Khách hàng' }}">
-                            <span class="avatar-name">{{ $displayName ?? 'Khách hàng' }}</span>
+                            <span class="avatar-name">{{ $displayName}}</span>
                         </div>
                     </button>
 

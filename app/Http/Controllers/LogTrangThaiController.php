@@ -23,8 +23,7 @@ class LogTrangThaiController extends Controller
         $loai = $request->input('loai');
         $ma = $request->input('ma');
 
-        $logs = app(QuanTriVienController::class)
-            ->dataTheoKhungGio($request, 'log_trangthai');
+        $logs = app(QuanTriVienController::class)->dataTheoKhungGio($request, 'log_trangthai');
 
         if (in_array($loai, ['DON_HANG', 'GIAO_DICH_QR'], true)) {
             $logs->where('loai_doituong', $loai);

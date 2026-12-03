@@ -52,26 +52,18 @@
     <h1 class="page-title" style="color: #45FFA5;">Phân Khúc Tích Hợp AI</h1>
 
     <div class="product-grid">
-        <!-- Sản phẩm 1 -->
-        <div class="product-card">
-            <img class="product-img" src="" >
-            <h2 class="tensp">AI Core Station X1</h2>
-            <p class="don-gia">45.000.000 đ</p>
-        </div>
+       
+        @foreach ($dssp3 as $sp)
+            <div class="product-card">
+                <a href="{{ route('sanpham.show', ['masp' => $sp->masp]) }}">
+                    <img class="product-img" src="{{ asset('storage/' . $sp->hinh) }}" >
+                    <h2 class="tensp">{{ $sp->tensp }}</h2>
+                    <p class="don-gia">{{ $sp->dongia }}</p>
+             
+                </a>
+            </div>
+        @endforeach
 
-        <!-- Sản phẩm 2 -->
-        <div class="product-card">
-            <img class="product-img" src="" >
-            <h2 class="tensp">Smart AI Node Pro</h2>
-            <p class="don-gia">62.000.000 đ</p>
-        </div>
-
-        <!-- Sản phẩm 3 -->
-        <div class="product-card">
-            <img class="product-img" src="" >
-            <h2 class="tensp">Neural Engine Hub</h2>
-            <p class="don-gia">89.000.000 đ</p>
-        </div>
     </div>
 </body>
 </html>

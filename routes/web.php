@@ -30,15 +30,8 @@ Route::get('/', [KhachHangController::class, 'index'])->name('KhachHang.index');
 Route::get('/products', [SanPhamController::class, 'index'])->name('sanphamIntroduce.index');
 Route::get('/productNormal', [SanPhamController::class, 'indexNormal'])->name('sanpham1.index');
 Route::get('/productSpecial', [SanPhamController::class, 'indexSpecial'])->name('sanpham2.index');
+Route::get('/productAI', [SanPhamController::class, 'indexAI'])->name('sanpham3.index');
 Route::get('/productDetails/{masp}', [SanPhamController::class, 'show'])->name('sanpham.show');
-
-// Đơn hàng
-// Route::post('/khach-hang/tao-donhang-tmp', [KhachHangController::class, 'DonHangTmp'])->name('donhangtmp.post');
-// Route::get('/khach-hang/xem-lai-don-hang', [KhachHangController::class, 'xemLaiDonHang'])->name('donhangtmp.preview');
-// Route::post('/khach-hang/xac-nhan-don-hang', [KhachHangController::class, 'xacNhanDatHang'])->name('donhang.confirm');
-// Route::post('/khach-hang/huy-don-hang', [KhachHangController::class, 'HuyDatHang'])->name('donhangtmp.cancel');
-// Route::get('/khach-hang/don-hang/{madh}/trang-thai', [KhachHangController::class, 'kiemTraTrangThaiDonHang'])->name('khachhang.donhang.trang-thai');
-
 
 // Bắt buộc đăng nhập với toàn bộ phần đơn hàng và đăng xuất
 Route::middleware('khach.auth')->group(function () {
