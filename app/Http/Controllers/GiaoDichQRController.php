@@ -106,15 +106,7 @@ class GiaoDichQRController extends Controller{
         );
 
         $token    = preg_match('/^Bearer\s+(.+)$/i', $authHeader, $m) ? trim($m[1]) : '';
-        $jwtParts = $token !== '' ? explode('.', $token) : [];
 
-        Log::info('[VQR][transactionSync] Raw auth check', [
-            'auth_header_length' => strlen($authHeader),
-            'auth_header_sample' => substr($authHeader, 0, 45),
-            'token_length'       => strlen($token),
-            'jwt_parts_count'    => count($jwtParts),
-            'bypass_verify'      => $bypassVerify,
-        ]);
 
         if ($token === '' || !preg_match('/^Bearer\s+.+$/i', $authHeader)) {
             return $this->respondWithError(
@@ -199,10 +191,6 @@ class GiaoDichQRController extends Controller{
                     return $maTraCuuQr;
                 }
 
-
-                
-
-
                 if (!empty($donHang->qr_expires_at) && now()->greaterThan($donHang->qr_expires_at)) {
                     
                     DonHang::where('madh', (int) $donHang->madh)->update([
@@ -215,9 +203,6 @@ class GiaoDichQRController extends Controller{
                 if ((string) $donHang->trangthai_donhang === 'DA_HUY') {
                     throw new \Exception('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
                 }
-
-                
-
 
                 $soTienFloat  = (float) $amount;
                 $tongTienDon  = (float) $donHang->tongtien;
@@ -247,11 +232,6 @@ class GiaoDichQRController extends Controller{
 
                     throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
                 }
-
-
-                
-                
-           
 
                 $paidAt = now('Asia/Ho_Chi_Minh');
 
