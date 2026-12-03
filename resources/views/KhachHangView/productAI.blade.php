@@ -10,7 +10,10 @@
 <body> 
 
     @php
-        $displayName = $ten_avatar ?? session('ten_khach_hang');
+        $isMale = false;
+        $displayName = session('ten_khach_hang');
+        $isLogin = !empty($displayName);
+        if(session('gioi_tinh') === 'NAM')  $isMale = true;
     @endphp
 
     <header>
@@ -22,7 +25,11 @@
             <div class="profile-dropdown">
                 <button type="button" class="profile-trigger">
                     <div class="profile-container">
-                        <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}" alt="{{ $displayName }}">
+                        @if ($isMale)
+                            <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}" alt="{{ $displayName ?? 'Khách hàng' }}">
+                        @else
+                            <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}" alt="{{ $displayName ?? 'Khách hàng' }}">
+                        @endif
                         <span class="avatar-name">{{ $displayName }}</span>
                     </div>
                 </button>

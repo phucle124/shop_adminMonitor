@@ -146,6 +146,7 @@ class AuthController extends Controller
         session([
             'ma_khach_hang' => $KH_Info->makh,
             'ten_khach_hang' => $KH_Info->hoten,
+            'gioi_tinh' => $KH_Info->gioitinh,
         ]);
 
         app(LogActivityKhachController::class)->ghiLogActKhach(
@@ -167,6 +168,7 @@ class AuthController extends Controller
         $request->session()->forget([
             'ma_khach_hang',
             'ten_khach_hang',
+            'gioi_tinh'
         ]);
 
         $request->session()->invalidate();
