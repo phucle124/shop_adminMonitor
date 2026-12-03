@@ -95,7 +95,7 @@ class GiaoDichQRController extends Controller{
 
         $secretKey    = (string) (env('VIETQR_JWT_SECRET') ?: 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA');
         $algo         = (string) (env('VIETQR_JWT_TYPE') ?: 'HS512');
-        $bypassVerify = filter_var(env('VIETQR_BYPASS_TOKEN_VERIFY', true), FILTER_VALIDATE_BOOLEAN);
+        
 
         $authHeader = (string) (
             $request->header('Authorization')
@@ -113,7 +113,6 @@ class GiaoDichQRController extends Controller{
             'auth_header_sample' => substr($authHeader, 0, 45),
             'token_length'       => strlen($token),
             'jwt_parts_count'    => count($jwtParts),
-            'bypass_verify'      => $bypassVerify,
         ]);
 
         if ($token === '' || !preg_match('/^Bearer\s+.+$/i', $authHeader)) {
@@ -123,7 +122,7 @@ class GiaoDichQRController extends Controller{
             );
         }
 
-        if (!$bypassVerify && !$this->validateToken($token, $secretKey, $algo)) {
+        if (!$this->validateToken($token, $secretKey, $algo)) {
             return $this->respondWithError(
                 new ErrorResponse(true, 'INVALID_TOKEN', 'Invalid or expired token', null),
                 401
