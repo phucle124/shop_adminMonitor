@@ -96,13 +96,9 @@ class GiaoDichQRController extends Controller{
 
     public function transactionSync(Request $request){
 
-        $secretKey    = (string) (env('VIETQR_JWT_SECRET') ?: 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA');
-        $algo         = (string) (env('VIETQR_JWT_TYPE') ?: 'HS512');
-        
-
         $authHeader = (string) ($request->header('Authorization'));
 
-        $token    = preg_match('/^Bearer\s+(.+)$/i', $authHeader, $m) ? trim($m[1]) : '';
+         $token = substr($authHeader, strlen('Bearer '));
 
         if ($token === '' || !preg_match('/^Bearer\s+.+$/i', $authHeader)) {
             return $this->respondWithError(
@@ -111,12 +107,6 @@ class GiaoDichQRController extends Controller{
             );
         }
 
-        if (!$this->validateToken($token, $secretKey, $algo)) {
-            return $this->respondWithError(
-                new ErrorResponse(true, 'INVALID_TOKEN', 'Invalid or expired token', null),
-                401
-            );
-        }
 
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
@@ -334,18 +324,18 @@ class GiaoDichQRController extends Controller{
 
 
 
-    private function validateToken(string $token, string $secretKey, string $algo): bool{
-        try {
-            JWT::decode($token, new Key($secretKey, $algo));
-            return true;
-        } catch (\Exception $e) {
-            Log::warning('[VQR][validateToken] Failed', [
-                'message' => $e->getMessage(),
-                'algo'    => $algo,
-            ]);
-            return false;
-        }
-    }
+    // private function validateToken(string $token, string $secretKey, string $algo): bool{
+    //     try {
+    //         JWT::decode($token, new Key($secretKey, $algo));
+    //         return true;
+    //     } catch (\Exception $e) {
+    //         Log::warning('[VQR][validateToken] Failed', [
+    //             'message' => $e->getMessage(),
+    //             'algo'    => $algo,
+    //         ]);
+    //         return false;
+    //     }
+    // }
 
     
 
