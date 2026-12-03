@@ -26,7 +26,7 @@
                 <div class="profile-dropdown">
                     <button type="button" class="profile-trigger">
                         <div class="profile-container">
-                            @if ($isMale)
+                            @if ($isMale ==true)
                                 <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}" alt="{{ $displayName ?? 'Khách hàng' }}">
                             @else
                                 <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}" alt="{{ $displayName ?? 'Khách hàng' }}">
