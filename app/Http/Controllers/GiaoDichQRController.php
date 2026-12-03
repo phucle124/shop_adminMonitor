@@ -95,8 +95,8 @@ class GiaoDichQRController extends Controller{
 
     public function transactionSync(Request $request){
 
-        $secretKey    = (string) (env('VIETQR_JWT_SECRET') ?: 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA');
-        $algo         = (string) (env('VIETQR_JWT_TYPE') ?: 'HS512');
+        $secretKey = (string) (config('services.vietqr.jwt_secret') ?: 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA');
+        $algo      = (string) (config('services.vietqr.jwt_type') ?: 'HS512');
 
 
         $authHeader = (string) ($request->header('Authorization'));

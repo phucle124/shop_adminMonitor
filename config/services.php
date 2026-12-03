@@ -37,7 +37,9 @@ return [
 
     'vietqr' => [
         'username' => env('VIETQR_AUTH_USERNAME'), 
-        'password' => env('VIETQR_AUTH_PASSWORD')
+        'password' => env('VIETQR_AUTH_PASSWORD'),
+        'jwt_secret' => env('VIETQR_JWT_SECRET'),
+        'jwt_type'   => env('VIETQR_JWT_TYPE', 'HS512'),
     ],
 
 ];
