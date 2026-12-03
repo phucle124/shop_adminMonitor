@@ -64,7 +64,7 @@ class VietQrAuthController extends Controller
             'amount'       => (string) $request->input('amount', '10000'),
             'content'      => $request->input('content', 'Test Qr'),
             'qrType'       => (int) $request->input('qrType', 0),
-            'orderId'      => $request->input('orderId', 'DHtest'),
+            'orderId'      => $request->input('orderId', 'DHTEST'),
             'transType'    => $request->input('transType', 'C'),
             // 'urlLink'      => $request->input('urlLink', 'https://shop-adminmonitor.onrender.com/products'),
         ];
