@@ -72,37 +72,64 @@ class DonHangController extends Controller
         //
     }
 
-    public function buyNow(Request $req){
+    public function buyNow(Request $req, int $makhInput, int $maspInput, int $soluongInput) {
+        
+       
+        $masp = 0;
+        $sl_Mua = 0;
+        $maKhachHang = 0;
+        $tongtien = 0.0;
 
-        $req->validate([
-            'masp' => 'required|exists:sanpham,masp',
-        ]);
 
-        $sp = SanPham::find($req->masp);
+        //Nếu Thông tin "đơn hàng" và "chi tiết đơn hàng" => HỢP LỆ thì cập nhật vào biến nội bộ của hàm
+                                                        //=> KO thì đem đi validate dữ liệu
 
-        if (!$sp) {
-            return redirect()->route('sanpham.show')->with('error', 'Không tìm thấy sản phẩm !');
+    // *Validate trong hàm buyNow này dùng để tránh việc thông tin đơn hàng (mã sp, số lượng) bị thay đổi đột ngột ngay sau khi bấm xác nhận đặt hàng 
+        if ($maspInput > 0) {
+            $masp = $maspInput;
+        } else {
+            $req->validate([
+                'masp' => 'required|exists:sanpham,masp',
+            ]);
+            $masp = (int) $req->input('masp');
         }
 
-        $req->validate([
-            'soluong_mua' => 'required|integer|min:1|max:' . $sp->soluong_tonkho,
-        ], [
-            'soluong_mua.max' => '!!![CẢNH BÁO]: không được mua vượt quá số lượng tồn kho là (' . $sp->soluong_tonkho . ') cái!!!'
-        ]);
+        $sp = SanPham::find($masp);
+        if (!$sp) return redirect()->route('sanpham.show')->with('error', 'Không tìm thấy sản phẩm !');
+        
 
-        $maKhachHang = $req->input('makh') ?? session('ma_khach_hang');
-        if (!$maKhachHang) {
+        if ($soluongInput > 0) $sl_Mua = $soluongInput;
+        else {
+            $req->validate([
+                'soluong_mua' => 'required|integer|min:1|max:' . $sp->soluong_tonkho,
+            ], [
+                'soluong_mua.max' => '!!![CẢNH BÁO]: không được mua vượt quá số lượng tồn kho là (' . $sp->soluong_tonkho . ') cái!!!',
+            ]);
+            $sl_Mua = (int) $req->input('soluong_mua');
+        }
+
+
+        if ($makhInput > 0) $maKhachHang = $makhInput;
+        else {
+            if ($req->filled('makh')) {
+                $maKhachHang = (int) $req->input('makh');
+            } else {
+                $maKhachHang = (int) session('ma_khach_hang');
+            }
+        }
+
+        if ($maKhachHang < 0) {
+            
             return redirect()->route('login')->with('error', 'Vui lòng đăng nhập trước khi đặt hàng!');
         }
 
-        $sl_Mua = (int) $req->soluong_mua;
-
-        if ($sl_Mua > $sp->soluong_tonkho) {
+        if ($sl_Mua > (int) $sp->soluong_tonkho) {
+            
             return back()->with('error', 'Sản phẩm không đủ')->withInput();
         }
 
         // Tổng tiền khách cần thanh toán (không voucher/khuyến mãi -> giaban = dongia)
-        $tongtien = $sp->dongia * $sl_Mua;
+        $tongtien = (float) $sp->dongia * $sl_Mua;
 
         try {
             $donhang = DB::transaction(function () use ($maKhachHang, $sp, $sl_Mua, $tongtien) {
@@ -113,8 +140,6 @@ class DonHangController extends Controller
                     'trangthai_thanhtoan' => 'CHUA_THANH_TOAN',
                 ]);
 
-                
-
                 $donhang->chitiet_donhangs()->create([
                     'giaban'      => $sp->dongia,
                     'soluong_mua' => $sl_Mua,
@@ -124,7 +149,7 @@ class DonHangController extends Controller
 
                 // Ghi log đơn hàng
                 app(LogTrangThaiController::class)->ghiLogTrangThai(
-                    (string)$donhang->madh,
+                    (string) $donhang->madh,
                     'DON_HANG',
                     'CHO_XAC_NHAN',
                     'CHUA_THANH_TOAN',
@@ -133,17 +158,18 @@ class DonHangController extends Controller
                 return $donhang;
             });
 
-            // Lưu madh vừa tạo vào session để caller nội bộ lấy được ngay cả khi return redirect
+            // Lưu madh vừa tạo vào session
             session(['madh_vua_tao' => $donhang->madh]);
 
+            if ($makhInput > 0 && $maspInput > 0 && $soluongInput > 0) {
+            return $donhang;
+        }
             
-
-            //PHẢI TRẢ mã đơn hàng mã phía hàm xacNhanDatHang (KhachHangController)
-            return redirect()->route('donhang.confirm', ['madh' => $donhang->madh])->with('success', 'Tạo đơn hàng thành công!');
-
-
+            return redirect()->route('donhang.confirm', ['madh' => $donhang->madh])
+                ->with('success', 'Tạo đơn hàng thành công!');
         } catch (\Exception $e) {
             Log::error('Lỗi buyNow: ' . $e->getMessage());
+
             return back()->with('error', 'Lỗi giao dịch !')->withInput();
         }
     }
@@ -151,42 +177,42 @@ class DonHangController extends Controller
 
     // Trả về đối tượng (kiểu model) Demo cho môđun "Trạng thái Hủy"
     
-    public function syncExpiredOrderStatus(DonHang $donHang): DonHang{
+    // public function syncExpiredOrderStatus(DonHang $donHang): DonHang{
 
-        $donHang->refresh();
+    //     $donHang->refresh();
 
-        //Mô tả Luồng xử lý "hủy khi hết timer":
-        // Chỉ cập nhật hủy nếu 'chưa thanh toán' -> nếu 'chưa bị hủy' -> nếu 'đã có thời điểm hết hạn QR'
-        //-> nếu record đơn hàng ở [thời điểm Hiện tại] trùng khớp hoặc sau [thời điểm Hết hạn]
-        //Thì cập nhật 'trangthai_donhang' => 'DA_HUY'
+    //     //Mô tả Luồng xử lý "hủy khi hết timer":
+    //     // Chỉ cập nhật hủy nếu 'chưa thanh toán' -> nếu 'chưa bị hủy' -> nếu 'đã có thời điểm hết hạn QR'
+    //     //-> nếu record đơn hàng ở [thời điểm Hiện tại] trùng khớp hoặc sau [thời điểm Hết hạn]
+    //     //Thì cập nhật 'trangthai_donhang' => 'DA_HUY'
 
-        if($donHang->trangthai_thanhtoan !== 'DA_THANH_TOAN'){
-            if($donHang->trangthai_donhang !== 'DA_HUY'){
-                if(!empty($donHang->qr_expires_at)){
+    //     if($donHang->trangthai_thanhtoan !== 'DA_THANH_TOAN'){
+    //         if($donHang->trangthai_donhang !== 'DA_HUY'){
+    //             if(!empty($donHang->qr_expires_at)){
 
-                  //Convert kiểu ngày + giờ cùng loại với những biến khác => TRÁNH LỆCH KIỂU DỮ LIỆU
-                    $qrExpires_at = Carbon::parse($donHang->qr_expires_at);
+    //               //Convert kiểu ngày + giờ cùng loại với những biến khác => TRÁNH LỆCH KIỂU DỮ LIỆU
+    //                 $qrExpires_at = Carbon::parse($donHang->qr_expires_at);
 
-                    if(now()->greaterThanOrEqualTo($qrExpires_at)){
-                        $donHang->update(['trangthai_donhang' => 'DA_HUY']);
-                        $donHang->refresh();
+    //                 if(now()->greaterThanOrEqualTo($qrExpires_at)){
+    //                     $donHang->update(['trangthai_donhang' => 'DA_HUY']);
+    //                     $donHang->refresh();
 
 
-                        // Ghi log đơn hàng
-                        app(LogTrangThaiController::class)->ghiLogTrangThai(
-                            (string)$donHang->madh,
-                            'DON_HANG',
-                            $donHang->trangthai_donhang,
-                            $donHang->trangthai_thanhtoan,
-                        );
-                    }
-                }
-            }
-        }
+    //                     // Ghi log đơn hàng
+    //                     app(LogTrangThaiController::class)->ghiLogTrangThai(
+    //                         (string)$donHang->madh,
+    //                         'DON_HANG',
+    //                         $donHang->trangthai_donhang,
+    //                         $donHang->trangthai_thanhtoan,
+    //                     );
+    //                 }
+    //             }
+    //         }
+    //     }
 
         
-        return $donHang;
-    }
+    //     return $donHang;
+    // }
 
 
 }

@@ -120,8 +120,9 @@ class KhachHangController extends Controller
     //Hàm chính thức lưu vào Database khi khách bấm "Xác nhận đặt hàng"
     public function xacNhanDatHang(Request $request){
 
-            $maKhachHang = session('ma_khach_hang');
-        if (!$maKhachHang) {
+        $maKhachHang = (int) session('ma_khach_hang');
+        
+        if ($maKhachHang <= 0) {
             return redirect()->route('login')->with('error', 'Vui lòng đăng nhập trước khi xác nhận đặt hàng!');
         }
 
@@ -133,133 +134,74 @@ class KhachHangController extends Controller
         $donhangtmp_KH = $donhangtmp['khach_hang'];
         $donhangtmp_SP = $donhangtmp['san_pham'];
 
-        $maKhDonTam = $donhangtmp_KH['ma_khach_hang'];
-
-        if ((string) $maKhDonTam !== (string) $maKhachHang) {
-            return redirect()->route('KhachHang.index')->with('error', 'Nguời dùng không hợp lệ. Bạn không có quyền xác nhận đơn hàng này!');
+        if ((string) $donhangtmp_KH['ma_khach_hang'] !== (string) $maKhachHang) {
+            return redirect()->route('KhachHang.index')->with('error', 'Người dùng không hợp lệ. Bạn không có quyền xác nhận đơn hàng này!');
         }
 
         $masp       = (int) $donhangtmp_SP['masp'];
         $soLuongMua = (int) $donhangtmp_SP['soluong_mua'];
-        $donGia     = (float) $donhangtmp_SP['dongia'];
-        $tongTien   = (float) $donhangtmp_SP['tongtien'];
 
-        if ($masp <= 0 || $donGia <= 0 || $tongTien <= 0) {
-            return redirect()->back()->with('error', 'Dữ liệu sản phẩm hoặc tổng tiền không hợp lệ.');
+        if ($masp <= 0 || $soLuongMua <= 0) {
+            return redirect()->back()->with('error', 'Dữ liệu sản phẩm hoặc số lượng không hợp lệ.');
         }
-
-        // Dựng Request nội bộ khớp input
-        $buyNowRequest = Request::create(route('donhang.buy-now'), // đổi sang tên route thật của hàm buyNow nếu khác
-            'POST',
-            [
-                'makh'        => (int) $maKhachHang,
-                'masp'        => $masp,
-                'soluong_mua' => $soLuongMua,
-                'dongia'      => $donGia,
-                'giaban'      => $donGia, // không voucher/khuyến mãi -> giá bán = đơn giá
-                'tongtien'    => $tongTien,
-            ]
-        );
-        $buyNowRequest->setLaravelSession($request->session());
 
         try {
-            
-            $donHangController = app(DonHangController::class);
+           
+            $makhInput    = $maKhachHang;
+            $maspInput    = $masp;
+            $soluongInput = $soLuongMua;
 
-            //Đang Listen phía Môđun buyNow chủ động trả thẳng (redirect) về cái route đang giữ hàm xacNhanDatHang
-            $ketQuaBuyNow      = $donHangController->buyNow($buyNowRequest);
+            $donHang = app(DonHangController::class)->buyNow(
+                $request,
+                $makhInput,
+                $maspInput,
+                $soluongInput
+            );
 
-            // Nếu buyNow trả về JsonResponse hoặc mảng/model, bóc dữ liệu linh hoạt
-            $donHang = null;
-
-        if ($ketQuaBuyNow instanceof DonHang) {
-            $donHang = $ketQuaBuyNow;
-        } elseif ($ketQuaBuyNow instanceof JsonResponse) {
-            $payload = $ketQuaBuyNow->getData(true);
-            if ($ketQuaBuyNow->getStatusCode() >= 400 || ($payload['error'] ?? false)) {
-                return redirect()->back()->with('error', $payload['message'] ?? 'Không thể khởi tạo đơn hàng từ buyNow.');
-            }
-
-            $madhTaoMoi = data_get($payload, 'madh')
-                ?? data_get($payload, 'data.madh');
-
-            if ($madhTaoMoi) {
-                $donHang = DonHang::where('madh', $madhTaoMoi)->first();
-            }
-        } elseif ($ketQuaBuyNow instanceof RedirectResponse) {
-            $redirectSession = $ketQuaBuyNow->getSession() ?? $request->session();
-            $flashError      = $redirectSession->get('error');
-            $sessionErrors   = $redirectSession->get('errors');
-
-            if ($flashError) {
-                return redirect()->back()->with('error', $flashError);
-            }
-            if ($sessionErrors && $sessionErrors->any()) {
-                return redirect()->back()->withErrors($sessionErrors);
-            }
-
-            // Lấy madh từ session (do buyNow lưu) hoặc từ query ?madh= trên targetUrl
-            $madhTuSession = $redirectSession->pull('madh_vua_tao') ?? session()->pull('madh_vua_tao');
-            parse_str(parse_url($ketQuaBuyNow->getTargetUrl(), PHP_URL_QUERY) ?? '', $queryParams);
-            $madhTarget = $madhTuSession ?? ($queryParams['madh'] ?? null);
-
-            if ($madhTarget) {
-                $donHang = DonHang::where('madh', $madhTarget)->first();
-            }
-        } elseif (is_array($ketQuaBuyNow)) {
-            $donHang = $ketQuaBuyNow['donHang'] ?? $ketQuaBuyNow['donhang'] ?? null;
-        }
-
-        // Fallback: lấy đơn mới nhất của khách hàng nếu vẫn chưa bắt được madh
-        if (!$donHang) {
-            $donHang = DonHang::where('makh', (int) $maKhachHang)
-                ->orderByDesc('madh')
-                ->first();
-        }
-
-        if (!$donHang) return redirect()->back()->with('error', 'Đơn hàng đã được xử lý nhưng không lấy được thông tin đơn mới');
-        
             $qrInfo = null;
             $qrLink = null;
+            $this->layThongTinQrDonHang($donHang, $qrInfo, $qrLink);
 
-            try{
-                $qrResponse = Http::post(route('vqr.customer.generate'),[
-                    'orderId' => (string) $donHang->madh,
-                    'amount' => (string) (int) round($donHang->tongtien),
-                    'content' => (string) $donHang->content,
-                ]);
-
-                if($qrResponse->successful()){
-                    $qrJson = $qrResponse->json();
-                    $qrInfo = data_get($qrJson,'object');
-                    $qrLink = data_get($qrJson,'object.qrLink');
-                }
-
-            }
-            catch(\Exception $e){
-                Log::warning('Không thể lấy được liên kết đến thanh toán qr của mã đơn hàng ('. $donHang->madh .')',[
-                    'message' => $e->getMessage(),
-                ]);
-            }
-
-            
             session(['madh_cho_thanh_toan' => $donHang->madh]);
             session()->forget('don_hang_tam');
 
             $donhang       = $donhangtmp;
             $open_qr_modal = true;
 
-            return view('KhachHangView.donhangTmp_Preview', compact('donhang', 'donHang', 'donhangtmp_KH', 'donhangtmp_SP', 'qrInfo', 'qrLink', 'open_qr_modal'))->with('open_qr_modal', true);
-        
+            return view(
+                'KhachHangView.donhangTmp_Preview',
+                compact('donhang', 'donHang', 'donhangtmp_KH', 'donhangtmp_SP', 'qrInfo', 'qrLink', 'open_qr_modal')
+            );
         } catch (\Exception $e) {
-
-            Log::error('Lỗi gọi/kích hoạt môđun buyNow từ xacNhanDatHang đến KhachHangController', [
+            Log::error('Lỗi tạo đơn hàng trong xacNhanDatHang', [
                 'message' => $e->getMessage(),
                 'makh'    => $maKhachHang,
                 'masp'    => $masp,
             ]);
 
-            return redirect()->back()->with('error', 'không thể đặt hàng');
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+    }
+
+
+
+    private function layThongTinQrDonHang(DonHang $donHang, mixed &$qrInfo, ?string &$qrLink): void{
+        try {
+            $qrResponse = Http::timeout(15)->post(route('vqr.customer.generate'), [
+                'orderId' => (string) $donHang->madh,
+                'amount'  => (string) (int) round((float) $donHang->tongtien),
+                'content' => (string) ($donHang->content ?? ''),
+            ]);
+
+            if ($qrResponse->successful()) {
+                $qrJson = $qrResponse->json();
+                $qrInfo = data_get($qrJson, 'object');
+                $qrLink = data_get($qrJson, 'object.qrLink');
+            }
+        } catch (\Exception $e) {
+            Log::warning('Không thể lấy liên kết thanh toán QR cho đơn hàng #' . $donHang->madh, [
+                'message' => $e->getMessage(),
+            ]);
         }
     }
 
