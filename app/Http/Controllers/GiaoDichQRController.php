@@ -119,7 +119,7 @@ class GiaoDichQRController extends Controller{
         }
 
         Log::info('Payload được bắn về', [
-            'payload' => $data,
+            'payload' => $data,         //Dữ liệu VietQR bắn về
         ]);
 
         $callback = new TransactionCallback($data);
