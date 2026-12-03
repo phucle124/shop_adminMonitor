@@ -148,8 +148,8 @@ class GiaoDichQRController extends Controller{
             $refTransactionId = DB::transaction(function () use ($callback, $data) {
 
                 // Chuẩn hóa kiểu dữ liệu theo đặc tả VietQR & schema DB
-                $rawContent = (string) ($data['content'] ?? $callback->content ?? '');
-                $rawOrderId = trim((string) ($data['orderId'] ?? $callback->orderId ?? ''));
+                $rawContent = (string) $callback->content;
+                $rawOrderId = (string) $callback->orderId;
 
                 $orderId = 0;
 
@@ -163,10 +163,10 @@ class GiaoDichQRController extends Controller{
                             ->orWhere('qr_expires_at', '>', now());
                         })
                         ->orderByDesc('madh')
-                        ->value('madh') ?? 0);
+                        ->value('madh'));
                 }
 
-                $amount  = (int) ($data['amount'] ?? $callback->amount ?? 0);
+                $amount  = (int) $callback->amount;
 
                 Log::info('[VQR][transactionSync] Raw content từ VietQR', [
                     'content_raw' => $rawContent,
@@ -203,10 +203,6 @@ class GiaoDichQRController extends Controller{
                     return $maTraCuuQr;
                 }
 
-
-                
-
-
                 if (!empty($donHang->qr_expires_at) && now()->greaterThan($donHang->qr_expires_at)) {
                     
                     DonHang::where('madh', (int) $donHang->madh)->update([
@@ -219,9 +215,6 @@ class GiaoDichQRController extends Controller{
                 if ((string) $donHang->trangthai_donhang === 'DA_HUY') {
                     throw new \Exception('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
                 }
-
-                
-
 
                 $soTienFloat  = (float) $amount;
                 $tongTienDon  = (float) $donHang->tongtien;
@@ -252,18 +245,13 @@ class GiaoDichQRController extends Controller{
                     throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
                 }
 
-
-                
-                
-           
-
                 $paidAt = now('Asia/Ho_Chi_Minh');
 
                 $updatedRows = DonHang::where('madh', (int) $donHang->madh)->update([
                     'trangthai_donhang'   => 'DA_XAC_NHAN',
                     'trangthai_thanhtoan' => 'DA_THANH_TOAN',
 
-                    //Được cập nhật ở getCustomer (ngay khi có được mã QR)
+                    //Được cập nhật ở getCustomer (gọi hàm capNhat_QR_Time ngay khi có được mã QR)
                     // 'qr_created_at'       => $qr_created_at,
                     // 'qr_expires_at'       => $qr_expires_at,
 
@@ -275,7 +263,7 @@ class GiaoDichQRController extends Controller{
                     'paid_at'      => (string) $paidAt,
                 ]);
 
-                // Trừ tồn kho sản phẩm theo từng dòng chitiet_donhang
+                // Trừ tồn kho trong sản phẩm theo từng record chitiet_donhang được tạo ra
                 foreach ($donHang->chitiet_donhangs as $chiTiet) {
                     $maSp       = (int) $chiTiet->masp;
                     $soLuongMua = max(0, (int) $chiTiet->soluong_mua);
