@@ -91,6 +91,8 @@ class TransactionResponseObject{
 /*Chiều từ VietQR đổ về*/
 class GiaoDichQRController extends Controller{
 
+
+
     public function transactionSync(Request $request){
 
         $secretKey    = (string) (env('VIETQR_JWT_SECRET'));
@@ -128,32 +130,35 @@ class GiaoDichQRController extends Controller{
 
         try {
             $refTransactionId = DB::transaction(function () use ($callback, $data) {
-                // Chuẩn hóa kiểu dữ liệu theo đặc tả VietQR & schema DB
-                $rawContent = (string) ($data['content'] ?? $callback->content ?? '');
-                $rawOrderId = trim((string) ($data['orderId'] ?? $callback->orderId ?? ''));
+
+                
+                $rawContent = (string) ($callback->content);
+                $rawOrderId = (string) ($callback->orderId );
 
                 $orderId = 0;
 
                 if (ctype_digit($rawOrderId)) {
+
                     $orderId = (int) $rawOrderId;
+
                 } elseif ($rawOrderId === '' || strtoupper($rawOrderId) === 'DHTEST') {
-                    $orderId = (int) (DonHang::where('trangthai_thanhtoan', '!=', 'DA_THANH_TOAN')
+
+                    $orderId = (int) DonHang::where('trangthai_thanhtoan', '!=', 'DA_THANH_TOAN')
                         ->where('trangthai_donhang', '!=', 'DA_HUY')
-                        ->where(function ($q) {
-                            $q->whereNull('qr_expires_at')
-                            ->orWhere('qr_expires_at', '>', now());
-                        })
                         ->orderByDesc('madh')
-                        ->value('madh') ?? 0);
+                        ->value('madh');
                 }
 
-                $amount  = (int) ($data['amount'] ?? $callback->amount ?? 0);
-                $transType       = strtoupper((string) ($data['transType'] ?? $callback->transType ?? 'C'));
-                $bankAccount     = (string) ($data['bankaccount'] ?? $callback->bankaccount);
-                $transactionId   = (string) ($data['transactionid'] ?? $callback->transactionid ?? '');
-                $referenceNumber = (string) ($data['referencenumber'] ?? $callback->referencenumber);
-                $transactionTime = (int) ($data['transactiontime'] ?? $callback->transactiontime );
-                $maNganHang      = (string) ($data['serviceCode'] ?? $callback->serviceCode );
+                $amount  = (int) ( $callback->amount);
+
+                //Các biến dùng để hứng response
+
+                $transType       = (string) ($callback->transType ?? 'C');
+                $bankAccount     = (string) ($callback->bankaccount);
+                $transactionId   = (string) ($callback->transactionid);
+                $referenceNumber = (string) ($callback->referencenumber);
+                $transactionTime = (int) ($callback->transactiontime );
+                $maNganHang      = (string) ($callback->serviceCode );
 
 
                 if($transactionId !== '') $maTraCuuQr = $transactionId;
@@ -177,10 +182,7 @@ class GiaoDichQRController extends Controller{
                     return $maTraCuuQr;
                 }
 
-
                 
-
-
                 if (!empty($donHang->qr_expires_at) && now()->greaterThan($donHang->qr_expires_at)) {
                     
                     DonHang::where('madh', (int) $donHang->madh)->update([
@@ -194,8 +196,7 @@ class GiaoDichQRController extends Controller{
                     throw new \Exception('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
                 }
 
-                
-
+                //Gom các biến lại để đẩy vào model => tạo record
 
                 $soTienFloat  = (float) $amount;
                 $tongTienDon  = (float) $donHang->tongtien;
@@ -224,22 +225,27 @@ class GiaoDichQRController extends Controller{
                     );
 
                     throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
-                }
-           
+                }           
+
+                //Bắt buộc cập nhật cột thanh toán (giả lập) để biết đơn hàng đã thanh toán
 
                 $paidAt = now('Asia/Ho_Chi_Minh');
+
+
+
+                //Cập nhật trạng thái đã thanh toán cho đơn hàng
 
                 $updatedRows = DonHang::where('madh', (int) $donHang->madh)->update([
                     'trangthai_donhang'   => 'DA_XAC_NHAN',
                     'trangthai_thanhtoan' => 'DA_THANH_TOAN',
 
-                    //Được cập nhật ở getCustomer (ngay khi có được mã QR)
+                    //Được cập nhật ở getCustomer (gọi hàm capNhat_QR_Time ngay khi có được mã QR)
                     // 'qr_created_at'       => $qr_created_at,
                     // 'qr_expires_at'       => $qr_expires_at,
 
                     'paid_at'              => $paidAt,
                 ]);
-
+                
 
                 // Trừ tồn kho sản phẩm theo từng dòng chitiet_donhang
                 foreach ($donHang->chitiet_donhangs as $chiTiet) {
@@ -266,6 +272,7 @@ class GiaoDichQRController extends Controller{
                 ]);
 
                 // Ghi log giao dịch VietQR
+
                 if ($maTraCuuQr) {
                     app(LogTrangThaiController::class)->ghiLogTrangThai(
                         $maTraCuuQr,
@@ -295,6 +302,7 @@ class GiaoDichQRController extends Controller{
             return response()->json($res, 200);
             
         } catch (\Exception $e) {
+
             return $this->respondWithError(
                 new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null),
                 400
