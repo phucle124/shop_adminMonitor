@@ -146,6 +146,7 @@ class GiaoDichQRController extends Controller{
 
         try {
             $refTransactionId = DB::transaction(function () use ($callback, $data) {
+
                 // Chuẩn hóa kiểu dữ liệu theo đặc tả VietQR & schema DB
                 $rawContent = (string) ($data['content'] ?? $callback->content ?? '');
                 $rawOrderId = trim((string) ($data['orderId'] ?? $callback->orderId ?? ''));
@@ -173,12 +174,12 @@ class GiaoDichQRController extends Controller{
                     'orderId_int' => $orderId,
                 ]);
 
-                $transType       = strtoupper((string) ($data['transType'] ?? $callback->transType ?? 'C'));
-                $bankAccount     = (string) ($data['bankaccount'] ?? $callback->bankaccount);
-                $transactionId   = (string) ($data['transactionid'] ?? $callback->transactionid ?? '');
-                $referenceNumber = (string) ($data['referencenumber'] ?? $callback->referencenumber);
-                $transactionTime = (int) ($data['transactiontime'] ?? $callback->transactiontime );
-                $maNganHang      = (string) ($data['serviceCode'] ?? $callback->serviceCode );
+                $transType       = (string) ($callback->transType ?? 'C');
+                $bankAccount     = (string) $callback->bankaccount;
+                $transactionId   = (string) $callback->transactionid;
+                $referenceNumber = (string) $callback->referencenumber;
+                $transactionTime = (int) $callback->transactiontime;
+                $maNganHang      = (string) $callback->serviceCode;
 
 
                 if($transactionId !== '') $maTraCuuQr = $transactionId;
