@@ -7,7 +7,7 @@
     <title>Sản phẩm có tích hợp AI</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body>
+<body> 
 
     @php
         $displayName = $ten_avatar ?? session('ten_khach_hang');
