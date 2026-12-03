@@ -243,7 +243,8 @@ class GiaoDichQRController extends Controller{
                     $maSp       = (int) $chiTiet->masp;
                     $soLuongMua = max(0, (int) $chiTiet->soluong_mua);
 
-                    $sanPham = SanPham::lockForUpdate()->find($maSp);
+                    // $sanPham = SanPham::lockForUpdate()->find($maSp);
+                    $sanPham = SanPham::where('masp',$maSp)->first();
                     if ($sanPham) {
                         $tonKhoHienTai = (int) $sanPham->soluong_tonkho;
                         $sanPham->soluong_tonkho = max(0, $tonKhoHienTai - $soLuongMua);
@@ -272,6 +273,7 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
+                //Mặc định ghi log đơn hàng ngay sau khi ghi log giao dịch qr
                 app(LogTrangThaiController::class)->ghiLogTrangThai(
                     (string) $donHang->madh,
                     'DON_HANG',
