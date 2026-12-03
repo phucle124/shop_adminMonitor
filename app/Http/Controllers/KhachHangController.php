@@ -133,21 +133,22 @@ class KhachHangController extends Controller
         $donhangtmp_KH = $donhangtmp['khach_hang'];
         $donhangtmp_SP = $donhangtmp['san_pham'];
 
-        $maKhDonTam = $donhangtmp_KH['ma_khach_hang'] ?? $donhangtmp_KH['makh'] ?? null;
+        $maKhDonTam = $donhangtmp_KH['ma_khach_hang'];
+
         if ((string) $maKhDonTam !== (string) $maKhachHang) {
             return redirect()->route('KhachHang.index')->with('error', 'Nguời dùng không hợp lệ. Bạn không có quyền xác nhận đơn hàng này!');
         }
 
-        $masp       = (int) ($donhangtmp_SP['masp']);
-        $soLuongMua = (int) ($donhangtmp_SP['soluong_mua']);
-        $donGia     = (float) ($donhangtmp_SP['dongia']);
-        $tongTien   = isset($donhangtmp_SP['tongtien']) ? (float) $donhangtmp_SP['tongtien'] : ($donGia * $soLuongMua);
+        $masp       = (int) $donhangtmp_SP['masp'];
+        $soLuongMua = (int) $donhangtmp_SP['soluong_mua'];
+        $donGia     = (float) $donhangtmp_SP['dongia'];
+        $tongTien   = (float) $donhangtmp_SP['tongtien'];
 
         if ($masp <= 0 || $donGia <= 0 || $tongTien <= 0) {
             return redirect()->back()->with('error', 'Dữ liệu sản phẩm hoặc tổng tiền không hợp lệ.');
         }
 
-        // Dựng Request nội bộ khớp input mà DonHangController@buyNow mong đợi
+        // Dựng Request nội bộ khớp input
         $buyNowRequest = Request::create(route('donhang.buy-now'), // đổi sang tên route thật của hàm buyNow nếu khác
             'POST',
             [
@@ -155,17 +156,17 @@ class KhachHangController extends Controller
                 'masp'        => $masp,
                 'soluong_mua' => $soLuongMua,
                 'dongia'      => $donGia,
-                'giaban'      => $donGia, // không voucher/khuyến mãi -> giá bán bằng đơn giá
+                'giaban'      => $donGia, // không voucher/khuyến mãi -> giá bán = đơn giá
                 'tongtien'    => $tongTien,
             ]
         );
         $buyNowRequest->setLaravelSession($request->session());
 
         try {
-            /** @var DonHangController $donHangController */
+            
             $donHangController = app(DonHangController::class);
 
-            //Đang Listen phía Môđun buyNow chủ động trả thẳng (redirect) về cái route đã neo với hàm xacNhanDatHang
+            //Đang Listen phía Môđun buyNow chủ động trả thẳng (redirect) về cái route đang giữ hàm xacNhanDatHang
             $ketQuaBuyNow      = $donHangController->buyNow($buyNowRequest);
 
             // Nếu buyNow trả về JsonResponse hoặc mảng/model, bóc dữ liệu linh hoạt
@@ -180,9 +181,7 @@ class KhachHangController extends Controller
             }
 
             $madhTaoMoi = data_get($payload, 'madh')
-                ?? data_get($payload, 'data.madh')
-                ?? data_get($payload, 'donhang.madh')
-                ?? session()->pull('madh_vua_tao');
+                ?? data_get($payload, 'data.madh');
 
             if ($madhTaoMoi) {
                 $donHang = DonHang::where('madh', $madhTaoMoi)->first();
@@ -218,16 +217,8 @@ class KhachHangController extends Controller
                 ->first();
         }
 
-        if (!$donHang) {
-            Log::warning('Không lấy được thông tin đơn hàng mới sau buyNow', [
-                'makh'            => $maKhachHang,
-                'ketQuaBuyNow'    => is_object($ketQuaBuyNow) ? get_class($ketQuaBuyNow) : gettype($ketQuaBuyNow),
-                'targetUrl'       => $ketQuaBuyNow instanceof RedirectResponse ? $ketQuaBuyNow->getTargetUrl() : null,
-                'session_madh'    => session('madh_vua_tao'),
-            ]);
-
-            return redirect()->back()->with('error', 'Đơn hàng đã được xử lý nhưng không lấy được thông tin đơn mới');
-        }
+        if (!$donHang) return redirect()->back()->with('error', 'Đơn hàng đã được xử lý nhưng không lấy được thông tin đơn mới');
+        
             $qrInfo = null;
             $qrLink = null;
 
