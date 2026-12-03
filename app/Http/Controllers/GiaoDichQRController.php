@@ -200,9 +200,6 @@ class GiaoDichQRController extends Controller{
                 }
 
 
-                
-
-
                 if (!empty($donHang->qr_expires_at) && now()->greaterThan($donHang->qr_expires_at)) {
                     
                     DonHang::where('madh', (int) $donHang->madh)->update([
@@ -216,14 +213,10 @@ class GiaoDichQRController extends Controller{
                     throw new \Exception('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
                 }
 
-                
-
-
                 $soTienFloat  = (float) $amount;
                 $tongTienDon  = (float) $donHang->tongtien;
                 $noiDungCk    = $rawContent;
-                $maNganHangCk = $maNganHang;
-                
+                $maNganHangCk = $maNganHang;   
 
                 if ($soTienFloat < $tongTienDon) {
                     GiaoDichQR::create([
@@ -248,18 +241,14 @@ class GiaoDichQRController extends Controller{
                     throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
                 }
 
-
-                
-                
-           
-
+                //Bắt buộc tạo thời điểm hiện tại
                 $paidAt = now('Asia/Ho_Chi_Minh');
 
                 $updatedRows = DonHang::where('madh', (int) $donHang->madh)->update([
                     'trangthai_donhang'   => 'DA_XAC_NHAN',
                     'trangthai_thanhtoan' => 'DA_THANH_TOAN',
 
-                    //Được cập nhật ở getCustomer (ngay khi có được mã QR)
+                    //Được cập nhật ở getCustomer (gọi hàm capNhat_QR_Time ngay khi có được mã QR)
                     // 'qr_created_at'       => $qr_created_at,
                     // 'qr_expires_at'       => $qr_expires_at,
 
