@@ -20,80 +20,70 @@ class AuthController extends Controller
         return view('authentications.register', compact('provinces'));
     }
 
+
+    //Input gom co { request thô + dịch vụ api public Tỉnh/TP }
     public function register(Request $request, ProvinceService $provinceService){
 
-        //  (Viettel, Mobifone, Vinaphone, Vietnamobile, Gmobile, Itelecom)    
-        $vnPhoneRegex = '/^(096|097|098|03[2-9]|086|090|093|070|07[6-9]|089|091|094|08[1-5]|088|092|052|056|058|099|059|087)\d{7}$/';
+        //  regex sđt Việt Nam    
+        $vnPhoneRegex = '/^0?(32|33|34|35|36|37|38|39|52|55|56|58|59|70|76|77|78|79|81|82|83|84|85|86|87|88|89|90|91|92|93|94|96|97|98|99)\d{7}$/';
 
         $validator = Validator::make($request->all(), [
             'hoten'         => ['required', 'string', 'max:120'],
             'identifier'    => ['required', 'string', 'max:150'],
-            'matkhau'       => ['required', 'string', 'min:6'],
+            'matkhau'       => ['required', 'string', 'min:8'],
             'gioitinh'      => ['required', 'in:NAM,NU'],
             'province_code' => ['required', 'integer'],
         ], [
             'hoten.required'         => 'Vui lòng nhập họ và tên.',
             'identifier.required'    => 'Vui lòng nhập email hoặc số điện thoại.',
             'matkhau.required'       => 'Vui lòng nhập mật khẩu.',
-            'matkhau.min'           => 'Mật khẩu tối thiểu 6 ký tự.',
+            'matkhau.min'           => 'Mật khẩu tối thiểu 8 ký tự.',
             'gioitinh.required'      => 'Vui lòng chọn giới tính.',
-            'gioitinh.in'            => 'Giới tính không hợp lệ.',
             'province_code.required' => 'Vui lòng chọn tỉnh/thành phố.',
         ]);
 
-        $validator->after(function ($v) use ($request, $vnPhoneRegex, $provinceService) {
-
+        $validator->after(function ($v) use ($request, $vnPhoneRegex) {
 
             $identifier = (string) $request->input('identifier');
 
-
-            $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false;
-
-            if (!$isEmail && !preg_match($vnPhoneRegex, $identifier)) {
-                $v->errors()->add(
-                    'identifier',
-                    'Vui lòng nhập email hợp lệ hoặc số điện thoại Việt Nam hợp lệ'
-                );
-            }
-
-            $provinceCode = (int) $request->input('province_code');
-            if ($provinceCode > 0 && !$provinceService->findProvinceByCode($provinceCode)) {
-                $v->errors()->add('province_code', 'Tỉnh/thành phố đã chọn không hợp lệ.');
+            if(!filter_var($identifier, FILTER_VALIDATE_EMAIL) && !preg_match($vnPhoneRegex, $identifier)){
+                $v->errors()->add('identifier',"Vui lòng nhập email hoặc sđt hợp lệ!");
             }
         });
 
-
         if ($validator->fails()) {
-
             return back()->withInput($request->except('matkhau'))->with('auth_message', $validator->errors()->first());
-
         }
 
         $identifier = (string) $request->input('identifier');
-        $plainPassword = (string) $request->input('matkhau');
+        $matkhau = (string) $request->input('matkhau');
         $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false;
 
-        $email = $isEmail ? $identifier : null;
-        $sdt = $isEmail ? null : $identifier;
 
-        // Kiểm tra tài khoản đã tồn tại theo đúng loại định danh đã nhập
-        $existingUser = KhachHang::where(function ($query) use ($email, $sdt) {
-            if ($email !== null) {
-                $query->where('email', $email);
-            }
-            if ($sdt !== null) {
-                $query->orWhere('sdt', $sdt);
-            }
-        })->first();
+        $email = null;
+        $sdt = null;
+
+        if($isEmail) $email = $identifier;
+        else $sdt = $identifier;
+
+        // Lấy ra tài khoản đã tồn tại theo email/sdt
+
+        $existingUser = null;
+
+        if($isEmail){
+            // $existingUser  =  TRUE/FALSE
+            $existingUser = KhachHang::where('email',$email)->exists();
+        }
+        else $existingUser = KhachHang::where('sdt',$sdt)->exists();
+
 
         if ($existingUser) {
-            $message = ($email !== null && $existingUser->email === $email)
-                ? 'Email này đã được dùng'
-                : 'Số điện thoại này đã được dùng';
 
-            return back()
-                ->withInput($request->except('matkhau'))
-                ->with('auth_message', $message);
+            if($email !== null && $existingUser->email === $email) $message = 'Email này đã được dùng';
+
+            else $message = 'Số điện thoại này đã được dùng';
+
+            return back()->withInput($request->except('matkhau'))->with('auth_message', $message);
         }
 
         $province = $provinceService->findProvinceByCode((int) $request->input('province_code'));
@@ -102,13 +92,14 @@ class AuthController extends Controller
             'hoten'         => (string) $request->input('hoten'),
             'email'         => $email,
             'sdt'           => $sdt,
-            'matkhau'       => Hash::make($plainPassword),
+            'matkhau'       => Hash::make($matkhau),
             'gioitinh'      => (string) $request->input('gioitinh'),
-            'province_code' => $province['code'] ?? null,
-            'province_name' => $province['name'] ?? null,
+            'province_code' => $province['code'],
+            'province_name' => $province['name'],
         ]);
 
         $request->session()->regenerate();
+
         session([
             'ma_khach_hang'  => $khachHang->makh,
             'ten_khach_hang' => $khachHang->hoten,
@@ -117,6 +108,8 @@ class AuthController extends Controller
         return redirect()->route('KhachHang.index')
             ->with('auth_message', 'Đăng ký thành công!');
     }
+
+
 
     public function showLogin_Khach(){
         return view('authentications.loginKhachHang');
