@@ -23,9 +23,11 @@ WORKDIR /var/www/html
 COPY . .
 
 # Cài PHP dependencies & build Vite assets ngay lúc build image
-RUN composer install --no-dev --optimize-autoloader --no-interaction \
-    && if [ -f package-lock.json ]; then npm ci; else npm install; fi \
-    && NODE_OPTIONS="--dns-result-order=ipv4first" npm run build
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+RUN NODE_OPTIONS="--dns-result-order=ipv4first" npm run build
 
 # Cấu hình Apache trỏ vào public/ và múi giờ container/PHP
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
