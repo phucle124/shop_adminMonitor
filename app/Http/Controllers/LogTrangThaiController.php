@@ -38,9 +38,9 @@ class LogTrangThaiController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $tongLog = LogTrangThai::count();
-        $tongDonHang = LogTrangThai::where('loai_doituong', 'DON_HANG')->count();
-        $tongGiaoDich = LogTrangThai::where('loai_doituong', 'GIAO_DICH_QR')->count();
+        $tongLog = LogTrangThai::count(); //Đếm số record
+        $tongDonHang = LogTrangThai::where('loai_doituong', 'DON_HANG')->count(); //Đếm số record loại Đơn hàng
+        $tongGiaoDich = LogTrangThai::where('loai_doituong', 'GIAO_DICH_QR')->count(); //Đếm số record loại Giao dịch qr
 
         return view('AdminView.index', compact(
             'logs',

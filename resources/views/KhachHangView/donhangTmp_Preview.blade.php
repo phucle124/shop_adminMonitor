@@ -236,7 +236,7 @@
                 let finished = false;
                 let expiredChecked = false;
 
-                // Countdown
+                // Timer
                 function countdown() {
                     if (finished || !expiresAt || isNaN(expiresAt)) return;
 
@@ -252,7 +252,7 @@
                     }
                 }
 
-                // Kiểm tra trạng thái đơn hàng
+                // Nút giả lập kiểm tra trạng thái đơn hàng
                 function checkStatus() {
                     if (finished) return;
 
@@ -269,7 +269,7 @@
 
                         if (data.trangthai_thanhtoan === 'DA_THANH_TOAN') {
                             finished = true;
-                            countdownEl.textContent += ' (Đã thanh toán)';
+                            
                             statusTextEl.textContent = 'Đã thanh toán thành công!';
                             statusMessage.style.display = 'none';
                             testBtn.style.display = 'none';
@@ -284,7 +284,7 @@
                     });
                 }
 
-                // Kiểm tra thủ công
+                
                 statusMessage.addEventListener('click', checkStatus);
 
                 // Test callback VietQR
