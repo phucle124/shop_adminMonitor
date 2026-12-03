@@ -98,25 +98,11 @@ class GiaoDichQRController extends Controller{
 
         $secretKey    = (string) (env('VIETQR_JWT_SECRET') ?: 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA');
         $algo         = (string) (env('VIETQR_JWT_TYPE') ?: 'HS512');
-        $bypassVerify = filter_var(env('VIETQR_BYPASS_TOKEN_VERIFY', true), FILTER_VALIDATE_BOOLEAN);
+        
 
-        $authHeader = (string) ($request->header('Authorization')
-            // ?? $request->server('HTTP_AUTHORIZATION')
-            // ?? $request->server('REDIRECT_HTTP_AUTHORIZATION')
-            // ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? '')
-            // ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '')
-        );
+        $authHeader = (string) ($request->header('Authorization'));
 
         $token    = preg_match('/^Bearer\s+(.+)$/i', $authHeader, $m) ? trim($m[1]) : '';
-        // $jwtParts = $token !== '' ? explode('.', $token) : [];
-
-        // Log::info('[VQR][transactionSync] Raw auth check', [
-        //     'auth_header_length' => strlen($authHeader),
-        //     'auth_header_sample' => substr($authHeader, 0, 45),
-        //     'token_length'       => strlen($token),
-        //     'jwt_parts_count'    => count($jwtParts),
-        //     'bypass_verify'      => $bypassVerify,
-        // ]);
 
         if ($token === '' || !preg_match('/^Bearer\s+.+$/i', $authHeader)) {
             return $this->respondWithError(
@@ -125,7 +111,7 @@ class GiaoDichQRController extends Controller{
             );
         }
 
-        if (!$bypassVerify && !$this->validateToken($token, $secretKey, $algo)) {
+        if (!$this->validateToken($token, $secretKey, $algo)) {
             return $this->respondWithError(
                 new ErrorResponse(true, 'INVALID_TOKEN', 'Invalid or expired token', null),
                 401
