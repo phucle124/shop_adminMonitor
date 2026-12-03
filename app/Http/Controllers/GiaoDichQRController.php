@@ -102,6 +102,7 @@ class GiaoDichQRController extends Controller{
             $request->header('Authorization')
             ?? $request->server('HTTP_AUTHORIZATION')
             ?? $request->server('REDIRECT_HTTP_AUTHORIZATION')
+            ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? '')
         );
 
         $token = preg_match('/^Bearer\s+(.+)$/i', $authHeader, $m) ? trim($m[1]) : '';
