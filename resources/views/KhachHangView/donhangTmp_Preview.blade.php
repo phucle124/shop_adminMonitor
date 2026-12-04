@@ -172,41 +172,41 @@
 
                     
 
-                    <div id="qrPaymentPanel" class="qr-payment-panel">
+                <div id="qrPaymentPanel" class="qr-payment-panel">
 
-                        <div class="qr-countdown-box">
-                            <div>
-                                <strong>Thời gian còn lại:</strong>
-                                <span id="qrCountdown" data-seconds="{{ max(0, (int) ($remainingSeconds ?? 900)) }}">15:00</span>
-                            </div>
-                            <div id="liveOrderStatusText" class="qr-live-status">
-                                <strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}
-                            </div>
+                    <div class="qr-countdown-box">
+                        <div>
+                            <strong>Thời gian còn lại:</strong>
+                            <span id="qrCountdown" data-seconds="{{ max(0, (int) ($remainingSeconds ?? 900)) }}">15:00</span>
                         </div>
-
-                        <p id="paymentStatusMessage"></p>
-
-                        <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount'] ?? '' }}">
-                            <input type="hidden" name="content" value="{{ $qrInfo['content'] ?? (string) $donHang->madh }}">
-                            <input type="hidden" name="amount" value="{{ (string) ((int) round((float) ($qrInfo['amount'] ?? $donHang->tongtien))) }}">
-                            <input type="hidden" name="bankCode" value="{{ $qrInfo['bankCode'] ?? '' }}">
-                            <input type="hidden" name="orderId" value="{{ (string) $donHang->madh }}">
-
-                            <button type="submit" id="btnTestVqrCallback" class="qr-callback-btn">
-                                Test Callback VietQR (SUCCESS)
-                            </button>
-                        </form>
+                        <div id="liveOrderStatusText" class="qr-live-status">
+                            <strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}
+                        </div>
                     </div>
 
-                    <div class="qr-modal-footer">
-                        <a href="{{ route('sanphamIntroduce.index') }}" class="qr-close-btn">
-                            Đóng
-                        </a>
-                    </div>
+                    <p id="paymentStatusMessage"></p>
 
+                    <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount'] ?? '' }}">
+                        <input type="hidden" name="content" value="{{ $qrInfo['content'] ?? (string) $donHang->madh }}">
+                        <input type="hidden" name="amount" value="{{ (string) ((int) round((float) ($qrInfo['amount'] ?? $donHang->tongtien))) }}">
+                        <input type="hidden" name="bankCode" value="{{ $qrInfo['bankCode'] ?? '' }}">
+                        <input type="hidden" name="orderId" value="{{ (string) $donHang->madh }}">
+
+                        <button type="submit" id="btnTestVqrCallback" class="qr-callback-btn">
+                            Test Callback VietQR (SUCCESS)
+                        </button>
+                    </form>
                 </div>
+
+                <div class="qr-modal-footer">
+                    <a href="{{ route('sanphamIntroduce.index') }}" class="qr-close-btn">
+                        Đóng
+                    </a>
+                </div>
+
+            </div>
         </div>
 
         <script>
