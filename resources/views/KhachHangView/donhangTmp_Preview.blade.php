@@ -58,12 +58,11 @@
         <h1>Xem Lại Đơn Hàng Tạm Thời</h1>
 
         @if (session('error'))
-            <div class="alert alert-danger" style="color: #991b1b; border-radius: 6px;">
+            <div class="alert alert-danger">
                 {{ session('error') }}
             </div>
         @endif
 
- 
         <div class="section-box">
             <h3>Thông tin người mua</h3>
             <div class="info-row">
@@ -76,14 +75,13 @@
             </div>
         </div>
 
-     
         <div class="section-box">
             <h3>Sản phẩm đã chọn</h3>
             <div class="product-summary">
                 <img src="{{ asset('storage/' . $donhang['san_pham']['hinh']) }}" alt="{{ $donhang['san_pham']['tensp'] }}">
                 <div class="product-details">
-                    <h4 style="margin: 0 0 10px 0;">{{ $donhang['san_pham']['tensp'] }}</h4>
-                    <p style="margin: 0; color: #666;">Đơn giá: {{ number_format($donhang['san_pham']['dongia'], 0, ',', '.') }} đ</p>
+                    <h4 class="checkout-product-title">{{ $donhang['san_pham']['tensp'] }}</h4>
+                    <p class="checkout-product-price">Đơn giá: {{ number_format($donhang['san_pham']['dongia'], 0, ',', '.') }} đ</p>
                 </div>
                 <div>
                     <span>Số lượng: <strong>{{ $donhang['san_pham']['soluong_mua'] }}</strong></span>
@@ -95,11 +93,10 @@
             </div>
         </div>
 
-      
         <div class="form-actions">
-            <a href="{{ route('sanphamIntroduce.index') }}" class="btn btn-back"><- Chọn sản phẩm khác</a>
+            <a href="{{ route('sanphamIntroduce.index') }}" class="btn btn-back">&lt;- Chọn sản phẩm khác</a>
 
-            <form action="{{ route('donhang.confirm') }}" method="POST" style="display: inline;">
+            <form action="{{ route('donhang.confirm') }}" method="POST" class="checkout-confirm-form">
                 @csrf
                 <button type="submit" class="btn btn-confirm">Xác Nhận Đặt Hàng</button>
             </form>
@@ -110,112 +107,106 @@
 
     {{-- POPUP --}}
     @if (!empty($open_qr_modal) && isset($donHang))
-        <div class="modal-overlay" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
-            <div class="modal-box" style="background: #ffffff; width: 100%; max-width: 440px; border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);">
+        @php
+            $qrCreatedAt = null;
+            $qrExpiresAt = null;
 
-                <h2 style="margin: 0 0 14px 0; font-size: 20px; color: #0f172a;">
+            if(!empty($donHang->qr_created_at)){
+                $qrCreatedAt = Carbon\Carbon::parse($donHang->qr_created_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
+            }
+            
+            if (!empty($donHang->qr_expires_at)) {
+                $qrExpiresAt = Carbon\Carbon::parse($donHang->qr_expires_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
+            }
+        @endphp
+        <div class="qr-modal-overlay">
+            <div class="qr-modal-box">
+
+                <h2 class="qr-modal-title">
                     Thanh Toán Đơn Hàng #{{ $donHang->madh }}
                 </h2>
 
-                <div style="line-height: 1.65; margin-bottom: 14px; font-size: 14px; color: #334155;">
-                <div><strong>Mã đơn hàng:</strong> {{ $donHang->madh }}</div>
+                <div class="qr-order">
+                    <div><strong>Mã đơn hàng:</strong> {{ $donHang->madh }}</div>
 
-            <div>
-                <strong>Tổng tiền:</strong>
-                <span style="color: #2563eb; font-weight: bold;">
-                    {{ number_format((float) ($qrInfo['amount'] ?? $donHang->tongtien), 0, ',', '.') }} đ
-                </span>
-            </div>
+                    <div>
+                        <strong>Tổng tiền:</strong>
+                        <span class="qr-order-amount">
+                            {{ number_format((float) ($qrInfo['amount'] ?? $donHang->tongtien), 0, ',', '.') }} đ
+                        </span>
+                    </div>
 
-            <div><strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}</div>
-            <div><strong>Trạng thái đơn hàng:</strong> {{ $donHang->trangthai_donhang }}</div>
+                    <div><strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}</div>
+                    <div><strong>Trạng thái đơn hàng:</strong> {{ $donHang->trangthai_donhang }}</div>
 
-            <div><strong>Thời điểm tạo QR:</strong> {{ $qrCreatedText ?? '--' }}</div>
-            <div><strong>Hết hạn QR (15 phút):</strong> {{ $qrExpiresText ?? '--' }}</div>
+                    <div><strong>Thời điểm tạo QR:</strong> {{ $qrCreatedText ?? ($qrCreatedAt ?? '--') }}</div>
+                    <div><strong>Hết hạn QR (15 phút):</strong> {{ $qrExpiresText ?? ($qrExpiresAt ?? '--') }}</div>
 
-            @if (!empty($qrInfo))
-                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 10px 0;">
+                    @if (!empty($qrInfo))
+                        <hr class="qr-meta-divider">
 
-                <div><strong>Ngân hàng:</strong> {{ $qrInfo['bankName'] ?? '' }} ({{ $qrInfo['bankCode'] ?? '' }})</div>
-                <div><strong>Số tài khoản:</strong> {{ $qrInfo['bankAccount'] ?? '' }}</div>
-                <div><strong>Chủ tài khoản:</strong> {{ $qrInfo['userBankName'] ?? '' }}</div>
-                <div><strong>Nội dung CK:</strong> {{ $qrInfo['content'] ?? (string) $donHang->madh }}</div>
-            @endif
-        </div>
+                        <div><strong>Ngân hàng:</strong> {{ $qrInfo['bankName'] ?? '' }} ({{ $qrInfo['bankCode'] ?? '' }})</div>
+                        <div><strong>Số tài khoản:</strong> {{ $qrInfo['bankAccount'] ?? '' }}</div>
+                        <div><strong>Chủ tài khoản:</strong> {{ $qrInfo['userBankName'] ?? '' }}</div>
+                        <div><strong>Nội dung CK:</strong> {{ $qrInfo['content'] ?? (string) $donHang->madh }}</div>
+                    @endif
+                </div>
 
-                <div style="text-align: center; padding: 16px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; margin-bottom: 14px;">
+                <div class="qr-link-box">
                     @if (!empty($qrLink))
-                        <p style="margin: 0 0 10px 0; font-size: 13px; color: #1e293b;">
+                        <p class="qr-link-hint">
                             Nhấn nút bên dưới để mở trang VietQR và quét mã thanh toán:
                         </p>
-                        <a href="{{ $qrLink }}" target="_blank" rel="noopener noreferrer"
-                           style="display: inline-block; padding: 10px 18px; background: #2563eb; color: #ffffff; font-weight: 600; font-size: 14px; border-radius: 8px; text-decoration: none;">
+                        <a href="{{ $qrLink }}" target="_blank" rel="noopener noreferrer" class="qr-open-btn">
                             Mở Trang QR VietQR
                         </a>
-                        <div style="margin-top: 10px; font-size: 11px; color: #64748b; word-break: break-all;">
+                        <div class="qr-link-url">
                             {{ $qrLink }}
                         </div>
                     @else
-                        <div style="color: #b91c1c; font-size: 13px;">
+                        <div class="qr-link-empty">
                             Chưa lấy được liên kết QR VietQR. Bạn có thể chuyển khoản thủ công theo thông tin phía trên.
                         </div>
                     @endif
                 </div>
 
-                @php
-
-                    $qrCreatedAt = null;
-                    $qrExpiresAt = null;
                     
-                    if(!empty($donHang->qr_created_at)){
-                        $qrCreatedAt = Carbon\Carbon::parse($donHang->qr_created_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
-                    }
-                    
-                    if (!empty($donHang->qr_expires_at)) {
-                        $qrExpiresAt = Carbon\Carbon::parse($donHang->qr_expires_at, 'Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s');
-                    }
-                    
-                @endphp
 
-                <div id="qrPaymentPanel"
-                    data-status-url="{{ route('khachhang.donhang.trang-thai', ['madh' => $donHang->madh]) }}"
-                    data-expires-at="{{ $qrExpiresAt?->toIso8601String() }}"
-                    style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                    <div id="qrPaymentPanel" class="qr-payment-panel">
 
-                    <div style="font-size: 13px; color: #334155; margin-bottom: 10px;">
-                        <div><strong>Thời gian còn lại:</strong> <span id="qrCountdown">--:--</span></div>
-                        <div id="liveOrderStatusText" style="margin-top: 4px;">
-                            <strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}
+                        <div class="qr-countdown-box">
+                            <div>
+                                <strong>Thời gian còn lại:</strong>
+                                <span id="qrCountdown" data-seconds="{{ max(0, (int) ($remainingSeconds ?? 900)) }}">15:00</span>
+                            </div>
+                            <div id="liveOrderStatusText" class="qr-live-status">
+                                <strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}
+                            </div>
                         </div>
+
+                        <p id="paymentStatusMessage"></p>
+
+                        <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount'] ?? '' }}">
+                            <input type="hidden" name="content" value="{{ $qrInfo['content'] ?? (string) $donHang->madh }}">
+                            <input type="hidden" name="amount" value="{{ (string) ((int) round((float) ($qrInfo['amount'] ?? $donHang->tongtien))) }}">
+                            <input type="hidden" name="bankCode" value="{{ $qrInfo['bankCode'] ?? '' }}">
+                            <input type="hidden" name="orderId" value="{{ (string) $donHang->madh }}">
+
+                            <button type="submit" id="btnTestVqrCallback" class="qr-callback-btn">
+                                Test Callback VietQR (SUCCESS)
+                            </button>
+                        </form>
                     </div>
 
-                    <p id="paymentStatusMessage"></p>
+                    <div class="qr-modal-footer">
+                        <a href="{{ route('sanphamIntroduce.index') }}" class="qr-close-btn">
+                            Đóng
+                        </a>
+                    </div>
 
-                    <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
-                        
-                        @csrf
-                        <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount'] ?? '' }}">
-                        <input type="hidden" name="content" value="{{ $qrInfo['content'] ?? (string) $donHang->madh }}">
-                        <input type="hidden" name="amount" value="{{ (string) ((int) round((float) ($qrInfo['amount'] ?? $donHang->tongtien))) }}">
-                        <input type="hidden" name="bankCode" value="{{ $qrInfo['bankCode'] ?? '' }}">
-                        <input type="hidden" name="orderId" value="{{ (string) $donHang->madh }}">
-
-                        <button type="submit"
-                                id="btnTestVqrCallback"
-                                style="width: 100%; padding: 10px 14px; background: #059669; color: #ffffff; font-weight: 600; font-size: 14px; border: 0; border-radius: 8px; cursor: pointer;">
-                            Test Callback VietQR (SUCCESS)
-                        </button>
-                    </form>
                 </div>
-
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
-                    <a href="{{ route('sanphamIntroduce.index') }}"
-                       style="display: inline-block; padding: 8px 16px; background: #e2e8f0; color: #0f172a; border-radius: 8px; text-decoration: none; font-size: 14px;">
-                        Đóng
-                    </a>
-                </div>
-
-            </div>
         </div>
 
         <script>
@@ -225,36 +216,43 @@
                 const panel = document.getElementById('qrPaymentPanel');
                 if (!panel) return;
 
-                const statusUrl = panel.dataset.statusUrl;
+                const statusUrl = "{{ route('khachhang.donhang.trang-thai', ['madh' => $donHang->madh]) }}";
+                const initialExpiresIso = "{{ $qrExpiresIso ?? '' }}";
+                const fallbackSeconds = Number("{{ max(0, (int) ($remainingSeconds ?? 900)) }}");
+
                 const countdownEl = document.getElementById('qrCountdown');
                 const statusTextEl = document.getElementById('liveOrderStatusText');
                 const statusMessage = document.getElementById('paymentStatusMessage');
                 const testForm = document.getElementById('formTestVqrCallback');
                 const testBtn = document.getElementById('btnTestVqrCallback');
 
-                let expiresAt = new Date(panel.dataset.expiresAt).getTime();
+                let expiresAt = 0;
                 let finished = false;
                 let expiredChecked = false;
 
-                // Timer
+                if (initialExpiresIso !== '') {
+                    expiresAt = new Date(initialExpiresIso).getTime();
+                } else {
+                    expiresAt = Date.now() + (fallbackSeconds * 1000);
+                }
+
                 function countdown() {
                     if (finished || !expiresAt || isNaN(expiresAt)) return;
 
-                    let time = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+                    const remainingSec = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+                    const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+                    const secs = String(remainingSec % 60).padStart(2, '0');
 
-                    countdownEl.textContent =
-                        `${String(Math.floor(time / 60)).padStart(2, '0')}:` +
-                        `${String(time % 60).padStart(2, '0')}`;
+                    countdownEl.textContent = `${mins}:${secs}`;
 
-                    if (time === 0 && !expiredChecked){ 
+                    if (remainingSec === 0 && !expiredChecked) {
                         expiredChecked = true;
                         checkStatus();
                     }
                 }
 
-                // Nút giả lập kiểm tra trạng thái đơn hàng
                 function checkStatus() {
-                    if (finished) return;
+                    if (finished || statusUrl === '') return;
 
                     fetch(statusUrl, {
                         headers: { 'Accept': 'application/json' }
@@ -269,28 +267,22 @@
 
                         if (data.trangthai_thanhtoan === 'DA_THANH_TOAN') {
                             finished = true;
-                            
                             statusTextEl.textContent = 'Đã thanh toán thành công!';
-                            statusMessage.style.display = 'none';
-                            testBtn.style.display = 'none';
-                        }
-                        else if (data.is_expired || data.trangthai_donhang === 'DA_HUY') {
+                            statusMessage.classList.add('is-hidden');
+                            testBtn.classList.add('is-hidden');
+                        } else if (data.is_expired || data.trangthai_donhang === 'DA_HUY') {
                             finished = true;
                             countdownEl.textContent = '00:00 (Hết hạn)';
                             statusTextEl.textContent = 'Mã QR đã hết hạn hoặc đơn hàng đã bị hủy.';
-                            statusMessage.disabled = true;
                             testBtn.disabled = true;
                         }
                     });
                 }
 
-                
                 statusMessage.addEventListener('click', checkStatus);
 
-                // Test callback VietQR
                 testForm.addEventListener('submit', function (e) {
                     e.preventDefault();
-
                     if (finished) return;
 
                     testBtn.disabled = true;
@@ -323,12 +315,10 @@
                     });
                 });
 
-                // Khởi chạy
                 countdown();
                 setInterval(countdown, 1000);
                 checkStatus();
                 setInterval(checkStatus, 5000);
-
             });
 
         </script>

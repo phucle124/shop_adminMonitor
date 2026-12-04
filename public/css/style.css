@@ -503,119 +503,177 @@ header {
     
 }
 
+/* Trang donhangPreview */
+
+.checkout-product-title {
+    margin: 0 0 10px 0;
+}
+
+.checkout-product-price {
+    margin: 0;
+    color: #666;
+}
+
+.checkout-confirm-form {
+    display: inline;
+}
+
 /* POPUP QR ngay tại trang donhangPreview->"xác nhận đơn hàng"*/
 
 .qr-modal-overlay {
-    display: none; /* Mặc định ẩn */
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-color: rgba(0, 0, 0, 0.5); /* Màn hình mờ */
-    z-index: 9999;
-    justify-content: center;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
     align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
 }
-.qr-modal-container {
+
+.qr-modal-box {
     background: #ffffff;
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-    animation: fadeInModal 0.3s ease-in-out;
+    padding: 24px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
 }
-.qr-modal-header {
-    background-color: #007bff;
-    color: #ffffff;
-    padding: 14px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 16px;
-    font-weight: bold;
+
+.qr-modal-title {
+    margin: 0 0 14px 0;
+    font-size: 20px;
+    color: #0f172a;
 }
-.qr-modal-close {
-    background: none;
-    border: none;
+
+.qr-order {
+    line-height: 1.65;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: #334155;
+}
+
+.qr-order-amount {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.qr-meta-divider {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 10px 0;
+}
+
+.qr-link-box {
+    text-align: center;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 14px;
+}
+
+.qr-link-hint {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+.qr-open-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #2563eb;
     color: #ffffff;
-    font-size: 24px;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.qr-open-btn:hover {
+    background: #1d4ed8;
+}
+
+.qr-link-url {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #64748b;
+    word-break: break-all;
+}
+
+.qr-link-empty {
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+.qr-payment-panel {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.qr-countdown-box {
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 10px;
+}
+
+.qr-live-status {
+    margin-top: 4px;
+}
+
+.qr-callback-btn {
+    width: 100%;
+    padding: 10px 14px;
+    background: #059669;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    border: 0;
+    border-radius: 8px;
     cursor: pointer;
 }
-.qr-modal-body {
-    padding: 20px;
-    text-align: center;
+
+.qr-callback-btn:hover {
+    background: #047857;
 }
-.qr-info-box p {
-    margin: 2px 0;
-    color: #666;
+
+.qr-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.qr-close-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #e2e8f0;
+    color: #0f172a;
+    border-radius: 8px;
+    text-decoration: none;
     font-size: 14px;
 }
-.qr-info-box h3 {
-    margin: 6px 0 14px 0;
-    color: #dc3545;
-    font-size: 20px;
+
+.qr-close-btn:hover {
+    background: #cbd5e1;
 }
-.qr-image-wrapper {
-    padding: 10px;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    background: #f8f9fa;
-    display: inline-block;
-    margin-bottom: 14px;
+
+.checkout-product-title {
+    margin: 0 0 10px 0;
 }
-.qr-image-wrapper img {
-    width: 200px;
-    height: 200px;
-    object-fit: contain;
-    display: block;
+
+.checkout-product-price {
+    margin: 0;
+    color: #666;
 }
-.qr-alert-box {
-    background-color: #fff3cd;
-    border: 1px solid #ffeeba;
-    color: #856404;
-    padding: 10px;
-    border-radius: 6px;
-    text-align: left;
-    font-size: 13px;
-    margin-bottom: 14px;
+
+.checkout-confirm-form {
+    display: inline;
 }
-.qr-alert-box ul {
-    margin: 4px 0 0 16px;
-    padding: 0;
-}
-.qr-loading-text {
-    color: #007bff;
-    font-size: 13px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-.qr-spinner {
-    width: 14px;
-    height: 14px;
-    border: 2px solid #007bff;
-    border-top-color: transparent;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-}
-.qr-modal-footer {
-    padding: 10px 20px;
-    background-color: #f8f9fa;
-    text-align: center;
-    border-top: 1px solid #eee;
-}
-.qr-btn-close {
-    background-color: #6c757d;
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 13px;
-}
-.qr-btn-close:hover {
-    background-color: #5a6268;
+
+.is-hidden {
+    display: none;
 }
 
 /* --- TRANG PRODUCT DETAIL --- */
