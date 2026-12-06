@@ -100,9 +100,9 @@ class GiaoDichQRController extends Controller{
 
         $authHeader = (string) ($request->header('Authorization'));
 
-         $token = substr($authHeader, strlen('Bearer '));
+        $bearerPrefix = 'Bearer ';
 
-        if ($token === '' || !preg_match('/^Bearer\s+.+$/i', $authHeader)) {
+        if (empty($authHeader) || !str_starts_with($authHeader, $bearerPrefix)) {
             return $this->respondWithError(
                 new ErrorResponse(true, 'INVALID_AUTH_HEADER', 'Authorization header is missing or invalid', null),
                 401
