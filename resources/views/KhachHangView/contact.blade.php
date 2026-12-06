@@ -59,8 +59,8 @@
             <ul class="nav-links">
                 <li><a href="{{ route('KhachHang.index') }}">Shop</a></li>
                 <li><a href="{{ route('sanphamIntroduce.index') }}">Products</a></li>
-                <li><a href="{{ route('KhachHang.index') }}">About us</a></li>
-                <li><a href="{{ route('KhachHang.index') }}">Contacts</a></li>
+                <li><a href="{{ route('about.index') }}">About us</a></li>
+                <li><a href="{{ route('contact.index') }}">Contacts</a></li>
             </ul>
         </nav>
     </div>
@@ -83,7 +83,7 @@
             </div>
         @endif
 
-        <form action="{{ url('/sendMessage') }}" method="POST" class="contact-form">
+        <form action="#" method="POST" class="contact-form">
             @csrf
             <input type="text" name="Name" class="contact-field" placeholder="Tên người dùng" value="{{ $displayName }}" required>
             <input type="email" name="Email" class="contact-field" placeholder="Địa chỉ email" value="{{ old('Email') }}"required>
