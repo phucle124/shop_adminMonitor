@@ -24,7 +24,6 @@ class TransactionCallback
     public $amount;
     public $content;
     public $bankaccount;
-    public $bankCode;
     public $orderId;
     public $sign;
     public $terminalCode;
@@ -41,7 +40,6 @@ class TransactionCallback
         $this->amount          = $data['amount'] ?? null;
         $this->content         = $data['content'] ?? null;
         $this->bankaccount     = $data['bankaccount'] ?? null;
-        $this->bankCode = $data['bankCode'];
         $this->orderId         = $data['orderId'] ?? null;
         $this->sign            = $data['sign'] ?? null;
         $this->terminalCode    = $data['terminalCode'] ?? null;
@@ -100,11 +98,16 @@ class GiaoDichQRController extends Controller{
 
         $authHeader = (string) ($request->header('Authorization'));
 
-        $bearerPrefix = 'Bearer ';
+         $token = substr($authHeader, strlen('Bearer '));
 
-        if (empty($authHeader) || !str_starts_with($authHeader, $bearerPrefix)) 
-            return $this->respondWithError(new ErrorResponse(true, 'INVALID_AUTH_HEADER', 'Authorization header is missing or invalid', null), 401);
-        
+        if ($token === '' || !preg_match('/^Bearer\s+.+$/i', $authHeader)) {
+            return $this->respondWithError(
+                new ErrorResponse(true, 'INVALID_AUTH_HEADER', 'Authorization header is missing or invalid', null),
+                401
+            );
+        }
+
+
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             $data = $request->all();
@@ -127,9 +130,16 @@ class GiaoDichQRController extends Controller{
 
                 if (ctype_digit($rawOrderId)) {
                     $orderId = (int) $rawOrderId;
-                } elseif ($rawOrderId === '' || strtoupper($rawOrderId) === 'DHTEST')
-                    $orderId = (int) (DonHang::where('trangthai_thanhtoan', '!=', 'DA_THANH_TOAN')->where('trangthai_donhang', '!=', 'DA_HUY')->orderByDesc('madh')->value('madh'));
-                
+                } elseif ($rawOrderId === '' || strtoupper($rawOrderId) === 'DHTEST') {
+                    $orderId = (int) (DonHang::where('trangthai_thanhtoan', '!=', 'DA_THANH_TOAN')
+                        ->where('trangthai_donhang', '!=', 'DA_HUY')
+                        ->where(function ($q) {
+                            $q->whereNull('qr_expires_at')
+                            ->orWhere('qr_expires_at', '>', now());
+                        })
+                        ->orderByDesc('madh')
+                        ->value('madh'));
+                }
 
                 $amount  = (int) $callback->amount;
 
@@ -144,7 +154,7 @@ class GiaoDichQRController extends Controller{
                 $transactionId   = (string) $callback->transactionid;
                 $referenceNumber = (string) $callback->referencenumber;
                 $transactionTime = (int) $callback->transactiontime;
-                $maNganHang      = (string) $callback->bankCode;
+                $maNganHang      = (string) $callback->serviceCode;
 
 
                 if($transactionId !== '') $maTraCuuQr = $transactionId;
@@ -155,8 +165,10 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
-                $donHang = DonHang::with('chitiet_donhang')
-                    ->where('madh', $orderId)->first();
+                $donHang = DonHang::with('chitiet_donhangs')
+                    ->where('madh', $orderId)
+                    ->lockForUpdate()
+                    ->first();
 
                 if (!$donHang) {
                     throw new \Exception('Đơn hàng #' . $orderId . ' không tồn tại!');
