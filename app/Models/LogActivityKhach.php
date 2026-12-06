@@ -31,4 +31,8 @@ class LogActivityKhach extends Model
 
     // Bật/Tắt tự động quản lý 2 cột created_at và updated_at
     public $timestamps = true;
+
+    public function khachhang(){//Thuộc về 1 khách hàng
+        return $this->belongsTo(SanPham::class,'makh','makh');//cột FK 'makh' đang ở bảng logactivitykhach này
+    }
 }
