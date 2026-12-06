@@ -16,11 +16,17 @@ class KhachHangController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        //
-        $ten_avatar = session('ten_khach_hang');
-        return view('KhachHangView.index',compact('ten_avatar'));
+    public function index(){
+        //    
+        return view('KhachHangView.index');
+    }
+
+    public function aboutIndex(){
+        return view('KhachHangView.about');
+    }
+    
+    public function contactIndex(){
+        return view('KhachHangView.contact');
     }
 
     /**

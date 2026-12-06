@@ -25,6 +25,8 @@ Route::post('login', [AuthController::class, 'login_Khach'])->name('login.post')
 
 // Trang index
 Route::get('/', [KhachHangController::class, 'index'])->name('KhachHang.index');
+Route::get('/about',[KhachHangController::class, 'aboutIndex'])->route('about.index');
+Route::get('/contact',[KhachHangController::class, 'contactIndex'])->route('contact.index');
 
 // Product
 Route::get('/products', [SanPhamController::class, 'index'])->name('sanphamIntroduce.index');
