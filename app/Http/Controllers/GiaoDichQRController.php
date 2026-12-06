@@ -40,7 +40,7 @@ class TransactionCallback
         $this->referencenumber = $data['referencenumber'] ?? null;
         $this->amount          = $data['amount'] ?? null;
         $this->content         = $data['content'] ?? null;
-        $this->bankaccount     = $data['bankAccount'] ?? null;
+        $this->bankaccount     = $data['bankaccount'] ?? null;
         $this->bankCode = $data['bankCode'];
         $this->orderId         = $data['orderId'] ?? null;
         $this->sign            = $data['sign'] ?? null;
