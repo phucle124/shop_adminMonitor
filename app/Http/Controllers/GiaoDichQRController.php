@@ -109,9 +109,9 @@ class GiaoDichQRController extends Controller{
             return $this->respondWithError(new ErrorResponse(true, 'INVALID_AUTH_HEADER', 'Authorization header is missing or invalid', null), 401);
         
 
-        $token = substr($authHeader, strlen($bearerPrefix));
-        if(!$this->validateToken($token, $SECRET_KEY, 'HS512'))
-            return response()->json( new ErrorResponse(true, "INVALID_TOKEN", "Invalid or expired token", null), 401);
+        // $token = substr($authHeader, strlen($bearerPrefix));
+        // if(!$this->validateToken($token, $SECRET_KEY, 'HS512'))
+        //     return response()->json( new ErrorResponse(true, "INVALID_TOKEN", "Invalid or expired token", null), 401);
 
 
         $data = json_decode($request->getContent(), true);
