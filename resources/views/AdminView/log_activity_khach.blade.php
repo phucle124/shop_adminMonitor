@@ -111,9 +111,6 @@
                         </table>
                     </div>
 
-                    <div class="pagination-wrap">
-                        {{ $logs->links() }}
-                    </div>
                 </section>
             </main>
         </div>

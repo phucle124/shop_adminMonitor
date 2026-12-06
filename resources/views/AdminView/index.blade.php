@@ -114,17 +114,9 @@
                                         <td>{{ $item->trangthai_tt ?? '-' }}</td>
                                         <td>{{ $item->created_at }}</td>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="empty-state">Chưa có dữ liệu log trạng thái nào.</td>
-                                    </tr>
-                                @endforelse
+
                             </tbody>
                         </table>
-                    </div>
-
-                    <div class="pagination-wrap">
-                        {{ $logs->links() }}
                     </div>
                 </section>
             </main>
