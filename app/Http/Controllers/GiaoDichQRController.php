@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\DonHang;
 use App\Models\GiaoDichQR;
 use App\Models\SanPham;
-use Firebase\JWT\ExpiredException;
 use Exception;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -36,18 +35,18 @@ class TransactionCallback
 
     public function __construct($data)
     {
-        $this->transactionid  = $data['transactionid'] ?? null;
+        $this->transactionid   = $data['transactionid'] ?? null;
         $this->transactiontime = $data['transactiontime'] ?? null;
         $this->referencenumber = $data['referencenumber'] ?? null;
-        $this->amount = $data['amount'] ?? null;
-        $this->content = $data['content'] ?? null;
-        $this->bankaccount = $data['bankaccount'] ?? null;
-        $this->orderId  = $data['orderId'] ?? null;
-        $this->sign  = $data['sign'] ?? null;
-        $this->terminalCode  = $data['terminalCode'] ?? null;
-        $this->urlLink  = $data['urlLink'] ?? null;
-        $this->serviceCode  = $data['serviceCode'] ?? null;
-        $this->bankCode  = $data['bankCode'] ?? null;
+        $this->amount          = $data['amount'] ?? null;
+        $this->content         = $data['content'] ?? null;
+        $this->bankaccount     = $data['bankAccount'] ?? null;
+        $this->bankCode = $data['bankCode'];
+        $this->orderId         = $data['orderId'] ?? null;
+        $this->sign            = $data['sign'] ?? null;
+        $this->terminalCode    = $data['terminalCode'] ?? null;
+        $this->urlLink         = $data['urlLink'] ?? null;
+        $this->serviceCode     = $data['serviceCode'] ?? null;
         $this->subTerminalCode = $data['subTerminalCode'] ?? null;
         $this->status = $data['status'] ?? null;
     }
@@ -99,21 +98,13 @@ class GiaoDichQRController extends Controller{
 
     public function transactionSync(Request $request){
 
-        $SECRET_KEY = 'abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA';
-        $authHeader = $request->header('Authorization');
-        $bearerPrefix = 'Bearer ';
+        $authHeader = (string) ($request->header('Authorization'));
 
-        
+        $bearerPrefix = 'Bearer ';
 
         if (empty($authHeader) || !str_starts_with($authHeader, $bearerPrefix)) 
             return $this->respondWithError(new ErrorResponse(true, 'INVALID_AUTH_HEADER', 'Authorization header is missing or invalid', null), 401);
         
-
-        // $token = substr($authHeader, strlen($bearerPrefix));
-        // if(!$this->validateToken($token, $SECRET_KEY, 'HS512'))
-        //     return response()->json( new ErrorResponse(true, "INVALID_TOKEN", "Invalid or expired token", null), 401);
-
-
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             $data = $request->all();
@@ -136,8 +127,8 @@ class GiaoDichQRController extends Controller{
 
                 if (ctype_digit($rawOrderId)) {
                     $orderId = (int) $rawOrderId;
-                } elseif ($rawOrderId === '' || strtoupper($rawOrderId) === 'DHTEST') 
-                    $orderId = (int) (DonHang::where('trangthai_thanhtoan', '!=', 'DA_THANH_TOAN')->where('trangthai_donhang', '!=', 'DA_HUY')->value('madh'));
+                } elseif ($rawOrderId === '' || strtoupper($rawOrderId) === 'DHTEST')
+                    $orderId = (int) (DonHang::where('trangthai_thanhtoan', '!=', 'DA_THANH_TOAN')->where('trangthai_donhang', '!=', 'DA_HUY')->orderByDesc('madh')->value('madh'));
                 
 
                 $amount  = (int) $callback->amount;
@@ -152,7 +143,7 @@ class GiaoDichQRController extends Controller{
                 $bankAccount     = (string) $callback->bankaccount;
                 $transactionId   = (string) $callback->transactionid;
                 $referenceNumber = (string) $callback->referencenumber;
-                $transactionTime = (string) $callback->transactiontime;
+                $transactionTime = (int) $callback->transactiontime;
                 $maNganHang      = (string) $callback->bankCode;
 
 
@@ -164,7 +155,8 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
-                $donHang = DonHang::with('chitiet_donhang')->where('madh', $orderId)->first();
+                $donHang = DonHang::with('chitiet_donhang')
+                    ->where('madh', $orderId)->first();
 
                 if (!$donHang) {
                     throw new \Exception('Đơn hàng #' . $orderId . ' không tồn tại!');
@@ -183,17 +175,23 @@ class GiaoDichQRController extends Controller{
                     throw new \Exception('Đơn hàng #' . $donHang->madh . ' đã quá thời hạn 15 phút, không thể ghi nhận thanh toán.');
                 }
 
-                if ((string) $donHang->trangthai_donhang === 'DA_HUY') 
+                if ((string) $donHang->trangthai_donhang === 'DA_HUY') {
                     throw new \Exception('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
+                }
+
+                $soTienFloat  = (float) $amount;
+                $tongTienDon  = (float) $donHang->tongtien;
+                $noiDungCk    = $rawContent;
+                $maNganHangCk = $maNganHang;
                 
 
-                if ((float) $amount < (float) $donHang->tongtien) {
+                if ($soTienFloat < $tongTienDon) {
                     GiaoDichQR::create([
                         'ma_tra_cuu_qr' => $maTraCuuQr,
-                        'sotien'        => (float) $amount,
-                        'noi_dung_ck'   => $rawContent,
+                        'sotien'        => $soTienFloat,
+                        'noi_dung_ck'   => $noiDungCk,
                         'stk_ngan_hang' => $bankAccount,
-                        'ma_ngan_hang'  => $maNganHang,
+                        'ma_ngan_hang'  => $maNganHangCk,
                         
                         'trang_thai_qr' => 'FAILED',
                         'madh'          => (int) $donHang->madh,
@@ -228,7 +226,7 @@ class GiaoDichQRController extends Controller{
                     'paid_at'      => (string) $paidAt,
                 ]);
 
-                // Trừ tồn kho theo từng record chitiet_donhang được tạo ra
+                // Trừ tồn kho trong sản phẩm theo từng record chitiet_donhang được tạo ra
                 foreach ($donHang->chitiet_donhangs as $chiTiet) {
                     $maSp       = (int) $chiTiet->masp;
                     $soLuongMua = max(0, (int) $chiTiet->soluong_mua);
@@ -245,10 +243,10 @@ class GiaoDichQRController extends Controller{
                 // Ghi nhận giao dịch QR thành công
                 GiaoDichQR::create([
                     'ma_tra_cuu_qr' => $maTraCuuQr,
-                    'sotien'        => (float) $amount,
-                    'noi_dung_ck'   => $rawContent,
+                    'sotien'        => $soTienFloat,
+                    'noi_dung_ck'   => $noiDungCk,
                     'stk_ngan_hang' => $bankAccount,
-                    'ma_ngan_hang'  => $maNganHang,
+                    'ma_ngan_hang'  => $maNganHangCk,
                     'trang_thai_qr' => 'SUCCESS',
                     'madh'          => (int) $donHang->madh,
                 ]);
@@ -274,11 +272,26 @@ class GiaoDichQRController extends Controller{
                 return $maTraCuuQr;
             });
 
-            $res = new SuccessResponse(false, null, 'Transaction processed successfully', new TransactionResponseObject((string) $refTransactionId));
+            $res = new SuccessResponse(
+                false,
+                null,
+                'Transaction processed successfully',
+                new TransactionResponseObject((string) $refTransactionId)
+            );
 
             return response()->json($res, 200);
         } catch (\Exception $e) {
-            return $this->respondWithError(new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null), 400);
+            Log::error('Lỗi xử lý transactionSync VietQR', [
+                'message' => $e->getMessage(),
+                'orderId' => (string) ($callback->orderId ?? ''),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+            ]);
+
+            return $this->respondWithError(
+                new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null),
+                400
+            );
         }
     }
 
@@ -301,18 +314,18 @@ class GiaoDichQRController extends Controller{
 
 
 
-    private function validateToken(string $token, string $secretKey, string $algo): bool{
-        try {
-            JWT::decode($token, new Key($secretKey, $algo));
-            return true;
-        } catch (ExpiredException $e) {
-            Log::warning('[VQR][validateToken] Failed', [
-                'message' => $e->getMessage(),
-                'algo'    => $algo,
-            ]);
-            return false;
-        }
-    }
+    // private function validateToken(string $token, string $secretKey, string $algo): bool{
+    //     try {
+    //         JWT::decode($token, new Key($secretKey, $algo));
+    //         return true;
+    //     } catch (\Exception $e) {
+    //         Log::warning('[VQR][validateToken] Failed', [
+    //             'message' => $e->getMessage(),
+    //             'algo'    => $algo,
+    //         ]);
+    //         return false;
+    //     }
+    // }
 
     
 
