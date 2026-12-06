@@ -41,4 +41,8 @@ class KhachHang extends Model
         
         return $this->hasMany(DonHang::class,'makh','makh');
     }
+
+    public function logactkhachs(){
+        return $this->hasMany(LogActivityKhach::class,'makh','makh');
+    }
 }
