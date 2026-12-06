@@ -87,7 +87,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse ($logs as $item)
+                                @foreach ($logs as $item)
                                     <tr>
                                         <td>#{{ $item->malog_act_khach ?? $item->id ?? '-' }}</td>
                                         <td><strong>{{ $item->makh ?? $item->ma_kh ?? '-' }}</strong></td>
@@ -102,11 +102,7 @@
                                         </td>
                                         <td>{{ $item->created_at }}</td>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="empty-state">Chưa có dữ liệu activity log khách nào.</td>
-                                    </tr>
-                                @endforelse
+                                @endforeach
                             </tbody>
                         </table>
                     </div>

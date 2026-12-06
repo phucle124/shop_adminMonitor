@@ -97,7 +97,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse ($logs as $item)
+                                @foreach ($logs as $item)
                                     <tr>
                                         <td>#{{ $item->malog_tt }}</td>
                                         <td>
@@ -114,7 +114,8 @@
                                         <td>{{ $item->trangthai_tt ?? '-' }}</td>
                                         <td>{{ $item->created_at }}</td>
                                     </tr>
-
+                                
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
