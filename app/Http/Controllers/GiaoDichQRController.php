@@ -167,7 +167,7 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
-                $donHang = DonHang::with('chitiet_donhangs')
+                $donHang = DonHang::with('chitiet_donhang')
                     ->where('madh', $orderId)
                     ->lockForUpdate()
                     ->first();
