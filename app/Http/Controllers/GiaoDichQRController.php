@@ -329,11 +329,11 @@ class GiaoDichQRController extends Controller{
             $accessToken = $VqrAuthController->getVietQrAccessToken();
 
             $info = [
-                'bankAccount' => (string) $request->input('bankAccount'),
-                'content'     => (string) $request->input('content'),
-                'amount'      => (string) $request->input('amount'),
-                'bankCode'    => (string) $request->input('bankCode'),
-                // 'orderId'     => (string) $request->input('orderId'),
+                'bankAccount' => (string) $request->input('bankAccount', ''),
+                'content'     => (string) $request->input('content', ''),
+                'amount'      => (string) $request->input('amount', ''),
+                'bankCode'    => (string) $request->input('bankCode', ''),
+                'orderId'     => (string) $request->input('orderId', ''),
                 'transType'   => 'C',
             ];
 
@@ -375,6 +375,7 @@ class GiaoDichQRController extends Controller{
         } catch (\Exception $e) {
             Log::error('Lỗi gọi testTransactionCallback VietQR', [
                 'message' => $e->getMessage(),
+                'line'    => $e->getLine(),
             ]);
 
             return response()->json([
