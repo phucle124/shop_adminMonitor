@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('donhang', function (Blueprint $table) {
             $table->id('madh')->autoIncrement();
-            $table->double('tongtien');
+            $table->decimal('tongtien',15,2);
             $table->enum('trangthai_donhang',['CHO_XAC_NHAN','DA_XAC_NHAN','DA_HUY'])->default('CHO_XAC_NHAN');
             $table->enum('trangthai_thanhtoan',['CHUA_THANH_TOAN','DA_THANH_TOAN'])->default('CHUA_THANH_TOAN');
             $table->unsignedBigInteger('makh');
@@ -21,7 +21,7 @@ return new class extends Migration
 
             //Thêm 3 cột  => phục vụ timer 15ph đếm ngược
             $table->dateTime('qr_created_at')->nullable()->default(null);
-            $table->dateTime('qr_expired_at')->nullable()->default(null);
+            $table->dateTime('qr_expires_at')->nullable()->default(null);
             $table->dateTime('paid_at')->nullable()->default(null);
             
             $table->timestamps();

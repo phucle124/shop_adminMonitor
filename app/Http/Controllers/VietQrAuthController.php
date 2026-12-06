@@ -93,14 +93,14 @@ class VietQrAuthController extends Controller
             /**/
 
             return response()->json([
-                // 'status'       => $response->status(),   //Do Response từ api này có dạng là "data", KO PHẢI là status
+                
                 'message' => 'Tạo mã QR thành công', //message nội bộ
                 'object'       => $response->json(), // Hứng object trả về
             ], 200);
 
         } catch (Exception $e) {
 
-            Log::error($e->getMessage()); //Thay vì 'message' => $e->getMessage()
+            Log::error($e->getMessage());
 
             return response()->json([
                 'message' => 'Đã xảy ra lỗi hệ thống khi tạo mã QR',

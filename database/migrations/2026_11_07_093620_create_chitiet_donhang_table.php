@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('chitiet_donhang', function (Blueprint $table) {
             $table->id('madh_chitiet')->autoIncrement();
-            $table->double('giaban');
+            $table->decimal('giaban',15,2);
             $table->unsignedSmallInteger('soluong_mua');
 
             $table->unsignedBigInteger('madh');
