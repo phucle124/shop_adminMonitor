@@ -24,6 +24,7 @@ class TransactionCallback
     public $amount;
     public $content;
     public $bankaccount;
+    public $bankCode;
     public $orderId;
     public $sign;
     public $terminalCode;
@@ -40,6 +41,7 @@ class TransactionCallback
         $this->amount          = $data['amount'] ?? null;
         $this->content         = $data['content'] ?? null;
         $this->bankaccount     = $data['bankaccount'] ?? null;
+        $this->bankCode     = $data['bankCode'] ?? null;
         $this->orderId         = $data['orderId'] ?? null;
         $this->sign            = $data['sign'] ?? null;
         $this->terminalCode    = $data['terminalCode'] ?? null;
@@ -154,7 +156,7 @@ class GiaoDichQRController extends Controller{
                 $transactionId   = (string) $callback->transactionid;
                 $referenceNumber = (string) $callback->referencenumber;
                 $transactionTime = (int) $callback->transactiontime;
-                $maNganHang      = (string) $callback->serviceCode;
+                $maNganHang      = (string) $callback->bankCode;
 
 
                 if($transactionId !== '') $maTraCuuQr = $transactionId;
