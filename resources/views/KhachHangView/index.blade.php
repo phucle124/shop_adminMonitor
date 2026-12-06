@@ -58,8 +58,8 @@
             <ul class="nav-links">
                 <li><a href="{{ route('KhachHang.index') }}">Shop</a></li>
                 <li><a href="{{ route('sanphamIntroduce.index') }}">Products</a></li>
-                <li><a href="{{ route('KhachHang.index') }}">About us</a></li>
-                <li><a href="{{ route('KhachHang.index') }}">Contacts</a></li>
+                <li><a href="{{ route('about.index') }}">About us</a></li>
+                <li><a href="{{ route('contact.index') }}">Contacts</a></li>
             </ul>
         </nav>
     </div>

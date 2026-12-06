@@ -1402,3 +1402,114 @@ th {
 .about-btn-secondary:hover {
     background: #f1f5f9;
 }
+
+
+
+/********  Trang Contact  ********/
+
+.contact-page {
+    max-width: 55rem;
+    margin: 2rem auto 3.5rem;
+    padding: 0 1rem;
+    color: #1e293b;
+}
+
+.contact-header {
+    margin-bottom: 1.25rem;
+}
+
+.contact-header h1 {
+    margin: 0 0 0.4rem 0;
+    font-size: 1.625rem;
+    color: #0f172a;
+}
+
+.contact-header p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.contact-form {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9375rem;
+    width: 100%;
+    max-width: 50rem;
+}
+
+.contact-field {
+    resize: none;
+    border: none;
+    background-color: #f7f9f8;
+    padding: 0.9375rem;
+    width: 100%;
+    max-width: 50rem;
+    font-size: 0.875rem;
+    font-family: 'Arial', sans-serif;
+    box-shadow: 0 0 0 0.125rem #ccc;
+    margin-bottom: 0.9375rem;
+    box-sizing: border-box;
+    border-radius: 0.25rem;
+}
+
+.contact-field:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.125rem #9ea86b;
+}
+
+.contact-field::placeholder {
+    color: #999;
+    font-weight: bold;
+    padding-left: 0.9375rem;
+}
+
+.contact-textarea {
+    padding-bottom: 3.125rem;
+    min-height: 8.5rem;
+}
+
+.btn-contact {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.625rem;
+    max-width: 50rem;
+}
+
+.contact-submit-btn {
+    background-color: #b4be7f;
+    color: #ffffff;
+    font-weight: bold;
+    border: none;
+    border-radius: 1.5625rem;
+    min-height: 2.1875rem;
+    padding: 0.5em 1.5em;
+    font-size: 0.8125rem;
+    transition: background-color 0.3s ease;
+}
+
+.contact-submit-btn:hover {
+    cursor: pointer;
+    background-color: #9ea86b;
+}
+
+.contact-alert {
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    max-width: 50rem;
+}
+
+.contact-alert-success {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 0.0625rem solid #a7f3d0;
+}
+
+.contact-alert-error {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border: 0.0625rem solid #fecaca;
+}
