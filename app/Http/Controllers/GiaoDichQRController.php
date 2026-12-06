@@ -167,10 +167,7 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
-                $donHang = DonHang::with('chitiet_donhang')
-                    ->where('madh', $orderId)
-                    ->lockForUpdate()
-                    ->first();
+                $donHang = DonHang::with('chitiet_donhangs')->where('madh', $orderId)->first();
 
                 if (!$donHang) {
                     throw new \Exception('Đơn hàng #' . $orderId . ' không tồn tại!');
