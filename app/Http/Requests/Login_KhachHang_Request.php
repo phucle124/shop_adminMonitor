@@ -37,7 +37,7 @@ class Login_KhachHang_Request extends FormRequest
             //Email
             $validEmail = filter_var($identifier,FILTER_VALIDATE_EMAIL);
             //Số điện thoại
-            $validPhone = preg_match('/[0|\+84][0,9]{9,10}$/',$identifier);
+            $validPhone = preg_match('/^0[0,9]{9}$/',$identifier);
 
             if(!$validEmail || !$validPhone){
                 $validator->errors()->add(

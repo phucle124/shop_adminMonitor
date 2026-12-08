@@ -41,7 +41,7 @@ class RegisterRequest extends FormRequest
 
 
 
-    
+
     /* Validate Động => Chỉ chạy sau khi dữ liệu đã đáp ứng được ở hàm rules()
                     => Xử lý các logic phức tạp, phụ thuộc vào ngữ cảnh 
                     hoặc giá trị Động
@@ -71,7 +71,7 @@ class RegisterRequest extends FormRequest
             $normalizedEmail = $isEmail ? $identifier : null;
             $normalizedPhone = $isVnPhone ? $identifier : null;
 
-            // Khởi tạo query truy vấn dạng inject riêng
+            // Khởi tạo query truy vấn (dùng eloquent)
             $query = KhachHang::query();
 
             if ($normalizedEmail) {
