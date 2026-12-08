@@ -63,6 +63,10 @@
         </nav>
     </div>
 
+    <div class="back-link-container">
+        <a href="{{ route('sanphamIntroduce.index') }}" class="back-to-products-btn"> Quay lại </a>
+    </div>
+
 
     <h2 class="page-productnormal-title" style="color: blue">Phân Khúc Phổ Thông</h2>
 

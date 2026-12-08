@@ -57,6 +57,10 @@
         </nav>
     </div>
 
+    <div class="back-link-container">
+        <a href="{{ route('sanphamIntroduce.index') }}" class="back-to-products-btn"> Quay lại </a>
+    </div>
+
     <h1 class="page-title" style="color: #45FFA5;">Phân Khúc Tích Hợp AI</h1>
 
     <div class="product-grid">

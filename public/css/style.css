@@ -1683,3 +1683,36 @@ th {
     color: #991b1b;
     border: 0.0625rem solid #fecaca;
 }
+
+
+/******  Nút Quay lại trang products.blade.php  ******/
+
+.back-link-container {
+    width: 100%;
+    max-width: 75rem; 
+    margin-inline: auto;
+    margin-top: 1.25rem; 
+    padding-inline: 1rem;
+}
+
+.back-to-products-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.5em 0.875em;
+    font-size: clamp(0.8125rem, 1.5vw, 0.9375rem);
+    font-weight: 500;
+    color: #1d4ed8;
+    background-color: #eff6ff;
+    border: 0.0625rem solid #bfdbfe;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.back-to-products-btn:hover {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
+}
+/***************************/
