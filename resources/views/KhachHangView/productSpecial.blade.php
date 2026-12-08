@@ -68,7 +68,7 @@
     </div>
 
 
-    <h1 class="page-title" style="color: #E4E4E4;">Phân Khúc Chuyên Dụng</h1>
+    <h1 class="page-title" style="padding: 24px; color: #E4E4E4;">Phân Khúc Chuyên Dụng</h1>
 
     <div class="product-grid">
        
