@@ -40,6 +40,8 @@ Route::middleware('khach.auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('KhachHang.logout');
 
     // Đơn hàng
+    Route::get('/khach-hang/chon-phuong-thuc-thanh-toan', [KhachHangController::class, 'showThanhToan'])->name('payment.show');
+    Route::post('/khach-hang/chon-phuong-thuc-thanh-toan', [KhachHangController::class, 'handle_PT_ThanhToan'])->name('payment.store');
     Route::post('/khach-hang/tao-donhang-tmp', [KhachHangController::class, 'DonHangTmp'])->name('donhangtmp.post');
     Route::get('/khach-hang/xem-lai-don-hang', [KhachHangController::class, 'xemLaiDonHang'])->name('donhangtmp.preview');
     Route::post('/khach-hang/xac-nhan-don-hang', [KhachHangController::class, 'xacNhanDatHang'])->name('donhang.confirm');

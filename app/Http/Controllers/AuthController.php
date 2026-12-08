@@ -103,10 +103,10 @@ class AuthController extends Controller
         session([
             'ma_khach_hang'  => $khachHang->makh,
             'ten_khach_hang' => $khachHang->hoten,
+            'gioi_tinh' =>$khachHang->gioitinh,
         ]);
 
-        return redirect()->route('KhachHang.index')
-            ->with('auth_message', 'Đăng ký thành công!');
+        return redirect()->route('KhachHang.index')->with('auth_message', 'Đăng ký thành công!');
     }
 
 

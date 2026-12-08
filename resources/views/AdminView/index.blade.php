@@ -66,8 +66,8 @@
                     <form action="{{ route('admin.logtrangthai') }}" method="GET" class="filter-bar">
                         <select name="loai">
                             <option value="">-- Tất cả loại đối tượng --</option>
-                            <option value="DON_HANG" {{ ($loai ?? '') === 'DON_HANG' ? 'selected' : '' }}>DON_HANG</option>
-                            <option value="GIAO_DICH_QR" {{ ($loai ?? '') === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO_DICH_QR</option>
+                            <option value="DON_HANG" {{ $loai === 'DON_HANG' ? 'selected' : '' }}>DON_HANG</option>
+                            <option value="GIAO_DICH_QR" {{ $loai === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO_DICH_QR</option>
                         </select>
 
                         <select name="khunggio" onchange="window.location.href='{{ route('khunggio.statistic') }}?giatri=' + this.value">
@@ -76,7 +76,7 @@
                             <option value="24">Trong 24h</option>
                         </select>
 
-                        <input type="text"name="ma"value="{{ $ma ?? '' }}" placeholder="Nhập mã đơn hàng">
+                        <input type="text"name="ma"value="{{ $ma }}" placeholder="Nhập mã đơn hàng">
 
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
                         <a href="{{ route('admin.logtrangthai') }}" class="btn-reset">Xóa lọc</a>
@@ -103,15 +103,15 @@
                                         <td>
                                             @if ($item->loai_doituong === 'DON_HANG')
                                                 <span class="pill pill-dh">DON_HANG</span>
+
                                             @elseif ($item->loai_doituong === 'GIAO_DICH_QR')
                                                 <span class="pill pill-qr">GIAO_DICH_QR</span>
-                                            @else
-                                                <span>{{ $item->loai_doituong ?? '-' }}</span>
+            
                                             @endif
                                         </td>
-                                        <td><strong>{{ $item->ma_doituong ?? '-' }}</strong></td>
-                                        <td>{{ $item->trangthai_dh ?? '-' }}</td>
-                                        <td>{{ $item->trangthai_tt ?? '-' }}</td>
+                                        <td><strong>{{ $item->ma_doituong }}</strong></td>
+                                        <td>{{ $item->trangthai_dh }}</td>
+                                        <td>{{ $item->trangthai_tt }}</td>
                                         <td>{{ $item->created_at }}</td>
                                     </tr>
                                 

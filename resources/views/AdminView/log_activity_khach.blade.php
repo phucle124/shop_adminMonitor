@@ -15,7 +15,7 @@
                 <span>Hệ thống theo dõi Log</span>
             </div>
 
-            <div class="nav-label">Danh mục Log (4)</div>
+            <div class="nav-label">Danh mục Log</div>
             <a href="{{ route('admin.logactkhach') }}" class="nav-item active">
                 <span>1. Activity log khách</span>
             </a>
@@ -48,15 +48,15 @@
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-title">Tổng bản ghi activity log</div>
-                        <div class="stat-value">{{ $tongLog ?? 0 }}</div>
+                        <div class="stat-value">{{ $tongLog }}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-title">Đăng nhập thành công (LOGIN_SUCCESS)</div>
-                        <div class="stat-value">{{ $tongLoginSuccess ?? 0 }}</div>
+                        <div class="stat-value">{{ $tongLoginSuccess }}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-title">Đăng nhập thất bại (LOGIN_FAILED)</div>
-                        <div class="stat-value">{{ $tongLoginFailed ?? 0 }}</div>
+                        <div class="stat-value">{{ $tongLoginFailed }}</div>
                     </div>
                 </div>
 
@@ -64,11 +64,11 @@
                     <form action="{{ route('admin.logactkhach') }}" method="GET" class="filter-bar">
                         <select name="loai">
                             <option value="">-- Tất cả hành động --</option>
-                            <option value="LOGIN_SUCCESS" {{ ($loai ?? '') === 'LOGIN_SUCCESS' ? 'selected' : '' }}>LOGIN_SUCCESS</option>
-                            <option value="LOGIN_FAILED" {{ ($loai ?? '') === 'LOGIN_FAILED' ? 'selected' : '' }}>LOGIN_FAILED</option>
+                            <option value="LOGIN_SUCCESS" {{ $loai === 'LOGIN_SUCCESS' ? 'selected' : '' }}>LOGIN_SUCCESS</option>
+                            <option value="LOGIN_FAILED" {{ $loai === 'LOGIN_FAILED' ? 'selected' : '' }}>LOGIN_FAILED</option>
                         </select>
 
-                        <input type="text" name="ma" value="{{ $ma ?? '' }}" placeholder="Nhập mã khách hàng">
+                        <input type="text" name="ma" value="{{ $ma }}" placeholder="Nhập mã khách hàng">
 
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
                         <a href="{{ route('admin.logactkhach') }}" class="btn-reset">Xóa lọc</a>
@@ -89,15 +89,16 @@
                             <tbody>
                                 @foreach ($logs as $item)
                                     <tr>
-                                        <td>#{{ $item->malog_act_khach ?? $item->id ?? '-' }}</td>
-                                        <td><strong>{{ $item->makh ?? $item->ma_kh ?? '-' }}</strong></td>
+                                        <td>#{{ $item->malog_act_khach }}</td>
+                                        <td><strong>{{ $item->makh }}</strong></td>
                                         <td>
-                                            @if (($item->loai_hanhdong ?? '') === 'LOGIN_SUCCESS')
+                                            @if ($item->loai_hanhdong === 'LOGIN_SUCCESS')
                                                 <span class="pill pill-dh">LOGIN_SUCCESS</span>
-                                            @elseif (($item->loai_hanhdong ?? '') === 'LOGIN_FAILED')
+
+                                            @elseif ($item->loai_hanhdong === 'LOGIN_FAILED')
                                                 <span class="pill pill-qr">LOGIN_FAILED</span>
-                                            @else
-                                                <span>{{ $item->loai_hanhdong ?? '-' }}</span>
+
+
                                             @endif
                                         </td>
                                         <td>{{ $item->created_at }}</td>

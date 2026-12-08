@@ -27,12 +27,12 @@
                 <div class="profile-dropdown">
                     <button type="button" class="profile-trigger">
                         <div class="profile-container">
-                            @if ($isMale == true)
-                                <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}" alt="{{ $displayName ?? 'Khách hàng' }}">
+                            @if ($isMale === true)
+                                <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}">
                             @else
-                                <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}" alt="{{ $displayName ?? 'Khách hàng' }}">
+                                <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}">
                             @endif
-                            <span class="avatar-name">{{ $displayName ?? 'Khách hàng' }}</span>
+                            <span class="avatar-name">{{ $displayName }}</span>
                         </div>
                     </button>
 
@@ -59,8 +59,8 @@
             <ul class="nav-links">
                 <li><a href="{{ route('KhachHang.index') }}">Shop</a></li>
                 <li><a href="{{ route('sanphamIntroduce.index') }}">Products</a></li>
-                <li><a href="{{ route('KhachHang.index') }}">About us</a></li>
-                <li><a href="{{ route('KhachHang.index') }}">Contacts</a></li>
+                <li><a href="{{ route('about.index') }}">About us</a></li>
+                <li><a href="{{ route('contact.index') }}">Contacts</a></li>
             </ul>
         </nav>
     </div>

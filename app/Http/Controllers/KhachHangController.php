@@ -77,6 +77,20 @@ class KhachHangController extends Controller
     //     //
     // }
 
+    public function showThanhToan(){
+        return view('KhachHangView.select_payment');
+    }
+
+    public function handle_PT_ThanhToan(Request $req){
+        if($req->input('pt_thanhtoan') === 'QR')
+            return redirect()->route('donhangtmp.preview');
+
+        else if($req->input('pt_thanhtoan') === 'COD') 
+            return redirect()->back()->with('error',"Hiện tại chỉ hỗ trợ phương thức [thanh toán qr]");
+            
+        return redirect()->route('sanphamIntroduce.index')->with('error',"Phương thức thanh toán không hợp lệ");
+    }
+
     public function DonHangTmp(Request $request){
 
         // Lấy thông tin khách hàng đang lưu trong session hiện tại
@@ -107,8 +121,8 @@ class KhachHangController extends Controller
         // Lưu vào Session tạm
         session(['don_hang_tam' => $donHangTam]);
 
-        // Chuyển hướng sang trang xem lại đơn hàng (Checkout Preview)
-        return redirect()->route('donhangtmp.preview');
+        // Chuyển hướng sang trang chọn phương thức thanh toán (select payment)
+        return redirect()->route('payment.show');
     }
 
     public function xemLaiDonHang(){
