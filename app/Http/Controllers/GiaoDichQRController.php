@@ -97,9 +97,8 @@ class GiaoDichQRController extends Controller{
 
 
     public function transactionSync(Request $request){
-
+        
         $authHeader = (string) ($request->header('Authorization'));
-
         $bearerPrefix = 'Bearer ';
 
         if (empty($authHeader) || !str_starts_with($authHeader, $bearerPrefix)) {
@@ -109,27 +108,21 @@ class GiaoDichQRController extends Controller{
             );
         }
 
-
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             $data = $request->all();
         }
 
-        Log::info('Payload được bắn về', [
-            'payload' => $data,             //VietQR Bắn dữ liệu về
-        ]);
+        Log::info('Payload được bắn về từ VietQR', ['payload' => $data]);
 
         $callback = new TransactionCallback($data);
 
         try {
             $refTransactionId = DB::transaction(function () use ($callback) {
-
-                // Chuẩn hóa kiểu dữ liệu theo đặc tả VietQR & schema DB
                 $rawContent = (string) $callback->content;
                 $rawOrderId = (string) $callback->orderId;
 
                 $orderId = 0;
-
                 if (ctype_digit($rawOrderId)) {
                     $orderId = (int) $rawOrderId;
                 } elseif ($rawOrderId === '' || strtoupper($rawOrderId) === 'DHTEST') {
@@ -143,14 +136,7 @@ class GiaoDichQRController extends Controller{
                         ->value('madh'));
                 }
 
-                $amount  = (int) $callback->amount;
-
-                Log::info('[VQR][transactionSync] Raw content từ VietQR', [
-                    'content_raw' => $rawContent,
-                    'orderId_raw' => $rawOrderId,
-                    'orderId_int' => $orderId,
-                ]);
-
+                $amount          = (int) $callback->amount;
                 $transType       = (string) ($callback->transType ?? 'C');
                 $bankAccount     = (string) $callback->bankaccount;
                 $transactionId   = (string) $callback->transactionid;
@@ -158,8 +144,17 @@ class GiaoDichQRController extends Controller{
                 $transactionTime = (int) $callback->transactiontime;
                 $maNganHang      = (string) $callback->bankCode;
 
+                // FIX 1: Luôn đảm bảo $maTraCuuQr có giá trị mặc định, không bao giờ bị undefined
+                $maTraCuuQr = $transactionId !== '' 
+                    ? $transactionId 
+                    : ($referenceNumber !== '' ? $referenceNumber : ('VQR_' . $orderId . '_' . time()));
 
-                if($transactionId !== '') $maTraCuuQr = $transactionId;
+                Log::info('[VQR][transactionSync] Raw content từ VietQR', [
+                    'content_raw'   => $rawContent,
+                    'orderId_raw'   => $rawOrderId,
+                    'orderId_int'   => $orderId,
+                    'maTraCuuQr'    => $maTraCuuQr,
+                ]);
 
                 if ($orderId <= 0 || $amount <= 0) {
                     throw new \Exception(
@@ -167,7 +162,11 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
-                $donHang = DonHang::with('chitiet_donhangs')->lockForUpdate()->where('madh', $orderId)->first();
+                // FIX 2: Thêm lockForUpdate() để tránh xung đột khi có 2 request callback bắn song song
+                $donHang = DonHang::with('chitiet_donhangs')
+                    ->lockForUpdate()
+                    ->where('madh', $orderId)
+                    ->first();
 
                 if (!$donHang) {
                     throw new \Exception('Đơn hàng #' . $orderId . ' không tồn tại!');
@@ -178,7 +177,6 @@ class GiaoDichQRController extends Controller{
                 }
 
                 if (!empty($donHang->qr_expires_at) && now()->greaterThan($donHang->qr_expires_at)) {
-                    
                     DonHang::where('madh', (int) $donHang->madh)->update([
                         'trangthai_donhang' => 'DA_HUY',
                     ]);
@@ -194,7 +192,6 @@ class GiaoDichQRController extends Controller{
                 $tongTienDon  = (float) $donHang->tongtien;
                 $noiDungCk    = $rawContent;
                 $maNganHangCk = $maNganHang;
-                
 
                 if ($soTienFloat < $tongTienDon) {
                     GiaoDichQR::create([
@@ -203,17 +200,15 @@ class GiaoDichQRController extends Controller{
                         'noi_dung_ck'   => $noiDungCk,
                         'stk_ngan_hang' => $bankAccount,
                         'ma_ngan_hang'  => $maNganHangCk,
-                        
                         'trang_thai_qr' => 'FAILED',
                         'madh'          => (int) $donHang->madh,
                     ]);
 
-                    // Ghi log giao dịch VietQR
                     app(LogTrangThaiController::class)->ghiLogTrangThai(
                         $maTraCuuQr,
                         'GIAO_DICH_QR',
                         $donHang->trangthai_donhang ?? null,
-                        'FAILED',
+                        'FAILED'
                     );
 
                     throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
@@ -224,26 +219,20 @@ class GiaoDichQRController extends Controller{
                 $updatedRows = DonHang::where('madh', (int) $donHang->madh)->update([
                     'trangthai_donhang'   => 'DA_XAC_NHAN',
                     'trangthai_thanhtoan' => 'DA_THANH_TOAN',
-
-                    //Được cập nhật ở getCustomer (gọi hàm capNhat_QR_Time ngay khi có được mã QR)
-                    // 'qr_created_at'       => $qr_created_at,
-                    // 'qr_expires_at'       => $qr_expires_at,
-
                     'paid_at'              => $paidAt,
                 ]);
+
                 Log::info('[VQR][transactionSync] Đã cập nhật đơn hàng', [
                     'madh'         => (int) $donHang->madh,
                     'updated_rows' => $updatedRows,
                     'paid_at'      => (string) $paidAt,
                 ]);
 
-                // Trừ tồn kho trong sản phẩm theo từng record chitiet_donhang được tạo ra
                 foreach ($donHang->chitiet_donhangs as $chiTiet) {
                     $maSp       = (int) $chiTiet->masp;
                     $soLuongMua = max(0, (int) $chiTiet->soluong_mua);
 
-                    // $sanPham = SanPham::lockForUpdate()->find($maSp);
-                    $sanPham = SanPham::where('masp',$maSp)->first();
+                    $sanPham = SanPham::lockForUpdate()->where('masp', $maSp)->first();
                     if ($sanPham) {
                         $tonKhoHienTai = (int) $sanPham->soluong_tonkho;
                         $sanPham->soluong_tonkho = max(0, $tonKhoHienTai - $soLuongMua);
@@ -251,7 +240,6 @@ class GiaoDichQRController extends Controller{
                     }
                 }
 
-                // Ghi nhận giao dịch QR thành công
                 GiaoDichQR::create([
                     'ma_tra_cuu_qr' => $maTraCuuQr,
                     'sotien'        => $soTienFloat,
@@ -262,17 +250,13 @@ class GiaoDichQRController extends Controller{
                     'madh'          => (int) $donHang->madh,
                 ]);
 
-                // Ghi log giao dịch VietQR
-                if ($maTraCuuQr) {
-                    app(LogTrangThaiController::class)->ghiLogTrangThai(
-                        $maTraCuuQr,
-                        'GIAO_DICH_QR',
-                        'DA_XAC_NHAN',
-                        'SUCCESS'
-                    );
-                }
+                app(LogTrangThaiController::class)->ghiLogTrangThai(
+                    $maTraCuuQr,
+                    'GIAO_DICH_QR',
+                    'DA_XAC_NHAN',
+                    'SUCCESS'
+                );
 
-                //Mặc định ghi log đơn hàng ngay sau khi ghi log giao dịch qr
                 app(LogTrangThaiController::class)->ghiLogTrangThai(
                     (string) $donHang->madh,
                     'DON_HANG',
@@ -283,28 +267,28 @@ class GiaoDichQRController extends Controller{
                 return $maTraCuuQr;
             });
 
-            $res = new SuccessResponse(
-                false,
-                null,
-                'Transaction processed successfully',
-                new TransactionResponseObject((string) $refTransactionId)
-            );
+        $res = new SuccessResponse(
+            false,
+            null,
+            'Transaction processed successfully',
+            new TransactionResponseObject((string) $refTransactionId)
+        );
 
-            return response()->json($res, 200);
-        } catch (\Exception $e) {
-            Log::error('Lỗi xử lý transactionSync VietQR', [
-                'message' => $e->getMessage(),
-                'orderId' => (string) ($callback->orderId ?? ''),
-                'file'    => $e->getFile(),
-                'line'    => $e->getLine(),
-            ]);
+        return response()->json($res, 200);
+    } catch (\Exception $e) {
+        Log::error('Lỗi xử lý transactionSync VietQR', [
+            'message' => $e->getMessage(),
+            'orderId' => (string) ($callback->orderId ?? ''),
+            'file'    => $e->getFile(),
+            'line'    => $e->getLine(),
+        ]);
 
-            return $this->respondWithError(
-                new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null),
-                400
-            );
-        }
+        return $this->respondWithError(
+            new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null),
+            400
+        );
     }
+}
 
 
     public function capNhat_QR_Time(int $orderId): array{
