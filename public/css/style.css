@@ -127,6 +127,10 @@ ul {
     font-size: 0.9375rem;
 }
 
+.register-form a{
+    text-decoration: underline;
+}
+
 
 
 /* Nút [ Đăng ký/Đăng nhập ] */
