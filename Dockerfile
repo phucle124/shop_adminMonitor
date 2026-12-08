@@ -27,9 +27,9 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progre
 
 RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 
-RUN NODE_OPTIONS="--dns-result-order=ipv4first" npm run build
+RUN ls -la resources/js resources/css && NODE_OPTIONS="--dns-result-order=ipv4first" npm run build
 
-# Cấu hình Apache trỏ vào public/ và múi giờ container/PHP
+
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     TZ=Asia/Ho_Chi_Minh
 
