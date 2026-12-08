@@ -80,7 +80,7 @@ class KhachHangController extends Controller
     public function showThanhToan(){
 
         $donhang = null;
-        $donhang = session('donhang_tmp');
+        $donhang = session('don_hang_tam');
 
         return view('KhachHangView.select_payment',compact('donhang'));
     }
