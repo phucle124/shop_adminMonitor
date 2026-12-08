@@ -39,14 +39,9 @@ class Login_KhachHang_Request extends FormRequest
             //Số điện thoại
             $validPhone = preg_match('/^0[0,9]{9}$/',$identifier);
 
-            if(!$validEmail || !$validPhone){
-                $validator->errors()->add(
-                    'identifier',
-                    'Email hoặc Số điện thoại không hợp lệ',
-                );
-            }
+            if(!$validEmail || !$validPhone)
+                $validator->errors()->add( 'identifier','Email hoặc Số điện thoại không hợp lệ',);
             
-
         });
     }
 }

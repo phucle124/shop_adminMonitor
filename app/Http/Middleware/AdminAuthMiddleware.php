@@ -16,10 +16,8 @@ class AdminAuthMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         
-        if (!session()->has('admin_id')) {
-            return redirect()
-                ->route('admin.login')
-                ->with('error', 'Vui lòng đăng nhập tài khoản quản trị viên.');
+        if (!$request->session()->has('admin_id')) {
+            return redirect()->route('admin.login')->with('error', 'Vui lòng đăng nhập tài khoản quản trị viên.');
         }
 
         return $next($request);

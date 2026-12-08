@@ -16,18 +16,8 @@ class EnsureKhachHangAuthenticated
     public function handle(Request $request, Closure $next): Response
     {
         if (!$request->session()->has('ma_khach_hang')) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'authenticated' => false,
-                    'message'       => 'Vui lòng đăng nhập tài khoản khách hàng',
-                ], 401);
-            }
-
-            return redirect()
-                ->route('login') // đổi theo tên route trang đăng nhập của bạn
-                ->with('auth_message', 'Vui lòng đăng nhập');
+            return redirect()->route('login')->with('auth_message', 'Vui lòng đăng nhập tài khoản khách hàng');
         }
-
         return $next($request);
     }
 
