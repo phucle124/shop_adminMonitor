@@ -66,6 +66,9 @@ class AuthController extends Controller
         if($isEmail) $email = $identifier;
         else $sdt = $identifier;
 
+
+
+
         // Lấy ra tài khoản đã tồn tại theo email/sdt
 
         $existingUser = null;
@@ -76,7 +79,10 @@ class AuthController extends Controller
         }
         else $existingUser = KhachHang::where('sdt',$sdt)->exists();
 
+        //
 
+
+        //Bắt lỗi dữ liệu đã tồn tại để ngăn người dùng đăng ký
         if ($existingUser) {
 
             if($email !== null && $existingUser->email === $email) $message = 'Email này đã được dùng';
@@ -86,6 +92,10 @@ class AuthController extends Controller
             return back()->withInput($request->except('matkhau'))->with('auth_message', $message);
         }
 
+        //
+
+
+        //gọi ra dịch vụ tỉnh/thành phố để lấy ra (tên) và (mã) của tỉnh/thành phố được chọn mà dịch vụ đã hiển thị phía FE
         $province = $provinceService->findProvinceByCode((int) $request->input('province_code'));
 
         $khachHang = KhachHang::create([
@@ -98,6 +108,8 @@ class AuthController extends Controller
             'province_name' => $province['name'],
         ]);
 
+
+        // Khởi tạo session
         $request->session()->regenerate();
 
         session([

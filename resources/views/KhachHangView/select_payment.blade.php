@@ -13,6 +13,9 @@
         $displayName = session('ten_khach_hang');
         $isLogin = !empty($displayName);
         if(session('gioi_tinh') === 'NAM')  $isMale = true;
+
+        $masp = null;
+        if($isLogin) $masp = $donhang['san_pham']['masp'];
     @endphp
 
     <header>
@@ -117,7 +120,7 @@
                 </div>
 
                 <div class="payment-actions">
-                    <a href="{{ route('sanphamIntroduce.index') }}" class="payment-btn-cancel">Hủy</a>
+                    <a href="{{ route('sanpham.show', ['masp' => $masp]) }}" class="payment-btn-cancel">Quay lại</a>
                     <button type="submit" class="payment-btn-submit">Xác nhận</button>
                 </div>
             </form>

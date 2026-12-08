@@ -27,9 +27,9 @@
                     <button type="button" class="profile-trigger">
                         <div class="profile-container">
                             @if ($isMale === true)
-                                <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}" alt="{{ $displayName }}">
+                                <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}">
                             @else
-                                <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}" alt="{{ $displayName }}">
+                                <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}">
                             @endif
                             <span class="avatar-name">{{ $displayName }}</span>
                         </div>

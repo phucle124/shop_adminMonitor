@@ -26,9 +26,9 @@
                     <button type="button" class="profile-trigger">
                         <div class="profile-container">
                             @if ($isMale === true)
-                                <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}" alt="{{ $displayName }}">
+                                <img src="{{ asset('storage/avatar_icon/iconMale.svg') }}">
                             @else
-                                <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}" alt="{{ $displayName }}">
+                                <img src="{{ asset('storage/avatar_icon/iconFemale.svg') }}">
                             @endif
                             <span class="avatar-name">{{ $displayName }}</span>
                         </div>
@@ -85,7 +85,6 @@
             <h3>Mô tả sản phẩm</h3>
             <p class="product-desc">{{ $sp->mota }}</p>
 
-            {{-- <form action="{{ route('OrderDetails.show') }}" method="post"> --}}
             <form action="{{ route('donhangtmp.post') }}" method="post">
                 @csrf
                 <input type="hidden" name="masp" value="{{ $sp->masp }}">

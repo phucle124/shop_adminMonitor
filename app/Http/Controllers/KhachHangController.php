@@ -78,7 +78,11 @@ class KhachHangController extends Controller
     // }
 
     public function showThanhToan(){
-        return view('KhachHangView.select_payment');
+
+        $donhang = null;
+        $donhang = session('donhang_tmp');
+
+        return view('KhachHangView.select_payment',compact('donhang'));
     }
 
     public function handle_PT_ThanhToan(Request $req){
