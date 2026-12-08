@@ -106,7 +106,7 @@
     </div>
 
     {{-- POPUP --}}
-    @if (!empty($open_qr_modal) && isset($donHang))
+    @if (isset($donHang))
         @php
             $qrCreatedAt = null;
             $qrExpiresAt = null;
@@ -139,16 +139,16 @@
                     <div><strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}</div>
                     <div><strong>Trạng thái đơn hàng:</strong> {{ $donHang->trangthai_donhang }}</div>
 
-                    <div><strong>Thời điểm tạo QR:</strong> {{ $qrCreatedText ?? ($qrCreatedAt ?? '--') }}</div>
-                    <div><strong>Hết hạn QR (15 phút):</strong> {{ $qrExpiresText ?? ($qrExpiresAt ?? '--') }}</div>
+                    <div><strong>Thời điểm tạo QR:</strong> {{ $qrCreatedAt }}</div>
+                    <div><strong>Hết hạn QR (15 phút):</strong> {{ $qrExpiresAt }}</div>
 
                     @if (!empty($qrInfo))
                         <hr class="qr-meta-divider">
 
-                        <div><strong>Ngân hàng:</strong> {{ $qrInfo['bankName'] ?? '' }} ({{ $qrInfo['bankCode'] ?? '' }})</div>
-                        <div><strong>Số tài khoản:</strong> {{ $qrInfo['bankAccount'] ?? '' }}</div>
-                        <div><strong>Chủ tài khoản:</strong> {{ $qrInfo['userBankName'] ?? '' }}</div>
-                        <div><strong>Nội dung CK:</strong> {{ $qrInfo['content'] ?? (string) $donHang->madh }}</div>
+                        <div><strong>Ngân hàng:</strong> {{ $qrInfo['bankName'] }} ( {{ $qrInfo['bankCode'] }} )</div>
+                        <div><strong>Số tài khoản:</strong> {{ $qrInfo['bankAccount'] }}</div>
+                        <div><strong>Chủ tài khoản:</strong> {{ $qrInfo['userBankName'] }}</div>
+                        <div><strong>Nội dung CK:</strong> {{ $qrInfo['content'] }}</div>
                     @endif
                 </div>
 
@@ -177,7 +177,7 @@
                     <div class="qr-countdown-box">
                         <div>
                             <strong>Thời gian còn lại:</strong>
-                            <span id="qrCountdown" data-seconds="{{ max(0, (int) ($remainingSeconds ?? 900)) }}">15:00</span>
+                            <span id="qrCountdown" data-seconds="{{ max(0, 900) }}">15:00</span>
                         </div>
                         <div id="liveOrderStatusText" class="qr-live-status">
                             <strong>Trạng thái thanh toán:</strong> {{ $donHang->trangthai_thanhtoan }}
@@ -188,10 +188,10 @@
 
                     <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
                         @csrf
-                        <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount'] ?? '' }}">
-                        <input type="hidden" name="content" value="{{ $qrInfo['content'] ?? (string) $donHang->madh }}">
-                        <input type="hidden" name="amount" value="{{ (string) ((int) round((float) ($qrInfo['amount'] ?? $donHang->tongtien))) }}">
-                        <input type="hidden" name="bankCode" value="{{ $qrInfo['bankCode'] ?? '' }}">
+                        <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount']}}">
+                        <input type="hidden" name="content" value="{{ $qrInfo['content'] }}">
+                        <input type="hidden" name="amount" value="{{ (string) ((int) $qrInfo['amount']) }}">
+                        <input type="hidden" name="bankCode" value="{{ $qrInfo['bankCode'] }}">
                         <input type="hidden" name="orderId" value="{{ (string) $donHang->madh }}">
 
                         <button type="submit" id="btnTestVqrCallback" class="qr-callback-btn">
@@ -218,7 +218,7 @@
 
                 const statusUrl = "{{ route('khachhang.donhang.trang-thai', ['madh' => $donHang->madh]) }}";
                 const initialExpiresIso = "{{ $qrExpiresIso ?? '' }}";
-                const fallbackSeconds = Number("{{ max(0, (int) ($remainingSeconds ?? 900)) }}");
+                const fallbackSeconds = Number("{{ max(0, 900) }}");
 
                 const countdownEl = document.getElementById('qrCountdown');
                 const statusTextEl = document.getElementById('liveOrderStatusText');

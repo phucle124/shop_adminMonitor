@@ -167,7 +167,7 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
-                $donHang = DonHang::with('chitiet_donhangs')->where('madh', $orderId)->first();
+                $donHang = DonHang::with('chitiet_donhangs')->lockForUpdate()->where('madh', $orderId)->first();
 
                 if (!$donHang) {
                     throw new \Exception('Đơn hàng #' . $orderId . ' không tồn tại!');
@@ -347,9 +347,9 @@ class GiaoDichQRController extends Controller{
 
 
 
-    public function testTransactionCallback(Request $request, VietQrAuthController $VqrAuthController){
+    public function testTransactionCallback(Request $request, VietQrAuthController $VqrAuthController)
+    {
         try {
-            // $accessToken = Cache::get('vietqr_access_token');
             $accessToken = $VqrAuthController->getVietQrAccessToken();
 
             $info = [
@@ -371,9 +371,11 @@ class GiaoDichQRController extends Controller{
                 'http_status' => $response->status(),
                 'body'        => $response->body(),
                 'sent_info'   => $info,
-            ]);  
+            ]);
 
-            $body   = $response->json() ?? [];
+            $body = $response->json();
+            $body = is_array($body) ? $body : [];
+
             $status = strtoupper((string) (
                 $body['status']
                 ?? data_get($body, 'data.status')
@@ -387,16 +389,20 @@ class GiaoDichQRController extends Controller{
                 ], 200);
             }
 
-            $errCode = (
-                $body['message']
-                ?? $body['errorReason']
+            $errCode = (string) (
+                data_get($body, 'message')
+                ?? data_get($body, 'errorReason')
+                ?? data_get($body, 'data.message')
+                ?? ('VietQR HTTP ' . $response->status())
             );
+
+            $httpStatus = $response->successful() ? 200 : $response->status();
 
             return response()->json([
                 'status'  => 'FAILED',
                 'message' => $errCode,
-            ], $response->successful() ? 200 : $response->status());
-        } catch (\Exception $e) {
+            ], $httpStatus);
+        } catch (\Throwable $e) {
             Log::error('Lỗi gọi testTransactionCallback VietQR', [
                 'message' => $e->getMessage(),
                 'line'    => $e->getLine(),
