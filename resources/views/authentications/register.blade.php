@@ -72,6 +72,7 @@
             </div>
 
             <button type="submit" class="auth-btn">Đăng ký</button>
+            <a href="{{ route('login') }}">Đăng nhập</a>
         </form>
     </div>
 </body>

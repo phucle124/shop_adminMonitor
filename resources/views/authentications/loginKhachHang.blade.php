@@ -35,6 +35,7 @@
             </div>
 
             <button type="submit" class="auth-btn">Đăng nhập</button>
+            <a href="{{ route('register') }}">Đăng ký</a>
         </form>
         
         
