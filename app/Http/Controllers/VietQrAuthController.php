@@ -16,35 +16,37 @@ class VietQrAuthController extends Controller
     //
     //Lấy token từ api của VietQR với method POST
     public function getVietQrAccessToken(): string {
-
         Cache::forget('vietqr_access_token');
 
         return Cache::remember('vietqr_access_token', now()->addMinutes(50), function () {
-            $username = env('VIETQR_AUTH_USERNAME'); //'customer-deviceshop-user26728';
-            $password = env('VIETQR_AUTH_PASSWORD'); //'Y3VzdG9tZXItZGV2aWNlc2hvcC11c2VyMjY3Mjg=';
+            // Nên khai báo trong config/services.php:
+            // 'vietqr' => ['username' => env('VIETQR_AUTH_USERNAME'), 'password' => env('VIETQR_AUTH_PASSWORD')]
+            $username = config('services.vietqr.username', env('VIETQR_AUTH_USERNAME'));
+            $password = config('services.vietqr.password', env('VIETQR_AUTH_PASSWORD'));
 
             if (empty($username) || empty($password)) {
-                throw new Exception('Thiếu cấu hình VIETQR_AUTH_USERNAME hoặc VIETQR_AUTH_PASSWORD');
+                throw new \Exception('Thiếu cấu hình VIETQR_AUTH_USERNAME hoặc VIETQR_AUTH_PASSWORD');
             }
 
             $response = Http::withBasicAuth($username, $password)
-                ->acceptJson()  //Accept: application/json
-                ->asJson()      //Content-type: application/json
-                                //->timeout(15) (optional)
-                ->post('https://dev.vietqr.org/vqr/api/token_generate',[]); //method mặc định là post khi gọi api này
-                                                        //Và thêm [] để asJson mã hóa thành {} để sẵn cấu trúc json body request
-                                                        //Để khi có dữ liệu đổ về sẽ không sợ việc chỉ lấy 1 field duy nhất 
+                ->acceptJson()
+                ->asJson()
+                ->post('https://dev.vietqr.org/vqr/api/token_generate', []);
 
             if ($response->failed()) {
-                throw new Exception('Lấy token VietQR thất bại (HTTP ' . $response->status() . ')');
+                throw new \Exception('Lấy token VietQR thất bại (HTTP ' . $response->status() . ') - Body: ' . $response->body());
             }
 
-            $data = $response->json() ?? [];
+            $data  = $response->json() ?? [];
             $token = $data['access_token'] ?? data_get($data, 'data.access_token');
 
             if (empty($token)) {
-                throw new Exception('Không tìm thấy access_token trong phản hồi của VietQR');
+                throw new \Exception('Không tìm thấy access_token trong phản hồi của VietQR');
             }
+
+            Log::info('[VQR] Lấy Token VietQR thành công', [
+                'token_preview' => substr($token, 0, 10) . '...',
+            ]);
 
             return $token;
         });
