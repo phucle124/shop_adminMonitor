@@ -68,7 +68,7 @@
     </div>
 
 
-    <h2 class="page-productnormal-title" style="padding: 24px; color: blue">Phân Khúc Phổ Thông</h2>
+    <h2 class="page-productnormal-title" style="padding: 35px; color: blue">Phân Khúc Phổ Thông</h2>
 
     <div class="product-grid">
        

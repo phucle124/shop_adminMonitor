@@ -61,7 +61,7 @@
         <a href="{{ route('sanphamIntroduce.index') }}" class="back-to-products-btn"> Quay lại </a>
     </div>
 
-    <h1 class="page-title" style="padding: 24px; color: #45FFA5;">Phân Khúc Tích Hợp AI</h1>
+    <h1 class="page-title" style="padding: 35px; color: #45FFA5;">Phân Khúc Tích Hợp AI</h1>
 
     <div class="product-grid">
        
