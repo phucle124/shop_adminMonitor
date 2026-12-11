@@ -45,12 +45,12 @@ class LogTrangThaiController extends Controller
         $tongDonHang = LogTrangThai::where('loai_doituong', 'DON_HANG')->count(); //Đếm số record loại Đơn hàng
         $tongGiaoDich = LogTrangThai::where('loai_doituong', 'GIAO_DICH_QR')->count(); //Đếm số record loại Giao dịch qr
 
-        Log::info('Filter log_trangthai', [
+        Log::info('Filter log_trangthai result', [
             'loai'              => $loai,
             'ma'                => $ma,
             'khunggio'          => $khunggio,
-            'sql'               => $logs->toSql(),
-            'bindings'          => $logs->getBindings(),
+            'count'             => $logs->count(),
+            'created_at_list'   => $logs->pluck('created_at')->all(),
             'sample_created_at' => DB::table('log_trangthai')->orderByDesc('malog_tt')->value('created_at'),
         ]);
 
