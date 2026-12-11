@@ -64,9 +64,9 @@
 
                 <section class="panel">
                     @php
-                        $loai = $loai;
-                        $khunggio = $khunggio;
-                        $ma = $ma;
+                        $loai = $loai ?? '';
+                        $khunggio = (int) $khunggio ?? '';
+                        $ma = $ma ?? '';
                     @endphp
                     <form action="{{ route('admin.logtrangthai') }}" method="GET" class="filter-bar">
                         <select name="loai">
