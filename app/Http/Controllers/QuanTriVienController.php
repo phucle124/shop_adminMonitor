@@ -88,7 +88,7 @@ class QuanTriVienController extends Controller
 
         $query = DB::table($tenTable);
 
-        $khungGio = $request->input('khunggio');
+        $khungGio = (int) $request->input('khunggio');
 
         $tgian = [
             'from' =>  null,
