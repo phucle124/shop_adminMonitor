@@ -77,7 +77,7 @@ class QuanTriVienController extends Controller
         ];
     }
 
-    public function dataTheoKhungGio(Request $request, $tenTable){
+    public function dataTheoKhungGio(Request $request, string $tenTable){
 
         $dsTable = ['log_trangthai', 'donhang', 'giaodich_qr'];
 
@@ -88,7 +88,7 @@ class QuanTriVienController extends Controller
 
         $query = DB::table($tenTable);
 
-        $khungGio = $request->integer('khunggio');
+        $khungGio = $request->input('khunggio');
 
         $tgian = [
             'from' =>  null,

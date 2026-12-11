@@ -22,6 +22,7 @@ class LogTrangThaiController extends Controller
         
         $loai = $request->input('loai');
         $ma = $request->input('ma');
+     
 
         $logs = app(QuanTriVienController::class)->dataTheoKhungGio($request, 'log_trangthai');
 
@@ -46,6 +47,7 @@ class LogTrangThaiController extends Controller
         return view('AdminView.index', compact(
             'logs',
             'loai',
+            'khunggio',
             'ma',
             'tongLog',
             'tongDonHang',

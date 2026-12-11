@@ -63,6 +63,11 @@
                 </div>
 
                 <section class="panel">
+                    @php
+                        $loai = $loai;
+                        $khunggio = $khunggio;
+                        $ma = $ma;
+                    @endphp
                     <form action="{{ route('admin.logtrangthai') }}" method="GET" class="filter-bar">
                         <select name="loai">
                             <option value="" {{ $loai === '' ? 'selected' : '' }}>-- Tất cả loại đối tượng --</option>
@@ -70,7 +75,7 @@
                             <option value="GIAO_DICH_QR" {{ $loai === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO DỊCH QR</option>
                         </select>
 
-                        <select name="khunggio">
+                        <select name="khunggio" onchange="{{ route('khunggio.statistic') }}">
                             <option value="" {{ $khunggio === '' ? 'selected' : '' }}>-- Tất cả khung giờ --</option>
                             <option value="12" {{ $khunggio === '12' ? 'selected' : '' }}>Trong 12h</option>
                             <option value="24" {{ $khunggio === '24' ? 'selected' : '' }}>Trong 24h</option>
