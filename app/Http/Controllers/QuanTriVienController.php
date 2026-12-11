@@ -90,6 +90,8 @@ class QuanTriVienController extends Controller
 
         $khungGio = $request->integer('khunggio');
 
+        $tgian = [];
+
         //Bật optional 'true' để so sánh tuyệt đối
         if (in_array($khungGio, [12, 24], true)) {
 
@@ -99,6 +101,15 @@ class QuanTriVienController extends Controller
             //Ví dụ: cột UserTable.created_at
             $query->whereBetween($tenTable .'.created_at', [$tgian['from'], $tgian['to']]);
         }
+
+        dd([
+            'khunggio' => $khungGio = $request->integer('khunggio'),
+            'from' => $tgian['from'],
+            'to' => $tgian['to'],
+            'query_sql_logs' => $query->toSql(),
+            'binding' => $query->bindings(),
+        ]);
+
         return $query;
     }
 }
