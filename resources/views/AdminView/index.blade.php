@@ -75,10 +75,10 @@
                             <option value="GIAO_DICH_QR" {{ $loai === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO DỊCH QR</option>
                         </select>
 
-                        <select name="khunggio" onchange="{{ route('khunggio.statistic') }}">
-                            <option value="" {{ $khunggio === '' ? 'selected' : '' }}>-- Tất cả khung giờ --</option>
-                            <option value="12" {{ $khunggio === '12' ? 'selected' : '' }}>Trong 12h</option>
-                            <option value="24" {{ $khunggio === '24' ? 'selected' : '' }}>Trong 24h</option>
+                        <select name="khunggio">
+                            <option value="" {{ $khunggio === 0 ? 'selected' : '' }}>-- Tất cả khung giờ --</option>
+                            <option value="12" {{ $khunggio === 12 ? 'selected' : '' }}>Trong 12h</option>
+                            <option value="24" {{ $khunggio === 24 ? 'selected' : '' }}>Trong 24h</option>
                         </select>
 
                         <input type="text"name="ma"value="{{ $ma }}" placeholder="Nhập mã đơn hàng">
