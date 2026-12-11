@@ -67,7 +67,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/', [LogTrangThaiController::class, 'adminIndex'])->name('admin.logtrangthai');
         Route::get('/log-act-khach', [LogActivityKhachController::class, 'adminIndex'])->name('admin.logactkhach');
 
-        Route::get('khung-gio', [QuanTriVienController::class,'khungGioTuyChon'])->name('khunggio.statistic');
+        Route::get('/khung-gio', [LogTrangThaiController::class,'adminIndex'])->name('khunggio.statistic');
         Route::get('/logs/export', [LogExportController::class, 'export'])->name('logs.export');
     });
     
