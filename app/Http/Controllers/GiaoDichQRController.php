@@ -144,7 +144,7 @@ class GiaoDichQRController extends Controller{
                 $transactionTime = (int) $callback->transactiontime;
                 $maNganHang      = (string) $callback->bankCode;
 
-                // FIX 1: Luôn đảm bảo $maTraCuuQr có giá trị mặc định, không bao giờ bị undefined
+        
                 $maTraCuuQr = $transactionId !== '' 
                     ? $transactionId 
                     : ($referenceNumber !== '' ? $referenceNumber : ('VQR_' . $orderId . '_' . time()));
@@ -162,7 +162,7 @@ class GiaoDichQRController extends Controller{
                     );
                 }
 
-                // FIX 2: Thêm lockForUpdate() để tránh xung đột khi có 2 request callback bắn song song
+            
                 $donHang = DonHang::with('chitiet_donhangs')
                     ->lockForUpdate()
                     ->where('madh', $orderId)
