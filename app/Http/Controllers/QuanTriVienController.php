@@ -69,10 +69,12 @@ class QuanTriVienController extends Controller
 
         $tgianNow = Carbon::now('Asia/Ho_Chi_Minh');
         
-        $tgianThen = $tgianNow->timestamp - ($tgianOptionHrs * 3600);
+        // $tgianThen = $tgianNow->timestamp - ($tgianOptionHrs * 3600);
+
+        $tgianThen = $tgianNow->copy()->subHours($tgianOptionHrs);
 
         return [
-            'from' => Carbon::createFromTimestamp($tgianThen,'Asia/Ho_Chi_Minh'),
+            'from' => $tgianThen,
             'to' => $tgianNow,
         ];
     }
