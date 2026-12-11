@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\LogTrangThai;
 use App\Models\QuanTriVien;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class LogTrangThaiController extends Controller
 {
@@ -43,7 +45,14 @@ class LogTrangThaiController extends Controller
         $tongDonHang = LogTrangThai::where('loai_doituong', 'DON_HANG')->count(); //Đếm số record loại Đơn hàng
         $tongGiaoDich = LogTrangThai::where('loai_doituong', 'GIAO_DICH_QR')->count(); //Đếm số record loại Giao dịch qr
 
-        
+        Log::info('Filter log_trangthai', [
+            'loai'              => $loai,
+            'ma'                => $ma,
+            'khunggio'          => $khunggio,
+            'sql'               => $logs->toSql(),
+            'bindings'          => $logs->getBindings(),
+            'sample_created_at' => DB::table('log_trangthai')->orderByDesc('malog_tt')->value('created_at'),
+        ]);
 
         return view('AdminView.index', compact(
             'logs',

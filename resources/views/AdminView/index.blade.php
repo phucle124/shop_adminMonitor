@@ -86,7 +86,7 @@
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
                         <a href="{{ route('admin.logtrangthai') }}" class="btn-reset">Xóa lọc</a>
 
-                        <a href="{{ route('logs.export', request()->only(['loai', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV</a>
+                        <a href="{{ route('logs.export', request()->only(['loai', 'khunggio', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV</a>
                     </form>
 
                     <div class="table-wrap">
@@ -123,6 +123,9 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        <div class="pagination-wrap">
+                            {{ $logs->links() }}
+                        </div>
                     </div>
                 </section>
             </main>
