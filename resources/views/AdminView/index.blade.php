@@ -70,7 +70,7 @@
                             <option value="GIAO_DICH_QR" {{ $loai === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO_DICH_QR</option>
                         </select>
 
-                        <select name="khunggio" onchange="this.value">
+                        <select onchange="window.location.href='{{ route('khunggio.statistic') }}?khunggio=' + this.value">
                             <option value="">-- Tất cả khung giờ --</option>
                             <option value="12">Trong 12h</option>
                             <option value="24">Trong 24h</option>
