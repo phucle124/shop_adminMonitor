@@ -110,14 +110,6 @@ class QuanTriVienController extends Controller
             $query->whereBetween($tenTable .'.created_at', [$tgian['from'], $tgian['to']]);
         }
 
-        dd([
-            'khunggio' => $khungGio = $request->integer('khunggio'),
-            'from' => $tgian['from'],
-            'to' => $tgian['to'],
-            'query_sql_logs' => $query->toSql(),
-            'binding' => $query->getBindings(),
-        ]);
-
         return $query;
     }
 }
