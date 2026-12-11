@@ -31,7 +31,7 @@ class LogTrangThaiController extends Controller
             $logs->where('loai_doituong', $loai);
         }
 
-        if ($ma != '')  $logs->where('ma_doituong', '=', "$ma");
+        if ($ma != '')  $logs->where('ma_doituong', 'like', "%$ma%");
         
 
         $logs = $logs->orderByDesc('created_at')
