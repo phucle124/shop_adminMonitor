@@ -42,11 +42,11 @@ class LogTrangThaiController extends Controller
         $tongDonHang = LogTrangThai::where('loai_doituong', 'DON_HANG')->count(); //Đếm số record loại Đơn hàng
         $tongGiaoDich = LogTrangThai::where('loai_doituong', 'GIAO_DICH_QR')->count(); //Đếm số record loại Giao dịch qr
 
-        dd([
-            'url' => $request->fullUrl(),
-            'query' => $request->query(),
-            'khunggio' => $request->query('khunggio'),
-        ]);
+        // dd([
+        //     'url' => $request->fullUrl(),
+        //     'query' => $request->query(),
+        //     'khunggio' => $request->query('khunggio'),
+        // ]);
 
         return view('AdminView.index', compact(
             'logs',
