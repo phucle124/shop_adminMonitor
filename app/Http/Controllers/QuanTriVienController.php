@@ -90,12 +90,20 @@ class QuanTriVienController extends Controller
 
         $khungGio = $request->integer('khunggio');
 
-        $tgian = [];
+        $tgian = [
+            'from' =>  null,
+            'to' => null,
+        ];
 
         //Bật optional 'true' để so sánh tuyệt đối
         if (in_array($khungGio, [12, 24], true)) {
 
-            $tgian = $this->khungGioTuyChon($khungGio);
+            $KhungGioSelected = $this->khungGioTuyChon($khungGio);
+
+            $tgian = [
+                'from' => $KhungGioSelected['from'],
+                'to' =>  $KhungGioSelected['to'],
+            ];
 
 
             //Ví dụ: cột UserTable.created_at
