@@ -115,7 +115,7 @@ class QuanTriVienController extends Controller
             'from' => $tgian['from'],
             'to' => $tgian['to'],
             'query_sql_logs' => $query->toSql(),
-            'binding' => $query->bindings(),
+            'binding' => $query->getBindings(),
         ]);
 
         return $query;
