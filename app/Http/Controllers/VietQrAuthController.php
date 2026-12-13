@@ -120,6 +120,7 @@ class VietQrAuthController extends Controller
             return response()->json([
                 
                 'message' => 'Tạo mã QR thành công', //message nội bộ
+                'qrCode'  => $ma_tra_cuu_qr,
                 'object'       => $response->json(), // Hứng object trả về
             ], 200);
 
