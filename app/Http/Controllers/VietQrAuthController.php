@@ -110,12 +110,12 @@ class VietQrAuthController extends Controller
                 ?? ''
             );
 
-            // app(LogChisoController::class)->ghiLogChiSo(
-            //     '#qrCode_Test',
-            //     'TOCDO_TAI_QR',
-            //     (float) $Tgian_MiliGiay,
-            //     'MS',
-            // );
+            app(LogChisoController::class)->ghiLogChiSo(
+                '#qrCode_Test',
+                'TOCDO_TAI_QR',
+                (float) $Tgian_MiliGiay,
+                'MS',
+            );
 
             return response()->json([
                 
