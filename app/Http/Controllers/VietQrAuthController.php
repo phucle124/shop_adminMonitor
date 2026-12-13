@@ -110,7 +110,7 @@ class VietQrAuthController extends Controller
             Log::info('Chuẩn bị ghi log_chiso', [
                 'ma_dichvu'  => $ma_tra_cuu_qr,
                 'loai_chiso' => 'TOCDO_TAI_QR',
-                'giatri'     => $Tgian_MiliGiay,
+                'giatri'     => (float) $Tgian_MiliGiay,
                 'type_giatri'=> gettype($Tgian_MiliGiay),
                 'donvi'      => 'MS',
             ]);
