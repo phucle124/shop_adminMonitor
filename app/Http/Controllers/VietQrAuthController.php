@@ -99,8 +99,8 @@ class VietQrAuthController extends Controller
 
             $end = microtime(true);
 
-            $Tgian_MiliGiay = round(($end - $start)*1000, 2);
-            $Tgian_MiliGiay = floatval($Tgian_MiliGiay);
+            $Tgian_MiliGiay = floatval(round(($end - $start)*1000, 2));
+            
 
             //Gán tạm biến hứng response
             $dataObject  = $response->json();
@@ -110,7 +110,7 @@ class VietQrAuthController extends Controller
             Log::info('Chuẩn bị ghi log_chiso', [
                 'ma_dichvu'  => $ma_tra_cuu_qr,
                 'loai_chiso' => 'TOCDO_TAI_QR',
-                'giatri'     => (float) $Tgian_MiliGiay,
+                'giatri'     => $Tgian_MiliGiay,
                 'type_giatri'=> gettype($Tgian_MiliGiay),
                 'donvi'      => 'MS',
             ]);
