@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DonHang;
+use App\Models\LogChiSo;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -54,11 +55,13 @@ class VietQrAuthController extends Controller
 
 
     //Tạo Mã QR bằng api của VietQR
-    public function getCustomerQr(Request $request, VietQrAuthController $authController)
-    {
+    public function getCustomerQr(Request $request, VietQrAuthController $VQRController){
+
+        $start = microtime(true);
+
         $qrEndpoint = 'https://api.vietqr.org/vqr/api/qr/generate-customer';
 
-                        /***************************Ghi chú****************************/
+                     
         $info = [       //info : NganHanginfo + DonHanginfo + optional của vietqr
             'bankCode'     => $request->input('bankCode', 'BIDV'),
             'bankAccount'  => $request->input('bankAccount', '8910920473'),
@@ -72,7 +75,7 @@ class VietQrAuthController extends Controller
         ];
 
         try {
-            $token = $authController->getVietQrAccessToken();
+            $token = $VQRController->getVietQrAccessToken();
 
             //Gọi tới API $qrEndpoint tạo QR với payload là $info bằng METHOD POST
             //Và hứng "data" hoặc {"status" , "message"} vào biến $response
@@ -83,7 +86,7 @@ class VietQrAuthController extends Controller
                 return response()->json([
                     'status'       => $response->status(),
                     'message' => 'Gọi API tạo mã QR từ VietQR thất bại', //message nội bộ
-                    'object'       => $response->json() //?? $response->body(),
+
                 ], $response->status());    //status code từ VietQR
             }
 
@@ -93,6 +96,20 @@ class VietQrAuthController extends Controller
             app(GiaoDichQRController::class)->capNhat_QR_Time($OrderID);
 
             /**/
+
+            $end = microtime(true);
+
+            $Tgian_MiliGiay = round(($end - $start)*1000, 2);
+
+            //Gán tạm biến hứng response
+            $dataObject  = $response->json();
+
+            app(LogChisoController::class)->ghiLogChiSo(
+                (string) $dataObject['qrCode'],
+                'TOCDDO_TAI_QR',
+                (float) $Tgian_MiliGiay,
+                'MS',
+            );
 
             return response()->json([
                 

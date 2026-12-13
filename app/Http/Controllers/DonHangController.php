@@ -73,6 +73,8 @@ class DonHangController extends Controller
     }
 
     public function buyNow(Request $req, int $makhInput, int $maspInput, int $soluongInput) {
+
+        $start = microtime(true);
         
        
         $masp = 0;
@@ -158,12 +160,21 @@ class DonHangController extends Controller
                 return $donhang;
             });
 
+            $end = microtime(true);
+
+            $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
+            app(LogChisoController::class)->ghiLogChiSo(
+                (string) $donhang->madh,
+                'TOCDO_XULY_DH',
+                (float) $Tgian_MiliGiay,
+                'MS',
+            );
+
             // Lưu madh vừa tạo vào session
             session(['madh_vua_tao' => $donhang->madh]);
 
-            if ($makhInput > 0 && $maspInput > 0 && $soluongInput > 0) {
-            return $donhang;
-        }
+            if ($makhInput > 0 && $maspInput > 0 && $soluongInput > 0) return $donhang;
+        
             
             return redirect()->route('donhang.confirm', ['madh' => $donhang->madh])
                 ->with('success', 'Tạo đơn hàng thành công!');

@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\LogChiSo;
+use Illuminate\Http\Request;
+
+class LogChisoController extends Controller
+{
+    public function ghiLogChiSo(string $ma_dichvu, string $loai_chiso, float $giatri, string $donvi){
+        LogChiSo::create([
+            'ma_dichvu' => $ma_dichvu,
+            'loai_chiso' => $loai_chiso,
+            'giatri' => $giatri,
+            'donvi' => $donvi,
+        ]);
+    }
+}

@@ -151,7 +151,7 @@ class KhachHangController extends Controller
         }
 
         $donhangtmp = session('don_hang_tam');
-        if (!$donhangtmp || empty($donhangtmp['khach_hang']) || empty($donhangtmp['san_pham'])) {
+        if (!$donhangtmp) {
             return redirect()->route('KhachHang.index')->with('error', 'Không tìm thấy dữ liệu đơn hàng tạm trong phiên làm việc!');
         }
 
@@ -192,6 +192,8 @@ class KhachHangController extends Controller
             $donhang       = $donhangtmp;
             $open_qr_modal = true;
 
+
+
             return view(
                 'KhachHangView.donhangTmp_Preview',
                 compact('donhang', 'donHang', 'donhangtmp_KH', 'donhangtmp_SP', 'qrInfo', 'qrLink', 'open_qr_modal')
@@ -208,7 +210,7 @@ class KhachHangController extends Controller
     }
 
 
-
+    //gọi tới route khác để đưa 3 thông tin mã đơn hàng, số tiền, nội dung chuyển khoản
     private function layThongTinQrDonHang(DonHang $donHang, mixed &$qrInfo, ?string &$qrLink): void{
         try {
             $qrResponse = Http::timeout(15)->post(route('vqr.customer.generate'), [
@@ -237,9 +239,7 @@ class KhachHangController extends Controller
 
         session()->forget('don_hang_tam');
 
-        $ten_avatar = session('ten_khach_hang');
-
-        return redirect()->route('sanphamIntroduce.index',compact('ten_avatar'))->with('message', 'Đơn hàng đã hủy. Bạn được chuyển về trang "Products"');
+        return redirect()->route('sanphamIntroduce.index')->with('message', 'Đơn hàng đã hủy. Bạn được chuyển về trang "Products"');
     }
 
 
@@ -282,8 +282,8 @@ class KhachHangController extends Controller
             'madh'                => (int) $donHang->madh,
             'trangthai_thanhtoan' => $donHang->trangthai_thanhtoan,
             'trangthai_donhang'   => $donHang->trangthai_donhang,
-            'paid_at'             => $donHang->paid_at ? (string) $donHang->paid_at : null,
-            'qr_expires_at'       => $donHang->qr_expires_at ? (string) $donHang->qr_expires_at : null,
+            'paid_at'             => $donHang->paid_at ?? null,
+            'qr_expires_at'       => $donHang->qr_expires_at ?? null,
             'is_expired'          => $isExpired,
         ]);
     }

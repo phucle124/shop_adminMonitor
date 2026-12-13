@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('log_chiso', function (Blueprint $table) {
+            $table->id('malog_chiso')->autoIncrement();
+            $table->string('ma_dichvu',50)->nullable();
+            $table->enum('loai_chiso',['TOCDO_XULY_DH', 'TOCDO_TAI_QR']);
+            $table->decimal('giatri', 4, 3);
+            $table->enum('donvi',['MS']);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('log_chiso');
+    }
+};

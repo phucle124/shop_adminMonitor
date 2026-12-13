@@ -97,6 +97,7 @@ class GiaoDichQRController extends Controller{
 
 
     public function transactionSync(Request $request){
+
         
         $authHeader = (string) ($request->header('Authorization'));
         $bearerPrefix = 'Bearer ';
@@ -108,10 +109,9 @@ class GiaoDichQRController extends Controller{
             );
         }
 
-        $data = json_decode($request->getContent(), true);
-        if (!is_array($data)) {
-            $data = $request->all();
-        }
+        //Giải mã json thành kiểu php có thể lưu theo đúng với cấu trúc hứng được thông qua flag true
+        $data = json_decode($request->getContent(), true);  
+        
 
         Log::info('Payload được bắn về từ VietQR', ['payload' => $data]);
 
@@ -358,7 +358,7 @@ class GiaoDichQRController extends Controller{
             ]);
 
             $body = $response->json();
-            $body = is_array($body) ? $body : [];
+            $body = is_array($body);
 
             $status = strtoupper((string) (
                 $body['status']
@@ -373,12 +373,8 @@ class GiaoDichQRController extends Controller{
                 ], 200);
             }
 
-            $errCode = (string) (
-                data_get($body, 'message')
-                ?? data_get($body, 'errorReason')
-                ?? data_get($body, 'data.message')
-                ?? ('VietQR HTTP ' . $response->status())
-            );
+            $errCode = 'VietQR HTTP ' . $response->status();
+
 
             $httpStatus = $response->successful() ? 200 : $response->status();
 

@@ -64,6 +64,8 @@
 
                 <section class="panel">
                     @php
+
+                        //Lấy từ selector và input => Gửi về Controller
                         $loai = $loai ?? '';
                         $khunggio = (int) ($khunggio ?? '');
                         $ma = $ma ?? '';
