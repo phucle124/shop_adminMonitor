@@ -115,12 +115,12 @@ class VietQrAuthController extends Controller
                 'donvi'      => 'MS',
             ]);
 
-            // app(LogChisoController::class)->ghiLogChiSo(
-            //     $ma_tra_cuu_qr,
-            //     'TOCDO_TAI_QR',
-            //     (float) $Tgian_MiliGiay,
-            //     'MS',
-            // );
+            app(LogChisoController::class)->ghiLogChiSo(
+                $ma_tra_cuu_qr,
+                'TOCDO_TAI_QR',
+                $Tgian_MiliGiay,
+                'MS',
+            );
 
             return response()->json([
                 

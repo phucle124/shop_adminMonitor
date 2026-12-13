@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class LogChisoController extends Controller
 {
-    public function ghiLogChiSo(string $ma_dichvu, string $loai_chiso, float $giatri, string $donvi){
+    public function ghiLogChiSo(string $ma_dichvu, string $loai_chiso, $giatri, string $donvi){
         LogChiSo::create([
             'ma_dichvu' => $ma_dichvu,
             'loai_chiso' => $loai_chiso,
