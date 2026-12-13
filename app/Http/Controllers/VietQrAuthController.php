@@ -105,7 +105,7 @@ class VietQrAuthController extends Controller
             $dataObject  = $response->json();
 
             app(LogChisoController::class)->ghiLogChiSo(
-                (string) $request->input('orderId'),
+                (string) ($request->input('orderId')),
                 'TOCDO_TAI_QR',
                 (float) $Tgian_MiliGiay,
                 'MS',
