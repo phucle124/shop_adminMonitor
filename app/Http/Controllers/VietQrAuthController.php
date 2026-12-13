@@ -104,12 +104,12 @@ class VietQrAuthController extends Controller
             //Gán tạm biến hứng response
             $dataObject  = $response->json();
 
-            // app(LogChisoController::class)->ghiLogChiSo(
-            //     (string) $dataObject['qrCode'],
-            //     'TOCDDO_TAI_QR',
-            //     (float) $Tgian_MiliGiay,
-            //     'MS',
-            // );
+            app(LogChisoController::class)->ghiLogChiSo(
+                (string) $dataObject['qrCode'],
+                'TOCDO_TAI_QR',
+                (float) $Tgian_MiliGiay,
+                'MS',
+            );
 
             return response()->json([
                 
