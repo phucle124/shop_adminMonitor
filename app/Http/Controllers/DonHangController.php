@@ -163,12 +163,12 @@ class DonHangController extends Controller
             $end = microtime(true);
 
             $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
-            app(LogChisoController::class)->ghiLogChiSo(
-                (string) $donhang->madh,
-                'TOCDO_XULY_DH',
-                (float) $Tgian_MiliGiay,
-                'MS',
-            );
+            // app(LogChisoController::class)->ghiLogChiSo(
+            //     (string) $donhang->madh,
+            //     'TOCDO_XULY_DH',
+            //     (float) $Tgian_MiliGiay,
+            //     'MS',
+            // );
 
             // Lưu madh vừa tạo vào session
             session(['madh_vua_tao' => $donhang->madh]);

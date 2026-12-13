@@ -11,7 +11,7 @@ class LogChisoController extends Controller
         LogChiSo::create([
             'ma_dichvu' => $ma_dichvu,
             'loai_chiso' => $loai_chiso,
-            'giatri' => $giatri,
+            'giatri' => round($giatri, 2),
             'donvi' => $donvi,
         ]);
     }
