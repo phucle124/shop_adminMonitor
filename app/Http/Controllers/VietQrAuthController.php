@@ -118,30 +118,23 @@ class VietQrAuthController extends Controller
                 'donvi'      => 'MS',
             ]);
 
-            app(LogChisoController::class)->ghiLogChiSo(
-                $ma_tra_cuu_qr,
-                'TOCDO_TAI_QR',
-                (float) $Tgian_MiliGiay,
-                'MS',
-            );
+            // app(LogChisoController::class)->ghiLogChiSo(
+            //     $ma_tra_cuu_qr,
+            //     'TOCDO_TAI_QR',
+            //     (float) $Tgian_MiliGiay,
+            //     'MS',
+            // );
 
             return response()->json([
                 
                 'message' => 'Tạo mã QR thành công', //message nội bộ
-                'qrCode'  => $ma_tra_cuu_qr,
+              
                 'object'       => $response->json(), // Hứng object trả về
             ], 200);
 
         } catch (Exception $e) {
 
-            Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage(), [
-        'file'      => $e->getFile(),
-        'line'      => $e->getLine(),
-        'qrCode'   => $ma_tra_cuu_qr ?? null,
-        'loai_chiso'=> 'TOCDO_TAI_QR',
-        'giatri'    => $Tgian_MiliGiay ?? null,
-        'trace'     => $e->getTraceAsString(),
-    ]);
+            Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage());
 
             return response()->json([
                 'message' => 'Đã xảy ra lỗi hệ thống khi tạo mã QR',
