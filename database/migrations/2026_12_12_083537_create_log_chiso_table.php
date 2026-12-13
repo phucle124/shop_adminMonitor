@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id('malog_chiso')->autoIncrement();
             $table->string('ma_dichvu',50)->nullable();
             $table->enum('loai_chiso',['TOCDO_XULY_DH', 'TOCDO_TAI_QR']);
-            $table->decimal('giatri', 4, 3);
+            $table->decimal('giatri', 7, 2);     //Do tối đa cho phép chỉ có 99s => 99000 milis =>99000.00 milis
             $table->enum('donvi',['MS']);
             $table->timestamps();
         });
