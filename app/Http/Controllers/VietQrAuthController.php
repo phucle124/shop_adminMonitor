@@ -110,8 +110,16 @@ class VietQrAuthController extends Controller
                 ?? ''
             );
 
+            Log::info('Chuẩn bị ghi log_chiso', [
+                'ma_dichvu'  => $$ma_tra_cuu_qr,
+                'loai_chiso' => 'TOCDO_TAI_QR',
+                'giatri'     => $Tgian_MiliGiay,
+                'type_giatri'=> gettype($Tgian_MiliGiay),
+                'donvi'      => 'MS',
+            ]);
+
             app(LogChisoController::class)->ghiLogChiSo(
-                '#qrCode_Test',
+                $ma_tra_cuu_qr,
                 'TOCDO_TAI_QR',
                 (float) $Tgian_MiliGiay,
                 'MS',
@@ -129,7 +137,7 @@ class VietQrAuthController extends Controller
             Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage(), [
         'file'      => $e->getFile(),
         'line'      => $e->getLine(),
-        'orderId'   => $OrderID ?? null,
+        'qrCode'   => $ma_tra_cuu_qr ?? null,
         'loai_chiso'=> 'TOCDO_TAI_QR',
         'giatri'    => $Tgian_MiliGiay ?? null,
         'trace'     => $e->getTraceAsString(),
