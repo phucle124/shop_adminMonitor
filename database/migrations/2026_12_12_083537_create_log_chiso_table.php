@@ -18,6 +18,10 @@ return new class extends Migration
             $table->decimal('giatri', 7, 2);     //Do tối đa cho phép chỉ có 99s => 99000 milis =>99000.00 milis
             $table->enum('donvi',['MS']);
             $table->timestamps();
+
+            // Heavy Write => [Light Read] cho yêu cầu của "nghiệp vụ đọc log"
+            $table->index(['loai_chiso', 'ma_dichvu'], 'idx_log_loai_chiso');
+            $table->index('created_at', 'idx_log_chiso_created_at');
         });
     }
 

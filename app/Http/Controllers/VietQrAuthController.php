@@ -99,7 +99,7 @@ class VietQrAuthController extends Controller
 
             $end = microtime(true);
 
-            $Tgian_MiliGiay = round(($end - $start)/1000, 2);
+            $Tgian_MiliGiay = round(($end - $start)*1000, 2);
 
             //Gán tạm biến hứng response
             $dataObject  = $response->json();
@@ -126,7 +126,14 @@ class VietQrAuthController extends Controller
 
         } catch (Exception $e) {
 
-            Log::error($e->getMessage());
+            Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage(), [
+        'file'      => $e->getFile(),
+        'line'      => $e->getLine(),
+        'orderId'   => $OrderID ?? null,
+        'loai_chiso'=> 'TOCDO_TAI_QR',
+        'giatri'    => $Tgian_MiliGiay ?? null,
+        'trace'     => $e->getTraceAsString(),
+    ]);
 
             return response()->json([
                 'message' => 'Đã xảy ra lỗi hệ thống khi tạo mã QR',
