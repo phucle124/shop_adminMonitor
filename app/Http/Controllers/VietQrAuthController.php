@@ -99,7 +99,7 @@ class VietQrAuthController extends Controller
 
             $end = microtime(true);
 
-            $Tgian_MiliGiay = round(($end - $start)*1000, 2);
+            $Tgian_MiliGiay = round(($end - $start)/1000, 2);
 
             //Gán tạm biến hứng response
             $dataObject  = $response->json();
