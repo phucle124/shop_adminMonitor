@@ -110,7 +110,12 @@ class VietQrAuthController extends Controller
                 ?? ''
             );
 
-            
+            Log::info('Chuẩn bị ghi log_chiso', [
+                
+                'type_giatri'=> gettype($Tgian_MiliGiay),
+                
+            ]);
+
             // app(LogChisoController::class)->ghiLogChiSo(
             //     $ma_tra_cuu_qr,
             //     'TOCDO_TAI_QR',
