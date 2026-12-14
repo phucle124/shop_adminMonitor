@@ -57,7 +57,7 @@ class VietQrAuthController extends Controller
     //Tạo Mã QR bằng api của VietQR
     public function getCustomerQr(Request $request, VietQrAuthController $VQRController){
 
-        $start = microtime(true);
+   
 
         $qrEndpoint = 'https://api.vietqr.org/vqr/api/qr/generate-customer';
 
@@ -77,9 +77,14 @@ class VietQrAuthController extends Controller
         try {
             $token = $VQRController->getVietQrAccessToken();
 
+            
+            $apiStart = hrtime(true);
+
             //Gọi tới API $qrEndpoint tạo QR với payload là $info bằng METHOD POST
             //Và hứng "data" hoặc {"status" , "message"} vào biến $response
             $response = Http::withToken($token)->acceptJson()->timeout(15)->post($qrEndpoint, $info);
+
+            $apiEnd = hrtime(true);
 
             if ($response->failed()) {
 
@@ -97,9 +102,8 @@ class VietQrAuthController extends Controller
 
             /**/
 
-            $end = microtime(true);
-
-            $Tgian_MiliGiay = round(($end - $start)*1000, 2);
+            
+            $Tgian_API_Response_MiliGiay = round(($apiEnd - $apiStart)/1000000 ,2);
             
 
             //Gán tạm biến hứng response
@@ -107,21 +111,15 @@ class VietQrAuthController extends Controller
 
             $ma_tra_cuu_qr = (string) (data_get($dataObject, 'qrCode'));
 
-            Log::info('Chuẩn bị ghi log_chiso', [
-                'ma_dichvu'  => $ma_tra_cuu_qr,
-                'loai_chiso' => 'TOCDO_TAI_QR',
-                'giatri'     => floatval($Tgian_MiliGiay),
-                'type_giatri'=> gettype(floatval($Tgian_MiliGiay)),
-                'donvi'      => 'MS',
-            ]);
-
             
-            app(LogChiSoController::class)->ghiLogChiSo(
-                $ma_tra_cuu_qr,
-                'TOCDO_TAI_QR',
-                floatval($Tgian_MiliGiay),
-                'MS',
-            );
+            if($ma_tra_cuu_qr !== ''){
+                app(LogChiSoController::class)->ghiLogChiSo(
+                    $ma_tra_cuu_qr,
+                    'RESPONSE_TIME_VQR_API',
+                    floatval($Tgian_API_Response_MiliGiay),
+                    'MS',
+                );
+            }
             
 
             return response()->json([
