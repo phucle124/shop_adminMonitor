@@ -117,7 +117,7 @@ class VietQrAuthController extends Controller
 
             
             app(LogChiSoController::class)->ghiLogChiSo(
-                $ma_tra_cuu_qr,
+                'qrCode_#'.$ma_tra_cuu_qr,
                 'TOCDO_TAI_QR',
                 floatval($Tgian_MiliGiay),
                 'MS',
