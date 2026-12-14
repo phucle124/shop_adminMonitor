@@ -115,12 +115,19 @@ class VietQrAuthController extends Controller
                 'donvi'      => 'MS',
             ]);
 
-            app(LogChisoController::class)->ghiLogChiSo(
-                'ma_tra_cuu_qr',
-                'TOCDO_TAI_QR',
-                1.00,
-                'MS',
-            );
+            try {
+                app(LogChisoController::class)->ghiLogChiSo(
+                    'ma_tra_cuu_qr',
+                    'TOCDO_TAI_QR',
+                    1.00,
+                    'MS',
+                );
+            } catch (\Throwable $logErr) {
+                Log::error('Lỗi riêng khi gọi ghiLogChiSo: ' . $logErr->getMessage(), [
+                    'file' => $logErr->getFile(),
+                    'line' => $logErr->getLine(),
+                ]);
+            }
 
             return response()->json([
                 
@@ -132,6 +139,7 @@ class VietQrAuthController extends Controller
         } catch (\Throwable $e) {
 
             Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage(),[
+                'orderId' => $request->input('orderId'),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
