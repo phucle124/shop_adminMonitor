@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LogChiSo;
 use Illuminate\Http\Request;
 
-class LogChisoController extends Controller
+class LogChiSoController extends Controller
 {
     public function ghiLogChiSo(string $ma_dichvu, string $loai_chiso, float $giatri, string $donvi){
         return LogChiSo::create([
