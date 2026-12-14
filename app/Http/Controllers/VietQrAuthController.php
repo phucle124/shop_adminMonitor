@@ -129,9 +129,12 @@ class VietQrAuthController extends Controller
                 'object'       => $response->json(), // Hứng object trả về
             ], 200);
 
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
 
-            Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage());
+            Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage(),[
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
 
             return response()->json([
                 'message' => 'Đã xảy ra lỗi hệ thống khi tạo mã QR',
