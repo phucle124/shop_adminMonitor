@@ -164,7 +164,7 @@ class DonHangController extends Controller
 
             $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
             // app(LogChisoController::class)->ghiLogChiSo(
-            //     (string) $donhang->madh,
+            //     'ma_dh',
             //     'TOCDO_XULY_DH',
             //     (float) $Tgian_MiliGiay,
             //     'MS',
