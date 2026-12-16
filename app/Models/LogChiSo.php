@@ -24,12 +24,12 @@ class LogChiSo extends Model
     protected static function booted(): void{
 
         static::created(function (LogChiSo $Log_ChiSo) {
-            $mapLoaiLog = [
+            $arrEnumMapped = [
                 'TOCDO_XULY_DH'         => 'KHOI_TAO_DON_HANG',
                 'RESPONSE_TIME_VQR_API' => 'PHAN_HOI_VIETQR',
             ];
 
-            $loaiLog = $mapLoaiLog[$Log_ChiSo->loai_chiso];
+            $loaiLog = $arrEnumMapped[$Log_ChiSo->loai_chiso];
 
             if (!$loaiLog) {
                 return;

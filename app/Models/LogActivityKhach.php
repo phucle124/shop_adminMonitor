@@ -26,7 +26,7 @@ class LogActivityKhach extends Model
                 'LOGIN_FAILED' => 'KHACH_DANG_NHAP_FAILED',
             ];
 
-            $loaiLog = $arrEnumMapped[$log_act->loai_doituong];
+            $loaiLog = $arrEnumMapped[$log_act->loai_hanhdong];
 
             if(!$loaiLog) return;
 
