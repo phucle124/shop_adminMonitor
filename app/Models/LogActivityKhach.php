@@ -21,6 +21,7 @@ class LogActivityKhach extends Model
 
     protected static function booted(): void{
         static::created(function (LogActivityKhach $log_act){
+            
             $arrEnumMapped = [
                 'LOGIN_SUCCESS' => 'KHACH_DANG_NHAP_OK',
                 'LOGIN_FAILED' => 'KHACH_DANG_NHAP_FAILED',
@@ -31,8 +32,8 @@ class LogActivityKhach extends Model
             if(!$loaiLog) return;
 
             LogHeThong::create([
-                'ma_log' => 'ACT_LOG_'.$log_act->getKey(),
-                'makh' => 'KH_'.$log_act->makh,
+                'ma_log' => (string) ('ACT_LOG_'.$log_act->getKey()),
+                'makh' => (string) ('KH_'.$log_act->makh),
                 'loai_log'      => $loaiLog,
             ]);
         });
