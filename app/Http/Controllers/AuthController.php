@@ -22,95 +22,25 @@ class AuthController extends Controller
 
 
     //Input gom co { request thô + dịch vụ api public Tỉnh/TP }
-    public function register(Request $request, ProvinceService $provinceService){
-
-        //  regex sđt Việt Nam    
-        $vnPhoneRegex = '/^0?(32|33|34|35|36|37|38|39|52|55|56|58|59|70|76|77|78|79|81|82|83|84|85|86|87|88|89|90|91|92|93|94|96|97|98|99)\d{7}$/';
-
-        $validator = Validator::make($request->all(), [
-            'hoten'         => ['required', 'string', 'max:120'],
-            'identifier'    => ['required', 'string', 'max:150'],
-            'matkhau'       => ['required', 'string', 'min:8'],
-            'gioitinh'      => ['required', 'in:NAM,NU'],
-            'province_code' => ['required', 'integer'],
-        ], [
-            'hoten.required'         => 'Vui lòng nhập họ và tên.',
-            'identifier.required'    => 'Vui lòng nhập email hoặc số điện thoại.',
-            'matkhau.required'       => 'Vui lòng nhập mật khẩu.',
-            'matkhau.min'           => 'Mật khẩu tối thiểu 8 ký tự.',
-            'gioitinh.required'      => 'Vui lòng chọn giới tính.',
-            'province_code.required' => 'Vui lòng chọn tỉnh/thành phố.',
-        ]);
-
-        $validator->after(function ($v) use ($request, $vnPhoneRegex) {
-
-            $identifier = (string) $request->input('identifier');
-
-            if(!filter_var($identifier, FILTER_VALIDATE_EMAIL) && !preg_match($vnPhoneRegex, $identifier)){
-                $v->errors()->add('identifier',"Vui lòng nhập email hoặc sđt hợp lệ!");
-            }
-        });
-
-        if ($validator->fails()) {
-            return back()->withInput($request->except('matkhau'))->with('auth_message', $validator->errors()->first());
-        }
-
-        $identifier = (string) $request->input('identifier');
-        $matkhau = (string) $request->input('matkhau');
-        $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false;
-
-
-        $email = null;
-        $sdt = null;
-
-        if($isEmail) $email = $identifier;
-        else $sdt = $identifier;
-
-
-
-
-        // Lấy ra tài khoản đã tồn tại theo email/sdt
-
-        $existingUser = null;
-
-        if($isEmail){
-            // $existingUser  =  TRUE/FALSE
-            $existingUser = KhachHang::where('email',$email)->exists();
-        }
-        else $existingUser = KhachHang::where('sdt',$sdt)->exists();
-
-        //
-
-
-        //Bắt lỗi dữ liệu đã tồn tại để ngăn người dùng đăng ký
-        if ($existingUser) {
-
-            if($email !== null && $existingUser->email === $email) $message = 'Email này đã được dùng';
-
-            else $message = 'Số điện thoại này đã được dùng';
-
-            return back()->withInput($request->except('matkhau'))->with('auth_message', $message);
-        }
-
-        //
-
+    public function register(RegisterRequest $registerReq, ProvinceService $provinceService){
 
         //gọi ra dịch vụ tỉnh/thành phố để lấy ra (tên) và (mã) của tỉnh/thành phố được chọn mà dịch vụ đã hiển thị phía FE
-        $province = $provinceService->findProvinceByCode((int) $request->input('province_code'));
+        $province = $provinceService->findProvinceByCode((int) $registerReq->input('province_code'));
 
         $khachHang = KhachHang::create([
-            'hoten'         => (string) $request->input('hoten'),
-            'email'         => $email,
-            'sdt'           => $sdt,
-            'matkhau'       => Hash::make($matkhau),
-            'gioitinh'      => (string) $request->input('gioitinh'),
+            'hoten'         => (string) $registerReq->input('hoten'),
+            'email'         => $registerReq->handleEmail(),
+            'sdt'           => $registerReq->handlePhone(),
+            'matkhau'       => Hash::make($registerReq->input('matkhau')),
+            'gioitinh'      => (string) $registerReq->input('gioitinh'),
+            //
             'province_code' => $province['code'],
             'province_name' => $province['name'],
         ]);
 
 
         // Khởi tạo session
-        $request->session()->regenerate();
+        $registerReq->session()->regenerate();
 
         session([
             'ma_khach_hang'  => $khachHang->makh,
