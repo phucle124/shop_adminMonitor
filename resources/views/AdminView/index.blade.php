@@ -95,17 +95,19 @@
                         <table>
                             <thead>
                                 <tr>
+                                    <th>Thời gian</th>
                                     <th>Mã Log</th>
                                     <th>Loại đối tượng</th>
                                     <th>Mã đối tượng</th>
                                     <th>Trạng thái đơn hàng</th>
                                     <th>Trạng thái thanh toán</th>
-                                    <th>Thời gian tạo</th>
+                                    
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($logs as $item)
                                     <tr>
+                                        <td>{{ $item->created_at }}</td>
                                         <td>#{{ $item->malog_tt }}</td>
                                         <td>
                                             @if ($item->loai_doituong === 'DON_HANG')
@@ -119,7 +121,7 @@
                                         <td><strong>{{ $item->ma_doituong }}</strong></td>
                                         <td>{{ $item->trangthai_dh }}</td>
                                         <td>{{ $item->trangthai_tt }}</td>
-                                        <td>{{ $item->created_at }}</td>
+                                        
                                     </tr>
                                 
                                 @endforeach

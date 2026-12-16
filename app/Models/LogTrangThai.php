@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 class LogTrangThai extends Model
 {
@@ -20,6 +21,29 @@ class LogTrangThai extends Model
         'trangthai_dh',
         'trangthai_tt',
     ];
+
+   
+    protected static function booted(): void{
+        static::created(function (LogTrangThai $log_tt){
+            $arrEnumMapped = [
+                'DON_HANG'     => 'TRANG_THAI_DON_HANG',
+                'GIAO_DICH_QR' => 'TRANG_THAI_GIAO_DICH_QR',
+            ];
+
+            $loaiLog = $arrEnumMapped[$log_tt->loai_doituong];
+
+            if(!$loaiLog) return;
+
+            LogHeThong::create([
+                'ma_log' => 'TT_' . $log_tt->getKey(),
+                'loai_log'      => $loaiLog,
+                'ma_doituong'   => $log_tt->ma_dichvu,
+                'trangthai_dh' => $log_tt->trangthai_dh,
+                'trangthai_tt' => $log_tt->trangthai_tt,
+            ]);
+        });
+    }
+    
 
     // Các cột muốn ẩn khi chuyển sang JSON/Array (Mật khẩu, token...)
     protected $hidden = [

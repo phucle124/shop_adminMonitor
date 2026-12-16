@@ -80,15 +80,17 @@
                         <table>
                             <thead>
                                 <tr>
+                                    <th>Thời gian</th>
                                     <th>Mã Log</th>
                                     <th>Mã khách hàng</th>
                                     <th>Loại hành động</th>
-                                    <th>Thời gian tạo</th>
+                                    
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($logs as $item)
                                     <tr>
+                                        <td>{{ $item->created_at }}</td>
                                         <td>#{{ $item->malog_act_khach }}</td>
                                         <td><strong>{{ $item->makh }}</strong></td>
                                         <td>
@@ -101,7 +103,7 @@
 
                                             @endif
                                         </td>
-                                        <td>{{ $item->created_at }}</td>
+                                        
                                     </tr>
                                 @endforeach
                             </tbody>

@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LogExportController extends Controller
 {
-    public function export(Request $request): StreamedResponse
+    public function export_LogTT(Request $request): StreamedResponse
     {
         $query = DB::table('log_trangthai')
             ->select([
@@ -58,6 +58,7 @@ class LogExportController extends Controller
             //  hiển thị có dấu (theo tiếng Việt)
             fwrite($handle, "\xEF\xBB\xBF");
 
+            //Các cột table
             fputcsv($handle, [
                 'Mã log',
                 'Mã đối tượng',
@@ -73,12 +74,12 @@ class LogExportController extends Controller
                 foreach ($rows as $row) {
                     fputcsv($handle, [
                         (int) $row->malog_tt,
-                        $this->sanitizeCsv((string) ($row->ma_doituong ?? '')),
-                        $this->sanitizeCsv((string) ($row->loai_doituong ?? '')),
-                        $this->sanitizeCsv((string) ($row->trangthai_dh ?? '')),
-                        $this->sanitizeCsv((string) ($row->trangthai_tt ?? '')),
-                        (string) ($row->created_at ?? ''),
-                        (string) ($row->updated_at ?? ''),
+                        (string) $row->ma_doituong,
+                        (string) $row->loai_doituong,
+                        (string) $row->trangthai_dh,
+                        (string) $row->trangthai_tt,
+                        (string) $row->created_at,
+                        (string) $row->updated_at,
                     ]);
                 }
             }, 'malog_tt');
@@ -91,13 +92,7 @@ class LogExportController extends Controller
         ]);
     }
 
-    //Format lại theo chuẩn file csv
-    private function sanitizeCsv(string $value): string
-    {
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'" . $value;
-        }
 
-        return $value;
-    }
+
+    
 }

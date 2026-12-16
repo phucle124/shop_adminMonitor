@@ -19,6 +19,25 @@ class LogActivityKhach extends Model
         'loai_hanhdong',
     ];
 
+    protected static function booted(): void{
+        static::created(function (LogActivityKhach $log_act){
+            $arrEnumMapped = [
+                'LOGIN_SUCCESS' => 'KHACH_DANG_NHAP_OK',
+                'LOGIN_FAILED' => 'KHACH_DANG_NHAP_FAILED',
+            ];
+
+            $loaiLog = $arrEnumMapped[$log_act->loai_doituong];
+
+            if(!$loaiLog) return;
+
+            LogHeThong::create([
+                'ma_log' => 'ACT_LOG_'.$log_act->getKey(),
+                'makh' => 'KH_'.$log_act->makh,
+                'loai_log'      => $loaiLog,
+            ]);
+        });
+    }
+
     // Các cột muốn ẩn khi chuyển sang JSON/Array (Mật khẩu, token...)
     protected $hidden = [
         // 'password',
