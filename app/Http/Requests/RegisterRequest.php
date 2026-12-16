@@ -8,6 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Validator;
+use Override;
 
 class RegisterRequest extends FormRequest
 {
@@ -26,16 +27,27 @@ class RegisterRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array 
-    {
+    public function rules(): array {
         //Validate Tĩnh => Đảm bảo dữ liệu bắt buộc đúng ở mức tối thiểu khi vào input
            //  Đặc biệt => Tránh việc xây dựng quy tắc cồng kềnh, phức tạp ở hàm này
         return [
-            'hoten' => 'required|string|max:50',
-            'identifier' => 'required|string|max:50',
-            'matkhau' => 'required|string|min:8|max:100',
-            'gioitinh'      => ['required', 'in:NAM,NU'],
-            'province_code' => ['required', 'integer'],
+            'hoten'         => 'required|string|max:120',
+            'identifier'    => 'required|string|max:150',
+            'matkhau'       => 'required|string|min:8',
+            'gioitinh'      => 'required|in:NAM,NU',
+            'province_code' => 'required|integer',
+        ];
+    }
+
+   
+    public function messages():array{
+        return [
+            'hoten.required'         => 'Vui lòng nhập họ và tên.',
+            'identifier.required'    => 'Vui lòng nhập email hoặc số điện thoại.',
+            'matkhau.required'       => 'Vui lòng nhập mật khẩu.',
+            'matkhau.min'           => 'Mật khẩu tối thiểu 8 ký tự.',
+            'gioitinh.required'      => 'Vui lòng chọn giới tính.',
+            'province_code.required' => 'Vui lòng chọn tỉnh/thành phố.',
         ];
     }
 
@@ -50,7 +62,7 @@ class RegisterRequest extends FormRequest
                     hoặc tương tác linh hoạt với Database mà 
                     rules() tĩnh không đáp ứng được */
 
-    public function validate_Value(Validator $validator): void{     
+    public function withValidator(Validator $validator): void{     
         $validator->after(function (Validator $validator) {
             if ($validator->errors()->isNotEmpty()) {
                 return;
@@ -63,27 +75,17 @@ class RegisterRequest extends FormRequest
 
             // Kiểm tra định dạng email hoặc SĐT nhà mạng VN
             if (!$isEmail && !$isVnPhone) {
-                $validator->errors()->add('identifier','Vui lòng nhập email hợp lệ hoặc số điện thoại Việt Nam hợp lệ');
+                $validator->errors()->add('identifier','Email hoặc số điện thoại Việt Nam vừa nhập không hợp lệ');
                 return;
             }
 
-            // Kiểm tra tài khoản đã tồn tại & trùng cụm [email/sđt + mật khẩu]
-            $normalizedEmail = $isEmail ? $identifier : null;
-            $normalizedPhone = $isVnPhone ? $identifier : null;
 
-            // Khởi tạo query truy vấn (dùng eloquent)
-            $query = KhachHang::query();
-
-            if ($normalizedEmail) {
-                $query->where('email', $normalizedEmail);
+            if ($isEmail) {
+                $existingUser = KhachHang::where('email', $identifier)->first();
+            } else {
+                $existingUser = KhachHang::where('sdt', $identifier)->first();
             }
 
-            if ($normalizedPhone) {
-                $query->orWhere('sdt', $normalizedPhone);
-            }
-
-            // Lưu kết quả truy vấn vào biến
-            $existingUser = $query->first();
 
             if ($existingUser) {
                 if (!empty($existingUser->matkhau) && Hash::check($matkhau, $existingUser->matkhau))
@@ -94,7 +96,7 @@ class RegisterRequest extends FormRequest
                     else 
                         $validator->errors()->add('identifier', 'Số điện thoại này đã được đăng ký bởi một tài khoản khác.');
                 }
-                        
+                return ;   
             }
 
             //Gọi service Tỉnh/thành phố
@@ -107,5 +109,36 @@ class RegisterRequest extends FormRequest
                 $validator->errors()->add('province_code', 'Tỉnh/thành phố không tồn tại trong hệ thống.');
             }
         });
+    }
+
+
+    // Helper lấy dữ liệu đã chuẩn hóa sau khi validate pass
+    public function isEmail(): bool{
+
+        $identifier = (string) $this->input('identifier');
+        if(filter_var($identifier, FILTER_VALIDATE_EMAIL) === false) return false;
+        return true;
+    }
+
+    public function isPhone():bool{
+
+        $identifier = (string) $this->input('identifier');
+        $isVNPhone = preg_match($this::vnPhoneRegex,$identifier) === 1;
+        if(!$isVNPhone) return false;
+        return true; 
+    }
+
+    public function handleEmail(): ?string{
+
+        $identifier = (string) $this->input('identifier');
+        if(!$this->isEmail()) return null;
+        return $identifier;
+    }
+
+    public function handlePhone(): ?string{
+
+        $identifier = (string) $this->input('identifier');
+        if(!$this->isPhone()) return null;
+        return $identifier;
     }
 }
