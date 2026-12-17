@@ -162,7 +162,9 @@ class DonHangController extends Controller
 
             $end = microtime(true);
 
-            $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
+            $Tgian_MiliGiay = round(($end-$start)/1000, 2); 
+
+
             app(LogChiSoController::class)->ghiLogChiSo(
                 (string) $donhang->madh,
                 'TOCDO_XULY_DH',

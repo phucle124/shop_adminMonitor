@@ -21,7 +21,7 @@ class AuthController extends Controller
     }
 
 
-    //Input gom co { request thô + dịch vụ api public Tỉnh/TP }
+    
     public function register(RegisterRequest $registerReq, ProvinceService $provinceService){
 
         //gọi ra dịch vụ tỉnh/thành phố để lấy ra (tên) và (mã) của tỉnh/thành phố được chọn mà dịch vụ đã hiển thị phía FE
@@ -57,6 +57,8 @@ class AuthController extends Controller
         return view('authentications.loginKhachHang');
     }
 
+
+    
     public function login_Khach(Login_KhachHang_Request $loginReq){
         $identifier = $loginReq->identifier;
 
