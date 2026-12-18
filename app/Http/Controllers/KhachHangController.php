@@ -184,6 +184,8 @@ class KhachHangController extends Controller
 
             Log::info('Kiểm tra donHang type', ['type' => get_debug_type($donHang)]);
 
+            if (!$donHang instanceof DonHang) return $donHang;
+
             $qrInfo = null;
             $qrLink = null;
             $this->layThongTinQrDonHang($donHang, $qrInfo, $qrLink);

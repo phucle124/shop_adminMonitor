@@ -107,7 +107,7 @@ class VietQrAuthController extends Controller
 
             session(['maqr_vua_tao' => $ma_tra_cuu_qr]);
 
-            $madh = (string) session('madh_vua_tao');
+            $madh = (string) session('madh_vua_tao','');
 
             $maNhom = '';
             if($madh !== '') $maNhom = app(LogChiSo::class)->gomMaNhom($madh, $ma_tra_cuu_qr);
@@ -120,7 +120,7 @@ class VietQrAuthController extends Controller
                     'MS',
                     $maNhom,
                 );
-               app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, $maNhom);
+               app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, 'TOCDO_XULY_DH', $maNhom);
             }            
 
             return response()->json([

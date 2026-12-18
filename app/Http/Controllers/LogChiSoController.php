@@ -17,11 +17,11 @@ class LogChiSoController extends Controller
         ]);
     }
 
-    public function capNhatLai_LogChiSo_XuLyDonHang(string $madh, string $maNhom): bool{
+    public function capNhatLai_LogChiSo_XuLyDonHang(string $madh, string $loai_chiso,string $maNhom): bool{
 
         if ($madh === '' || $maNhom === '') return false;
 
-        $recordMoi = LogChiSo::where('ma_dichvu', $madh)->update(['ma_nhom' => $maNhom]);
+        $recordMoi = LogChiSo::where('loai_chiso',$loai_chiso)->where('ma_dichvu', $madh)->update(['ma_nhom' => $maNhom]);
 
         if($recordMoi > 0) return true;
 
