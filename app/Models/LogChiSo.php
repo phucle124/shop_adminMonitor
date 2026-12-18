@@ -38,12 +38,9 @@ class LogChiSo extends Model
                 'RESPONSE_TIME_VQR_API' => 'PHAN_HOI_VIETQR',
             ];
 
-            $loaiLog = $arrEnumMapped[$Log_ChiSo->loai_chiso];
+            $loaiLog = $arrEnumMapped[$Log_ChiSo->loai_chiso] ?? '';
 
-            if (!$loaiLog) return;
-            
-
-            
+            if ($loaiLog === '') return;
 
             app(LogHeThongController::class)->ghiLogHeThong_logChiSo(
                 $Log_ChiSo->getKey(),

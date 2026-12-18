@@ -145,10 +145,10 @@
                     @if (!empty($qrInfo))
                         <hr class="qr-meta-divider">
 
-                        <div><strong>Ngân hàng:</strong> {{ $qrInfo['bankName'] }} ( {{ $qrInfo['bankCode'] }} )</div>
-                        <div><strong>Số tài khoản:</strong> {{ $qrInfo['bankAccount'] }}</div>
-                        <div><strong>Chủ tài khoản:</strong> {{ $qrInfo['userBankName'] }}</div>
-                        <div><strong>Nội dung CK:</strong> {{ $qrInfo['content'] }}</div>
+                        <div><strong>Ngân hàng:</strong> {{ data_get($qrInfo, 'bankName', '') }} ( {{ data_get($qrInfo, 'bankCode', '') }} )</div>
+                        <div><strong>Số tài khoản:</strong> {{ data_get($qrInfo, 'bankAccount', '') }}</div>
+                        <div><strong>Chủ tài khoản:</strong> {{ data_get($qrInfo, 'userBankName', '') }}</div>
+                        <div><strong>Nội dung CK:</strong> {{ data_get($qrInfo, 'content', '') }}</div>
                     @endif
                 </div>
 
@@ -186,18 +186,20 @@
 
                     <p id="paymentStatusMessage"></p>
 
-                    <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="bankAccount" value="{{ $qrInfo['bankAccount']}}">
-                        <input type="hidden" name="content" value="{{ $qrInfo['content'] }}">
-                        <input type="hidden" name="amount" value="{{ (string) ((int) $qrInfo['amount']) }}">
-                        <input type="hidden" name="bankCode" value="{{ $qrInfo['bankCode'] }}">
-                        <input type="hidden" name="orderId" value="{{ (string) $donHang->madh }}">
+                    @if (!empty($qrInfo))
+                        <form id="formTestVqrCallback" action="{{ route('vqr.callback.test') }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="bankAccount" value="{{ data_get($qrInfo, 'bankAccount', '') }}">
+                            <input type="hidden" name="content" value="{{ data_get($qrInfo, 'content', '') }}">
+                            <input type="hidden" name="amount" value="{{ (string) ((int) data_get($qrInfo, 'amount', $donHang->tongtien)) }}">
+                            <input type="hidden" name="bankCode" value="{{ data_get($qrInfo, 'bankCode', '') }}">
+                            <input type="hidden" name="orderId" value="{{ (string) $donHang->madh }}">
 
-                        <button type="submit" id="btnTestVqrCallback" class="qr-callback-btn">
-                            Test Callback VietQR (SUCCESS)
-                        </button>
-                    </form>
+                            <button type="submit" id="btnTestVqrCallback" class="qr-callback-btn">
+                                Test Callback VietQR (SUCCESS)
+                            </button>
+                        </form>
+                    @endif
                 </div>
 
                 <div class="qr-modal-footer">

@@ -21,7 +21,7 @@ class LogChiSoController extends Controller
 
         if ($madh === '' || $maNhom === '') return false;
 
-        $recordMoi = LogChiSo::where('ma_dichvu',$madh)->update(['ma_nhom' => $maNhom]);
+        $recordMoi = LogChiSo::where('ma_dichvu', $madh)->update(['ma_nhom' => $maNhom]);
 
         if($recordMoi > 0) return true;
 

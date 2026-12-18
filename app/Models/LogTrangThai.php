@@ -31,16 +31,16 @@ class LogTrangThai extends Model
                 'GIAO_DICH_QR' => 'TRANG_THAI_GIAO_DICH_QR',
             ];
 
-            $loaiLog = $arrEnumMapped[$log_tt->loai_doituong];
+            $loaiLog = $arrEnumMapped[$log_tt->loai_doituong] ?? '';
 
-            if(!$loaiLog) return;
+            if(empty($loaiLog)) return;
 
             app(LogHeThongController::class)->ghiLogHeThong_logTrangThai(
-                (int) $log_tt->getKey(),
+                $log_tt->getKey(),
                 $loaiLog,
-                (string) $log_tt->ma_doituong,
-                (string) $log_tt->trangthai_dh,
-                (string) $log_tt->trangthai_tt
+                $log_tt->ma_doituong,
+                $log_tt->trangthai_dh,
+                $log_tt->trangthai_tt
             );
 
         });
