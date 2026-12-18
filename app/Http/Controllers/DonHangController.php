@@ -151,12 +151,12 @@ class DonHangController extends Controller
                 ]);
 
                 // Ghi log đơn hàng
-                app(LogTrangThaiController::class)->ghiLogTrangThai(
-                    (string) $donhang->madh,
-                    'DON_HANG',
-                    'CHO_XAC_NHAN',
-                    'CHUA_THANH_TOAN',
-                );
+                // app(LogTrangThaiController::class)->ghiLogTrangThai(
+                //     (string) $donhang->madh,
+                //     'DON_HANG',
+                //     'CHO_XAC_NHAN',
+                //     'CHUA_THANH_TOAN',
+                // );
 
                 return $donhang;
             });

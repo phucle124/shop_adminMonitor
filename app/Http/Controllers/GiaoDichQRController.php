@@ -204,12 +204,12 @@ class GiaoDichQRController extends Controller{
                         'madh'          => (int) $donHang->madh,
                     ]);
 
-                    app(LogTrangThaiController::class)->ghiLogTrangThai(
-                        $maTraCuuQr,
-                        'GIAO_DICH_QR',
-                        $donHang->trangthai_donhang ?? null,
-                        'FAILED'
-                    );
+                    // app(LogTrangThaiController::class)->ghiLogTrangThai(
+                    //     $maTraCuuQr,
+                    //     'GIAO_DICH_QR',
+                    //     $donHang->trangthai_donhang,
+                    //     'FAILED'
+                    // );
 
                     throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
                 }
@@ -250,19 +250,19 @@ class GiaoDichQRController extends Controller{
                     'madh'          => (int) $donHang->madh,
                 ]);
 
-                app(LogTrangThaiController::class)->ghiLogTrangThai(
-                    $maTraCuuQr,
-                    'GIAO_DICH_QR',
-                    'DA_XAC_NHAN',
-                    'SUCCESS'
-                );
+                // app(LogTrangThaiController::class)->ghiLogTrangThai(
+                //     $maTraCuuQr,
+                //     'GIAO_DICH_QR',
+                //     'DA_XAC_NHAN',
+                //     'SUCCESS'
+                // );
 
-                app(LogTrangThaiController::class)->ghiLogTrangThai(
-                    (string) $donHang->madh,
-                    'DON_HANG',
-                    'DA_XAC_NHAN',
-                    'DA_THANH_TOAN'
-                );
+                // app(LogTrangThaiController::class)->ghiLogTrangThai(
+                //     (string) $donHang->madh,
+                //     'DON_HANG',
+                //     'DA_XAC_NHAN',
+                //     'DA_THANH_TOAN'
+                // );
 
                 return $maTraCuuQr;
             });
