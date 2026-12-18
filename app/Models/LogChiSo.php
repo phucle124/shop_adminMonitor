@@ -24,7 +24,7 @@ class LogChiSo extends Model
         'ma_nhom'
     ];
 
-    public function gomMaNhom(?string $madh, ?string $maqr):string{
+    public function gomMaNhom(string $madh, ?string $maqr):string{
         if(!$madh && !$maqr) return '';
         return Str::of('DH-{$madh}-QR-{$maqr}')->limit(20);
     }

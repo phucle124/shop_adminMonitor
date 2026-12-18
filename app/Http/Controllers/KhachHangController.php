@@ -182,7 +182,6 @@ class KhachHangController extends Controller
                 $soluongInput
             );
 
-            if (!$donHang instanceof DonHang) return $donHang;
 
             $qrInfo = null;
             $qrLink = null;
@@ -233,7 +232,7 @@ class KhachHangController extends Controller
                 'body'   => $qrResponse->json(),
             ]);
 
-            
+
         } catch (\Throwable $e) {
             Log::warning('Không thể lấy liên kết thanh toán QR cho đơn hàng #' . $donHang->madh, [
                 'message' => $e->getMessage(),
