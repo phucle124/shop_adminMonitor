@@ -109,7 +109,6 @@ class VietQrAuthController extends Controller
 
             $madh = (string) session('madh_vua_tao');
 
-
             $maNhom = '';
             if($madh !== '') $maNhom = app(LogChiSo::class)->gomMaNhom($madh, $ma_tra_cuu_qr);
        
