@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('log_chiso', function (Blueprint $table) {
             $table->id('malog_chiso')->autoIncrement();
             $table->string('ma_dichvu',50)->nullable();
+            $table->string('ma_nhom', 20)->nullable();
             $table->enum('loai_chiso',['TOCDO_XULY_DH', 'TOCDO_TAI_QR']);
             $table->decimal('giatri', 7, 2);     //Do tối đa cho phép chỉ có 99s => 99000 milis =>99000.00 milis
             $table->enum('donvi',['MS']);

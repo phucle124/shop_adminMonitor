@@ -38,4 +38,10 @@ class GiaoDichQR extends Model
 
     // Bật/Tắt tự động quản lý 2 cột created_at và updated_at
     public $timestamps = true;
+
+    public function donhang(){ //Thuộc về chỉ '1' Đơn hàng (bảng cha)
+        return $this->belongsTo(DonHang::class,'madh','madh');//cột FK 'madh' đang ở bảng Đơn hàng (bảng cha)
+    }
+
+
 }

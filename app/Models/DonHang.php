@@ -48,4 +48,8 @@ class DonHang extends Model
     public function chitiet_donhangs(){ //Có tối đa 'N' chi tiết đơn hàng 
         return $this->hasMany(ChiTiet_DonHang::class,'madh','madh'); //cột FK 'madh' ở bảng chitiet_dh
     }
+
+    public function giaodichqr(){ //Thuộc về chỉ '1' cột Đơn hàng
+        return $this->hasOne(GiaoDichQR::class,'madh','madh');//cột PK 'madh' đang ở bảng này
+    }
 }

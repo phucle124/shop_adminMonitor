@@ -17,7 +17,6 @@ class LogHeThong extends Model
         // 'ten_cot',
         'ma_log',
         'loai_log',
-        
         'ma_doituong',
         'makh',
         'thoigian_xuly',
@@ -39,4 +38,5 @@ class LogHeThong extends Model
 
     // Bật/Tắt tự động quản lý 2 cột created_at và updated_at
     public $timestamps = true;
+
 }

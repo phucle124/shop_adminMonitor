@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\LogHeThongController;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class LogChiSo extends Model
 {
@@ -19,7 +21,14 @@ class LogChiSo extends Model
         'loai_chiso',
         'giatri',
         'donvi',
+        'ma_nhom'
     ];
+
+    public function gomMaNhom(?string $madh, ?string $maqr):string{
+        if(!$madh && !$maqr) return '';
+        return Str::of('DH-{$madh}-QR-{$maqr}')->limit(20);
+    }
+
 
     protected static function booted(): void{
 
@@ -35,13 +44,22 @@ class LogChiSo extends Model
                 return;
             }
 
-            LogHeThong::create([
-                'ma_log'        => 'CHISO_' . $Log_ChiSo->getKey(),
-                'loai_log'      => $loaiLog,
-                'ma_doituong'   => $Log_ChiSo->ma_dichvu,
-                'thoigian_xuly' => $Log_ChiSo->giatri,
-                'donvi'         => $Log_ChiSo->donvi,
-            ]);
+            // LogHeThong::create([
+            //     'ma_log'        => 'CHISO_' . $Log_ChiSo->getKey(),
+            //     'loai_log'      => $loaiLog,
+            //     'ma_doituong'   => $Log_ChiSo->ma_dichvu,
+            //     'thoigian_xuly' => $Log_ChiSo->giatri,
+            //     'donvi'         => $Log_ChiSo->donvi,
+            // ]);
+
+            app(LogHeThongController::class)->ghiLogHeThong_logChiSo(
+                $Log_ChiSo->getKey(),
+                $loaiLog,
+                $Log_ChiSo->ma_dichvu,
+                $Log_ChiSo->giatri,
+                $Log_ChiSo->donvi,
+            );
+
         });
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\LogHeThongController;
 use Illuminate\Database\Eloquent\Model;
 
 class LogActivityKhach extends Model
@@ -31,11 +32,17 @@ class LogActivityKhach extends Model
 
             if(!$loaiLog) return;
 
-            LogHeThong::create([
-                'ma_log' => (string) ('ACT_LOG_'.$log_act->getKey()),
-                'makh' => (string) ('KH_'.$log_act->makh),
-                'loai_log'      => $loaiLog,
-            ]);
+            // LogHeThong::create([
+            //     'ma_log' => 'ACT_LOG_'.$log_act->getKey(),
+            //     'loai_log'      => $loaiLog,
+            //     'makh' => (string) ('KH_'.$log_act->makh),
+            // ]);
+
+            app(LogHeThongController::class)->ghiLogHeThong_logActKhach(
+                $log_act->getKey(),
+                $loaiLog,
+                $log_act->makh,
+            );
         });
     }
 

@@ -57,10 +57,7 @@ class VietQrAuthController extends Controller
     //Tạo Mã QR bằng api của VietQR
     public function getCustomerQr(Request $request, VietQrAuthController $VQRController){
 
-   
-
         $qrEndpoint = 'https://api.vietqr.org/vqr/api/qr/generate-customer';
-
                      
         $info = [       //info : NganHanginfo + DonHanginfo + optional của vietqr
             'bankCode'     => $request->input('bankCode', 'BIDV'),
@@ -99,10 +96,7 @@ class VietQrAuthController extends Controller
 
             $OrderID = $request->input('orderId');
             app(GiaoDichQRController::class)->capNhat_QR_Time($OrderID);
-
-            /**/
-
-            
+     
             $Tgian_API_Response_MiliGiay = round(($apiEnd - $apiStart)/1000000 ,2);
             
 
@@ -111,31 +105,32 @@ class VietQrAuthController extends Controller
 
             $ma_tra_cuu_qr = (string) (data_get($dataObject, 'qrCode'));
 
-            
+            session(['maqr_vua_tao'=>$ma_tra_cuu_qr]);
+
+            $madh = (string) session('madh_vua_tao');
+
+
+            $maNhom = '';
+            if($madh !== '') $maNhom = app(LogChiSo::class)->gomMaNhom($madh, $ma_tra_cuu_qr);
+       
             if($ma_tra_cuu_qr !== ''){
                 app(LogChiSoController::class)->ghiLogChiSo(
                     $ma_tra_cuu_qr,
                     'RESPONSE_TIME_VQR_API',
                     floatval($Tgian_API_Response_MiliGiay),
                     'MS',
+                    $maNhom,
                 );
-            }
-            
+               app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, $maNhom);
+            }            
 
             return response()->json([
                 
                 'message' => 'Tạo mã QR thành công', //message nội bộ
-              
                 'object'       => $response->json(), // Hứng object trả về
             ], 200);
 
-        } catch (\Throwable $e) {
-
-            Log::error('Lỗi tại getCustomerQr: ' . $e->getMessage(),[
-                'orderId' => $request->input('orderId'),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-            ]);
+        } catch (\Throwable ) {
 
             return response()->json([
                 'message' => 'Đã xảy ra lỗi hệ thống khi tạo mã QR',

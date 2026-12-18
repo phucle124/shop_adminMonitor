@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\LogHeThongController;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
@@ -34,13 +35,22 @@ class LogTrangThai extends Model
 
             if(!$loaiLog) return;
 
-            LogHeThong::create([
-                'ma_log' => 'TT_' . $log_tt->getKey(),
-                'loai_log'      => $loaiLog,
-                'ma_doituong'   => $log_tt->ma_dichvu,
-                'trangthai_dh' => $log_tt->trangthai_dh,
-                'trangthai_tt' => $log_tt->trangthai_tt,
-            ]);
+            // LogHeThong::create([
+            //     'ma_log' => 'TT_' . $log_tt->getKey(),
+            //     'loai_log'      => $loaiLog,
+            //     'ma_doituong'   => $log_tt->ma_dichvu,
+            //     'trangthai_dh' => $log_tt->trangthai_dh,
+            //     'trangthai_tt' => $log_tt->trangthai_tt,
+            // ]);
+
+            app(LogHeThongController::class)->ghiLogHeThong_logTrangThai(
+                $log_tt->getKey(),
+                $loaiLog,
+                $log_tt->ma_dichvu,
+                $log_tt->trangthai_dh,
+                $log_tt->trangthai_tt
+            );
+
         });
     }
     

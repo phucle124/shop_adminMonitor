@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DonHang;
+use App\Models\LogChiSo;
 use App\Models\SanPham;
 use Exception;
 use Illuminate\Http\Request;
@@ -162,14 +163,16 @@ class DonHangController extends Controller
 
             $end = microtime(true);
 
-            $Tgian_MiliGiay = round(($end-$start)/1000, 2); 
+            $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
 
-
+            // $maNhom = app(LogChiSo::class)->gomMaNhom((string)$donhang->madh, '');
+            
             app(LogChiSoController::class)->ghiLogChiSo(
                 (string) $donhang->madh,
                 'TOCDO_XULY_DH',
                 floatval($Tgian_MiliGiay),
                 'MS',
+                '',
             );
 
             // Lưu madh vừa tạo vào session
@@ -187,45 +190,6 @@ class DonHangController extends Controller
         }
     }
 
-
-    // Trả về đối tượng (kiểu model) Demo cho môđun "Trạng thái Hủy"
-    
-    // public function syncExpiredOrderStatus(DonHang $donHang): DonHang{
-
-    //     $donHang->refresh();
-
-    //     //Mô tả Luồng xử lý "hủy khi hết timer":
-    //     // Chỉ cập nhật hủy nếu 'chưa thanh toán' -> nếu 'chưa bị hủy' -> nếu 'đã có thời điểm hết hạn QR'
-    //     //-> nếu record đơn hàng ở [thời điểm Hiện tại] trùng khớp hoặc sau [thời điểm Hết hạn]
-    //     //Thì cập nhật 'trangthai_donhang' => 'DA_HUY'
-
-    //     if($donHang->trangthai_thanhtoan !== 'DA_THANH_TOAN'){
-    //         if($donHang->trangthai_donhang !== 'DA_HUY'){
-    //             if(!empty($donHang->qr_expires_at)){
-
-    //               //Convert kiểu ngày + giờ cùng loại với những biến khác => TRÁNH LỆCH KIỂU DỮ LIỆU
-    //                 $qrExpires_at = Carbon::parse($donHang->qr_expires_at);
-
-    //                 if(now()->greaterThanOrEqualTo($qrExpires_at)){
-    //                     $donHang->update(['trangthai_donhang' => 'DA_HUY']);
-    //                     $donHang->refresh();
-
-
-    //                     // Ghi log đơn hàng
-    //                     app(LogTrangThaiController::class)->ghiLogTrangThai(
-    //                         (string)$donHang->madh,
-    //                         'DON_HANG',
-    //                         $donHang->trangthai_donhang,
-    //                         $donHang->trangthai_thanhtoan,
-    //                     );
-    //                 }
-    //             }
-    //         }
-    //     }
-
-        
-    //     return $donHang;
-    // }
 
 
 }
