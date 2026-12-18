@@ -156,7 +156,7 @@ class VietQrAuthController extends Controller
                     'expires_in' => 300,
 
             ], 200);
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Lỗi lấy token từ VietQR: ' . $e->getMessage());
 
             return response()->json([

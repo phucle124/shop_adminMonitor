@@ -184,7 +184,9 @@ class DonHangController extends Controller
             return redirect()->route('donhang.confirm', ['madh' => $donhang->madh])->with('success', 'Tạo đơn hàng thành công!');
         
             } catch (\Exception $e) {
-            Log::error('Lỗi buyNow: ' . $e->getMessage());
+                Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
+                    'madh' => $donhang->madh,
+                ]);
 
             return back()->with('error', 'Lỗi giao dịch !')->withInput();
         }
