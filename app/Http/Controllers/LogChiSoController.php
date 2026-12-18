@@ -19,7 +19,7 @@ class LogChiSoController extends Controller
 
     public function capNhatLai_LogChiSo_XuLyDonHang(string $madh, string $maNhom): bool{
 
-        if($madh === '') return false;
+        if ($madh === '' || $maNhom === '') return false;
 
         $recordMoi = LogChiSo::where('ma_dichvu',$madh)->update(['ma_nhom' => $maNhom]);
 

@@ -121,7 +121,7 @@ class VietQrAuthController extends Controller
                     'MS',
                     $maNhom,
                 );
-            //    app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, $maNhom);
+               app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, $maNhom);
             }            
 
             return response()->json([

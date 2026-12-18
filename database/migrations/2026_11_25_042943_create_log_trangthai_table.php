@@ -21,7 +21,7 @@ return new class extends Migration
             
             // Heavy Write => [Light Read] cho yêu cầu của "nghiệp vụ đọc log"
             $table->index(['loai_doituong', 'ma_doituong'], 'idx_log_loai_ma');
-            $table->index('created_at', 'idx_log_created_at');
+            $table->index('created_at', 'idx_log_trangthai_created_at');
         });
     }
 

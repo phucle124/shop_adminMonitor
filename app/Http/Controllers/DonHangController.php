@@ -151,12 +151,12 @@ class DonHangController extends Controller
                 ]);
 
                 // Ghi log đơn hàng
-                // app(LogTrangThaiController::class)->ghiLogTrangThai(
-                //     (string) $donhang->madh,
-                //     'DON_HANG',
-                //     'CHO_XAC_NHAN',
-                //     'CHUA_THANH_TOAN',
-                // );
+                app(LogTrangThaiController::class)->ghiLogTrangThai(
+                    (string) $donhang->madh,
+                    'DON_HANG',
+                    'CHO_XAC_NHAN',
+                    'CHUA_THANH_TOAN',
+                );
 
                 return $donhang;
             });
@@ -165,7 +165,7 @@ class DonHangController extends Controller
 
             $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
 
-            // $maNhom = app(LogChiSo::class)->gomMaNhom((string)$donhang->madh, '');
+            
             
             app(LogChiSoController::class)->ghiLogChiSo(
                 (string) $donhang->madh,

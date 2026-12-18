@@ -40,17 +40,10 @@ class LogChiSo extends Model
 
             $loaiLog = $arrEnumMapped[$Log_ChiSo->loai_chiso];
 
-            if (!$loaiLog) {
-                return;
-            }
+            if (!$loaiLog) return;
+            
 
-            // LogHeThong::create([
-            //     'ma_log'        => 'CHISO_' . $Log_ChiSo->getKey(),
-            //     'loai_log'      => $loaiLog,
-            //     'ma_doituong'   => $Log_ChiSo->ma_dichvu,
-            //     'thoigian_xuly' => $Log_ChiSo->giatri,
-            //     'donvi'         => $Log_ChiSo->donvi,
-            // ]);
+            
 
             app(LogHeThongController::class)->ghiLogHeThong_logChiSo(
                 $Log_ChiSo->getKey(),
