@@ -165,7 +165,7 @@ class DonHangController extends Controller
 
             $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
 
-            // $maNhom = app(LogChiSo::class)->gomMaNhom((string)$donhang->madh, '');
+            
             
             app(LogChiSoController::class)->ghiLogChiSo(
                 (string) $donhang->madh,
