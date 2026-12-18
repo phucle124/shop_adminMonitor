@@ -182,6 +182,8 @@ class KhachHangController extends Controller
                 $soluongInput
             );
 
+            if (!$donHang instanceof DonHang) return $donHang;
+
             $qrInfo = null;
             $qrLink = null;
             $this->layThongTinQrDonHang($donHang, $qrInfo, $qrLink);
@@ -198,7 +200,7 @@ class KhachHangController extends Controller
                 'KhachHangView.donhangTmp_Preview',
                 compact('donhang', 'donHang', 'donhangtmp_KH', 'donhangtmp_SP', 'qrInfo', 'qrLink', 'open_qr_modal')
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Lỗi tạo đơn hàng trong xacNhanDatHang', [
                 'message' => $e->getMessage(),
                 'makh'    => $maKhachHang,
