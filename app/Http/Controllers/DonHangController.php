@@ -166,14 +166,19 @@ class DonHangController extends Controller
             $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
 
             
-            
-            app(LogChiSoController::class)->ghiLogChiSo(
-                (string) $donhang->madh,
-                'TOCDO_XULY_DH',
-                floatval($Tgian_MiliGiay),
-                'MS',
-                '',
-            );
+            try {
+                app(LogChiSoController::class)->ghiLogChiSo(
+                    (string) $donhang->madh,
+                    'TOCDO_XULY_DH',
+                    floatval($Tgian_MiliGiay),
+                    'MS',
+                    '',
+                );
+            } catch (\Throwable $e) {
+                Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
+                    'madh' => $donhang->madh,
+                ]);
+            }
 
             // Lưu madh vừa tạo vào session
             session(['madh_vua_tao' => $donhang->madh]);
@@ -183,10 +188,14 @@ class DonHangController extends Controller
             
             return redirect()->route('donhang.confirm', ['madh' => $donhang->madh])->with('success', 'Tạo đơn hàng thành công!');
         
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
                     'madh' => $donhang->madh,
                 ]);
+
+                if ($makhInput > 0 && $maspInput > 0 && $soluongInput > 0) 
+                    throw $e;
+            
 
             return back()->with('error', 'Lỗi giao dịch !')->withInput();
         }
