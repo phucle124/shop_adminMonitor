@@ -44,11 +44,11 @@ class LogTrangThai extends Model
             // ]);
 
             app(LogHeThongController::class)->ghiLogHeThong_logTrangThai(
-                $log_tt->getKey(),
+                (int) $log_tt->getKey(),
                 $loaiLog,
-                $log_tt->ma_doituong,
-                $log_tt->trangthai_dh,
-                $log_tt->trangthai_tt
+                (string) $log_tt->ma_doituong,
+                (string) $log_tt->trangthai_dh,
+                (string) $log_tt->trangthai_tt
             );
 
         });
