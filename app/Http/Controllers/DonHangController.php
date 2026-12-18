@@ -73,7 +73,7 @@ class DonHangController extends Controller
         //
     }
 
-    public function buyNow(Request $req, int $makhInput, int $maspInput, int $soluongInput) {
+    public function buyNow(Request $req, int $makhInput, int $maspInput, int $soluongInput):DonHang {
 
         $start = microtime(true);
         
@@ -98,7 +98,7 @@ class DonHangController extends Controller
         }
 
         $sp = SanPham::find($masp);
-        if (!$sp) return redirect()->route('sanpham.show')->with('error', 'Không tìm thấy sản phẩm !');
+        if (!$sp) throw new \RuntimeException('Không tìm thấy sản phẩm !');
         
 
         if ($soluongInput > 0) $sl_Mua = $soluongInput;
@@ -123,19 +123,23 @@ class DonHangController extends Controller
 
         if ($maKhachHang < 0) {
             
-            return redirect()->route('login')->with('error', 'Vui lòng đăng nhập trước khi đặt hàng!');
+            throw new \RuntimeException('Vui lòng đăng nhập trước khi đặt hàng!');
         }
 
         if ($sl_Mua > (int) $sp->soluong_tonkho) {
             
-            return back()->with('error', 'Sản phẩm không đủ')->withInput();
+            throw new \RuntimeException('Sản phẩm không đủ');
         }
+
+        $donhang = null;
 
         // Tổng tiền khách cần thanh toán (không voucher/khuyến mãi => giaban = dongia)
         $tongtien = (float) $sp->dongia * $sl_Mua;
 
         try {
-            $donhang = DB::transaction(function () use ($maKhachHang, $sp, $sl_Mua, $tongtien) {
+            $donhang = DB::transaction(function () use ($maKhachHang, $sp, $sl_Mua) {
+                $tongtien = (float) $sp->dongia * $sl_Mua;
+
                 $donhang = DonHang::create([
                     'makh'                => $maKhachHang,
                     'tongtien'            => $tongtien,
@@ -150,7 +154,6 @@ class DonHangController extends Controller
                     'masp'        => $sp->masp,
                 ]);
 
-                // Ghi log đơn hàng
                 app(LogTrangThaiController::class)->ghiLogTrangThai(
                     (string) $donhang->madh,
                     'DON_HANG',
@@ -161,16 +164,13 @@ class DonHangController extends Controller
                 return $donhang;
             });
 
-            $end = microtime(true);
+            $tgianMs = round((microtime(true) - $start) * 1000, 2);
 
-            $Tgian_MiliGiay = round(($end-$start)*1000, 2); 
-
-            
             try {
                 app(LogChiSoController::class)->ghiLogChiSo(
                     (string) $donhang->madh,
                     'TOCDO_XULY_DH',
-                    floatval($Tgian_MiliGiay),
+                    (float) $tgianMs,
                     'MS',
                     '',
                 );
@@ -180,25 +180,19 @@ class DonHangController extends Controller
                 ]);
             }
 
-            // Lưu madh vừa tạo vào session
             session(['madh_vua_tao' => $donhang->madh]);
 
-            if ($makhInput > 0 && $maspInput > 0 && $soluongInput > 0) return $donhang;
-        
+            return $donhang;
+
             
-            return redirect()->route('donhang.confirm', ['madh' => $donhang->madh])->with('success', 'Tạo đơn hàng thành công!');
-        
             } catch (\Throwable $e) {
                 Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
                     'madh' => $donhang->madh,
                 ]);
 
-                if ($makhInput > 0 && $maspInput > 0 && $soluongInput > 0) 
-                    throw $e;
             
-
-            return back()->with('error', 'Lỗi giao dịch !')->withInput();
-        }
+                throw $e;
+            }
     }
 
 

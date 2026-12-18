@@ -182,13 +182,14 @@ class KhachHangController extends Controller
                 $soluongInput
             );
 
+            Log::info('Kiểm tra donHang type', ['type' => get_debug_type($donHang)]);
 
             $qrInfo = null;
             $qrLink = null;
             $this->layThongTinQrDonHang($donHang, $qrInfo, $qrLink);
 
             session(['madh_cho_thanh_toan' => $donHang->madh]);
-            session()->forget('don_hang_tam');
+            // session()->forget('don_hang_tam');
 
             $donhang       = $donhangtmp;
             $open_qr_modal = true;
@@ -232,7 +233,7 @@ class KhachHangController extends Controller
                 'body'   => $qrResponse->json(),
             ]);
 
-
+            
         } catch (\Throwable $e) {
             Log::warning('Không thể lấy liên kết thanh toán QR cho đơn hàng #' . $donHang->madh, [
                 'message' => $e->getMessage(),
