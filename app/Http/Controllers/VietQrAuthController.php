@@ -57,7 +57,7 @@ class VietQrAuthController extends Controller
     //Tạo Mã QR bằng api của VietQR
     public function getCustomerQr(Request $request, VietQrAuthController $VQRController){
 
-        $qrEndpoint = 'https://api.vietqr.org/vqr/api/qr/generate-customer';
+        $qrEndpoint = 'https://dev.vietqr.org/vqr/api/qr/generate-customer';
                      
         $info = [       //info : NganHanginfo + DonHanginfo + optional của vietqr
             'bankCode'     => $request->input('bankCode', 'BIDV'),

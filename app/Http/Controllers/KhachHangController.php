@@ -226,6 +226,14 @@ class KhachHangController extends Controller
                 $qrInfo = data_get($qrJson, 'object');
                 $qrLink = data_get($qrJson, 'object.qrLink');
             }
+
+            Log::info('VQR generate response', [
+                'madh'   => $donHang->madh,
+                'status' => $qrResponse->status(),
+                'body'   => $qrResponse->json(),
+            ]);
+
+            
         } catch (\Throwable $e) {
             Log::warning('Không thể lấy liên kết thanh toán QR cho đơn hàng #' . $donHang->madh, [
                 'message' => $e->getMessage(),
