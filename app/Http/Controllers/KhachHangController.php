@@ -191,7 +191,7 @@ class KhachHangController extends Controller
             $this->layThongTinQrDonHang($donHang, $qrInfo, $qrLink);
 
             session(['madh_cho_thanh_toan' => $donHang->madh]);
-            // session()->forget('don_hang_tam');
+            session()->forget('don_hang_tam');
 
             $donhang       = $donhangtmp;
             $open_qr_modal = true;

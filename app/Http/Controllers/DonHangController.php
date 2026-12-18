@@ -76,8 +76,7 @@ class DonHangController extends Controller
     public function buyNow(Request $req, int $makhInput, int $maspInput, int $soluongInput):DonHang {
 
         $start = microtime(true);
-        
-       
+         
         $masp = 0;
         $sl_Mua = 0;
         $maKhachHang = 0;
@@ -131,14 +130,15 @@ class DonHangController extends Controller
             throw new \RuntimeException('Sản phẩm không đủ');
         }
 
-        $donhang = null;
-
         // Tổng tiền khách cần thanh toán (không voucher/khuyến mãi => giaban = dongia)
         $tongtien = (float) $sp->dongia * $sl_Mua;
 
+        
+        $donhang = null;
+
         try {
-            $donhang = DB::transaction(function () use ($maKhachHang, $sp, $sl_Mua) {
-                $tongtien = (float) $sp->dongia * $sl_Mua;
+            $donhang = DB::transaction(function () use ($maKhachHang, $sp, $sl_Mua, $tongtien) {
+                
 
                 $donhang = DonHang::create([
                     'makh'                => $maKhachHang,
