@@ -268,6 +268,8 @@ class GiaoDichQRController extends Controller{
                 return $maTraCuuQr;
             });
 
+            Cache::forget('maqr');
+
         $res = new SuccessResponse(
             false,
             null,
