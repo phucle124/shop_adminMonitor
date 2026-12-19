@@ -99,11 +99,12 @@ class VietQrAuthController extends Controller
      
             $Tgian_API_Response_MiliGiay = round(($apiEnd - $apiStart)/1000000 ,2);
             
-
             //Gán tạm biến hứng response
             $dataObject  = $response->json();
 
             $ma_tra_cuu_qr = (string) (data_get($dataObject, 'qrCode'));
+
+            session(['maqr_new'=>$ma_tra_cuu_qr]);
 
             $madh = $info['orderId'];
 
