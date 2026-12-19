@@ -148,7 +148,7 @@ class GiaoDichQRController extends Controller{
                 $maqr = (string) $callback->qrCode;
 
         
-                $maTraCuuQr = $$maqr;
+                $maTraCuuQr = $maqr;
 
                 Log::info('[VQR][transactionSync] Raw content từ VietQR', [
                     'content_raw'   => $rawContent,
