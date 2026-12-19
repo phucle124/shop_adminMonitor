@@ -105,13 +105,15 @@ class VietQrAuthController extends Controller
 
             $ma_tra_cuu_qr = (string) (data_get($dataObject, 'qrCode'));
 
-            session(['maqr_vua_tao' => $ma_tra_cuu_qr]);
-
             $madh = (string) session('madh_vua_tao','');
+
+            Log::info('Test Log session madh',[
+                'madh' => $madh,
+                'maqr' => $ma_tra_cuu_qr,
+            ]);
 
             $maNhom = '';
             if($madh !== '') $maNhom = app(LogChiSo::class)->gomMaNhom($madh, $ma_tra_cuu_qr);
-         
             
             if ($ma_tra_cuu_qr !== '') {
                 try {
