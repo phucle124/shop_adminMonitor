@@ -134,6 +134,9 @@ class GiaoDichQRController extends Controller{
                         ->value('madh'));
                 }
 
+                $rawContent = (string) $callback->content;
+                $rawOrderId = (string) $callback->orderId;
+
                 $amount          = (int) $callback->amount;
                 $transType       = (string) ($callback->transType ?? 'C');
                 $bankAccount     = (string) $callback->bankaccount;
@@ -141,6 +144,7 @@ class GiaoDichQRController extends Controller{
                 $referenceNumber = (string) $callback->referencenumber;
                 $transactionTime = (int) $callback->transactiontime;
                 $maNganHang      = (string) $callback->bankCode;
+
                 
      
                 $maTraCuuQr = (string) session('maqr_new','');

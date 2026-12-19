@@ -104,7 +104,8 @@ class VietQrAuthController extends Controller
 
             $ma_tra_cuu_qr = (string) (data_get($dataObject, 'qrCode'));
 
-            session(['maqr_new'=>$ma_tra_cuu_qr]);
+            session()->put('maqr_new', $ma_tra_cuu_qr);
+            session()->save();
 
             $madh = $info['orderId'];
 
