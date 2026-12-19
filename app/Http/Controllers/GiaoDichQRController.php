@@ -152,6 +152,8 @@ class GiaoDichQRController extends Controller{
                     'maTraCuuQr'    => $maTraCuuQr,
                 ]);
 
+                session()->forget('maqr_new');
+
                 if ($orderId <= 0 || $amount <= 0) {
                     throw new \Exception(
                         'Mã đơn hàng (madh) hoặc số tiền chuyển khoản QR không hợp lệ (orderId=' . $rawOrderId . ', amount=' . $amount . ')'
