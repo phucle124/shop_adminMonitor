@@ -147,7 +147,7 @@ class GiaoDichQRController extends Controller{
 
                 
      
-                $maTraCuuQr = (string) Cache::get('maqr');
+                $maTraCuuQr = (string) (Cache::get('maqr') ?? '');
 
                 Log::info('[VQR][transactionSync] Raw content từ VietQR', [
                     'content_raw'   => $rawContent,
