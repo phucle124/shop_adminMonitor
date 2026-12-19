@@ -147,7 +147,7 @@ class GiaoDichQRController extends Controller{
 
                 
      
-                $maTraCuuQr = (string) (Cache::get('maqr') ?? '');
+                $maTraCuuQr = (string) session('maqr_new','');
 
                 Log::info('[VQR][transactionSync] Raw content từ VietQR', [
                     'content_raw'   => $rawContent,
@@ -156,7 +156,7 @@ class GiaoDichQRController extends Controller{
                     'maTraCuuQr'    => $maTraCuuQr,
                 ]);
 
-                
+                session()->forget('maqr_new');
 
                 if ($orderId <= 0 || $amount <= 0) {
                     throw new \Exception(
@@ -268,8 +268,6 @@ class GiaoDichQRController extends Controller{
                 return $maTraCuuQr;
             });
 
-            Cache::forget('maqr');
-
         $res = new SuccessResponse(
             false,
             null,
@@ -293,7 +291,12 @@ class GiaoDichQRController extends Controller{
         }
     }
 
-    
+    // public function layMaQR(int $madh): string{
+
+    //     $query = DB::table('giaodichqr')->where('',$madh)->value('ma_tra_cuu_qr');
+
+    //     $maqr = 
+    // }
 
 
     public function capNhat_QR_Time(int $orderId): array{
