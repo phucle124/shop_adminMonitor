@@ -231,9 +231,9 @@ class GiaoDichQRController extends Controller{
 
                 foreach ($donHang->chitiet_donhangs as $chiTiet) {
                     $maSp       = (int) $chiTiet->masp;
-                    $soLuongMua = max(0, (int) $chiTiet->soluong_mua);
+                    $soLuongMua = max(1, (int) $chiTiet->soluong_mua);
 
-                    $sanPham = SanPham::lockForUpdate()->where('masp', $maSp)->get();
+                    $sanPham = SanPham::lockForUpdate()->where('masp', $maSp)->first();
                     if ($sanPham) {
                         $tonKhoHienTai = (int) $sanPham->soluong_tonkho;
                         $sanPham->soluong_tonkho = max(0, $tonKhoHienTai - $soLuongMua);
