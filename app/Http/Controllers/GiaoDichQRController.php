@@ -291,6 +291,8 @@ class GiaoDichQRController extends Controller{
         }
     }
 
+    
+
 
     public function capNhat_QR_Time(int $orderId): array{
 
