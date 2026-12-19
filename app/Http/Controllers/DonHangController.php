@@ -105,7 +105,7 @@ class DonHangController extends Controller
             $req->validate([
                 'soluong_mua' => 'required|integer|min:1|max:' . $sp->soluong_tonkho,
             ], [
-                'soluong_mua.max' => '!!![CẢNH BÁO]: không được mua vượt quá số lượng tồn kho là (' . $sp->soluong_tonkho . ') cái!!!',
+                'soluong_mua.max' => '!!![CẢNH BÁO]: không được mua vượt quá số lượng tồn kho là (' . $sp->soluong_tonkho . ') cái',
             ]);
             $sl_Mua = (int) $req->input('soluong_mua');
         }
@@ -133,7 +133,7 @@ class DonHangController extends Controller
         // Tổng tiền khách cần thanh toán (không voucher/khuyến mãi => giaban = dongia)
         $tongtien = (float) $sp->dongia * $sl_Mua;
 
-        
+
         $donhang = null;
 
         try {
@@ -164,35 +164,29 @@ class DonHangController extends Controller
                 return $donhang;
             });
 
-            $tgianMs = round((microtime(true) - $start) * 1000, 2);
+            $end = microtime(true);
+            $tgianMs = round(($end - $start) * 1000, 2);
 
-            try {
-                app(LogChiSoController::class)->ghiLogChiSo(
-                    (string) $donhang->madh,
-                    'TOCDO_XULY_DH',
-                    (float) $tgianMs,
-                    'MS',
-                    '',
-                );
-            } catch (\Throwable $e) {
-                Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
-                    'madh' => $donhang->madh,
-                ]);
-            }
-
+            
+            app(LogChiSoController::class)->ghiLogChiSo(
+                (string) $donhang->madh,
+                'TOCDO_XULY_DH',
+                (float) $tgianMs,
+                'MS',
+                '',
+            );
+        
             session(['madh_vua_tao' => $donhang->madh]);
 
             return $donhang;
 
             
-            } catch (\Throwable $e) {
-                Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
-                    'madh' => $donhang->madh,
-                ]);
-
-            
-                throw $e;
-            }
+        } catch (\Throwable $e) {
+            Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
+                'madh' => $donhang->madh,
+            ]);
+            throw $e;
+        }
     }
 
 

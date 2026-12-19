@@ -112,16 +112,38 @@ class VietQrAuthController extends Controller
             $maNhom = '';
             if($madh !== '') $maNhom = app(LogChiSo::class)->gomMaNhom($madh, $ma_tra_cuu_qr);
        
-            if($ma_tra_cuu_qr !== ''){
-                app(LogChiSoController::class)->ghiLogChiSo(
-                    $ma_tra_cuu_qr,
-                    'RESPONSE_TIME_VQR_API',
-                    floatval($Tgian_API_Response_MiliGiay),
-                    'MS',
-                    $maNhom,
-                );
-               app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, 'TOCDO_XULY_DH', $maNhom);
-            }            
+            // if($ma_tra_cuu_qr !== ''){
+            //     app(LogChiSoController::class)->ghiLogChiSo(
+            //         $ma_tra_cuu_qr,
+            //         'RESPONSE_TIME_VQR_API',
+            //         floatval($Tgian_API_Response_MiliGiay),
+            //         'MS',
+            //         $maNhom,
+            //     );
+            //    app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, 'TOCDO_XULY_DH', $maNhom);
+            // }    
+            
+            if ($ma_tra_cuu_qr !== '') {
+                try {
+                    app(LogChiSoController::class)->ghiLogChiSo(
+                        $ma_tra_cuu_qr,
+                        'RESPONSE_TIME_VQR_API',
+                        (float) $Tgian_API_Response_MiliGiay,
+                        'MS',
+                        $maNhom,
+                    );
+
+                    if ($madh !== '') {
+                        app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, 'TOCDO_XULY_DH', $maNhom);
+                    }
+                } catch (\Throwable $e) {
+                    Log::error('Lỗi ghi/cập nhật log chỉ số getCustomerQr', [
+                        'orderId' => $info['orderId'],
+                        'qrCode' => $ma_tra_cuu_qr,
+                        'message' => $e->getMessage(),
+                    ]);
+                }
+            }
 
             return response()->json([
                 
