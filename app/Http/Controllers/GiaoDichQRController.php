@@ -25,6 +25,7 @@ class TransactionCallback
     public $content;
     public $bankaccount;
     public $bankCode;
+    public $qrCode;
     public $orderId;
     public $sign;
     public $terminalCode;
@@ -42,6 +43,7 @@ class TransactionCallback
         $this->content         = $data['content'] ?? null;
         $this->bankaccount     = $data['bankaccount'] ?? null;
         $this->bankCode     = $data['bankCode'] ?? null;
+        $this->qrCode = $data['qrCode'] ?? null;
         $this->orderId         = $data['orderId'] ?? null;
         $this->sign            = $data['sign'] ?? null;
         $this->terminalCode    = $data['terminalCode'] ?? null;
@@ -143,11 +145,10 @@ class GiaoDichQRController extends Controller{
                 $referenceNumber = (string) $callback->referencenumber;
                 $transactionTime = (int) $callback->transactiontime;
                 $maNganHang      = (string) $callback->bankCode;
+                $maqr = (string) $callback->qrCode;
 
         
-                $maTraCuuQr = $transactionId !== '' 
-                    ? $transactionId 
-                    : ($referenceNumber !== '' ? $referenceNumber : ('VQR_' . $orderId . '_' . time()));
+                $maTraCuuQr = $$maqr;
 
                 Log::info('[VQR][transactionSync] Raw content từ VietQR', [
                     'content_raw'   => $rawContent,
@@ -232,7 +233,7 @@ class GiaoDichQRController extends Controller{
                     $maSp       = (int) $chiTiet->masp;
                     $soLuongMua = max(0, (int) $chiTiet->soluong_mua);
 
-                    $sanPham = SanPham::lockForUpdate()->where('masp', $maSp)->first();
+                    $sanPham = SanPham::lockForUpdate()->where('masp', $maSp)->get();
                     if ($sanPham) {
                         $tonKhoHienTai = (int) $sanPham->soluong_tonkho;
                         $sanPham->soluong_tonkho = max(0, $tonKhoHienTai - $soLuongMua);
