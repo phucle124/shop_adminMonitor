@@ -24,9 +24,10 @@ class LogChiSo extends Model
         'ma_nhom'
     ];
 
-    public function gomMaNhom(string $madh, ?string $maqr):string{
-        if(!$madh && !$maqr) return '';
-        return Str::of('DH-{$madh}-QR-{$maqr}')->limit(20);
+    public function gomMaNhom(string $madh, string $maqr):string{
+        if($madh === '' && $maqr === '') return '';
+        $subMaQR  = substr($maqr,0,8);
+        return Str::of("DH-{$madh}-QR-{$subMaQR}")->limit(50);
     }
 
 

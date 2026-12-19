@@ -111,17 +111,7 @@ class VietQrAuthController extends Controller
 
             $maNhom = '';
             if($madh !== '') $maNhom = app(LogChiSo::class)->gomMaNhom($madh, $ma_tra_cuu_qr);
-       
-            // if($ma_tra_cuu_qr !== ''){
-            //     app(LogChiSoController::class)->ghiLogChiSo(
-            //         $ma_tra_cuu_qr,
-            //         'RESPONSE_TIME_VQR_API',
-            //         floatval($Tgian_API_Response_MiliGiay),
-            //         'MS',
-            //         $maNhom,
-            //     );
-            //    app(LogChiSoController::class)->capNhatLai_LogChiSo_XuLyDonHang($madh, 'TOCDO_XULY_DH', $maNhom);
-            // }    
+         
             
             if ($ma_tra_cuu_qr !== '') {
                 try {

@@ -99,7 +99,6 @@ class GiaoDichQRController extends Controller{
 
 
     public function transactionSync(Request $request){
-
         
         $authHeader = (string) ($request->header('Authorization'));
         $bearerPrefix = 'Bearer ';
@@ -112,8 +111,7 @@ class GiaoDichQRController extends Controller{
         }
 
         //Giải mã json thành kiểu php có thể lưu theo đúng với cấu trúc hứng được thông qua flag true
-        $data = json_decode($request->getContent(), true);  
-        
+        $data = json_decode($request->getContent(), true);     
 
         Log::info('Payload được bắn về từ VietQR', ['payload' => $data]);
 
@@ -146,8 +144,7 @@ class GiaoDichQRController extends Controller{
                 $transactionTime = (int) $callback->transactiontime;
                 $maNganHang      = (string) $callback->bankCode;
                 $maqr = (string) $callback->qrCode;
-
-        
+     
                 $maTraCuuQr = $maqr;
 
                 Log::info('[VQR][transactionSync] Raw content từ VietQR', [
@@ -162,7 +159,6 @@ class GiaoDichQRController extends Controller{
                         'Mã đơn hàng (madh) hoặc số tiền chuyển khoản QR không hợp lệ (orderId=' . $rawOrderId . ', amount=' . $amount . ')'
                     );
                 }
-
             
                 $donHang = DonHang::with('chitiet_donhangs')
                     ->lockForUpdate()
@@ -276,20 +272,20 @@ class GiaoDichQRController extends Controller{
         );
 
         return response()->json($res, 200);
-    } catch (\Exception $e) {
-        Log::error('Lỗi xử lý transactionSync VietQR', [
-            'message' => $e->getMessage(),
-            'orderId' => (string) ($callback->orderId ?? ''),
-            'file'    => $e->getFile(),
-            'line'    => $e->getLine(),
-        ]);
+        } catch (\Exception $e) {
+            Log::error('Lỗi xử lý transactionSync VietQR', [
+                'message' => $e->getMessage(),
+                'orderId' => (string) ($callback->orderId ?? ''),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+            ]);
 
-        return $this->respondWithError(
-            new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null),
-            400
-        );
+            return $this->respondWithError(
+                new ErrorResponse(true, 'TRANSACTION_FAILED', $e->getMessage(), null),
+                400
+            );
+        }
     }
-}
 
 
     public function capNhat_QR_Time(int $orderId): array{
@@ -308,22 +304,6 @@ class GiaoDichQRController extends Controller{
         ];
     }
 
-
-
-    // private function validateToken(string $token, string $secretKey, string $algo): bool{
-    //     try {
-    //         JWT::decode($token, new Key($secretKey, $algo));
-    //         return true;
-    //     } catch (\Exception $e) {
-    //         Log::warning('[VQR][validateToken] Failed', [
-    //             'message' => $e->getMessage(),
-    //             'algo'    => $algo,
-    //         ]);
-    //         return false;
-    //     }
-    // }
-
-    
 
     private function respondWithError(ErrorResponse $errorResponse, int $statusCode = 400)
     {
@@ -359,13 +339,11 @@ class GiaoDichQRController extends Controller{
             ]);
 
             $body = $response->json();
-            $body = is_array($body);
+            
+            $status = '';
 
-            $status = strtoupper((string) (
-                $body['status']
-                ?? data_get($body, 'data.status')
-                ?? ($response->successful() ? 'SUCCESS' : 'FAILED')
-            ));
+            if(is_array($body))
+                $status = strtoupper(data_get($body, 'data.status'));
 
             if ($status === 'SUCCESS') {
                 return response()->json([
