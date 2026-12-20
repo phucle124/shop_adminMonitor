@@ -86,7 +86,7 @@
                             <option value="24" {{ $khunggio === 24 ? 'selected' : '' }}>Trong 24h</option>
                         </select>
 
-                        <input type="text" name="ma" value="{{ $ma }}" placeholder="Nhập mã nhóm / mã dịch vụ">
+                        <input type="text" name="ma" value="{{ $ma }}" placeholder="Nhập mã nhóm">
 
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
                         <a href="{{ route('admin.logchiso') }}" class="btn-reset">Xóa lọc</a>

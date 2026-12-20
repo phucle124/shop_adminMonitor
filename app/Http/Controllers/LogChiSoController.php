@@ -32,23 +32,16 @@ class LogChiSoController extends Controller
 
         
         $loai     = $request->input('loai', '');
-        $ma       = trim((string) $request->input('ma', ''));
+        $ma       = (string) $request->input('ma', '');
         $khunggio = (int) $request->input('khunggio', 0);
 
         // lấy query bảng log_chiso theo khung giờ 
         $query = app(QuanTriVienController::class)->dataTheoKhungGio($request, 'log_chiso');
 
-        if ($loai !== '') {
-            $query->where('loai_chiso', $loai);
-        }
-
-        if ($ma !== '') {
-            $query->where(function ($q) use ($ma) {
-                $q->where('ma_nhom', 'like', "%{$ma}%")
-                    ->orWhere('ma_dichvu', 'like', "%{$ma}%");
-            });
-        }
-
+        if ($loai !== '') $query->where('loai_chiso', $loai);
+        
+        if ($ma !== '') $query->where('ma_nhom', 'like', "%{$ma}%");
+            
         // Lấy 50 record mới nhất
         $logs = $query->orderByDesc('created_at')->orderByDesc('malog_chiso')->limit(50)->get();
 
@@ -77,6 +70,8 @@ class LogChiSoController extends Controller
 
         // Danh sách loại chỉ số cho select
         $metricTypes = [];
+
+        // SELECT DISTINCT loai_chiso FROM log_chiso;
         $rowsLoai = LogChiSo::select('loai_chiso')->distinct()->get();
 
         foreach ($rowsLoai as $row) {
