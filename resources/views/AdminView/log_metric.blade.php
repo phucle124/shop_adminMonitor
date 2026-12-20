@@ -9,9 +9,9 @@
 </head>
 <body class="index-admin-body">
     @php
-        $loai = $loai ?? '';
-        $khunggio = (int) ($khunggio ?? 0);
-        $ma = $ma ?? '';
+        $loai = $loai;
+        $khunggio = (int) ($khunggio);
+        $ma = $ma;
         $summary = $summary ?? ['count' => 0, 'avg' => 0, 'p95' => 0, 'max' => 0];
         $metricTypes = $metricTypes ?? [];
         $groupedLogs = $groupedLogs ?? collect();
@@ -25,6 +25,8 @@
             }
         }
         $maxVal = !empty($numericChartValues) ? max($numericChartValues) : 0;
+
+        $donvi = strtolower($item->donvi);
     @endphp
 
     <header class="topbar">
@@ -132,7 +134,7 @@
                                     <th>Thời gian</th>
                                     <th>Loại chỉ số</th>
                                     <th>Giá trị cụ thể</th>
-                                    <th>Đơn vị</th>
+                                 
                                 </tr>
                             </thead>
                             @forelse ($groupedLogs as $maNhom => $items)
@@ -144,8 +146,8 @@
                                         <tr>
                                             <td class="mono-code">{{ $item->created_at }}</td>
                                             <td><span class="pill">{{ $item->loai_chiso }}</span></td>
-                                            <td class="mono-code val-exact">{{ $item->giatri }}</td>
-                                            <td>{{ $item->donvi ?? 'ms' }}</td>
+                                            <td class="mono-code val-exact">{{ $item->giatri }} {{ $donvi}}</td>
+                                           
                                         </tr>
                                     @endforeach
                                 </tbody>
