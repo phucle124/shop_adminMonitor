@@ -105,23 +105,6 @@
                         <div class="chart-header">
                             <span>-Biểu đồ sẽ được phát triển sau-</span>
                         </div>
-                        @if (!empty($values) && $maxVal > 0)
-                            <div class="bar-chart">
-                                @foreach ($values as $idx => $val)
-                                    @php
-                                        $numVal = is_numeric($val) ? (float) $val : 0;
-                                        $pct = max(2, min(100, round(($numVal / $maxVal) * 100, 1)));
-                                        $lbl = $labels[$idx] ?? '';
-                                    @endphp
-                                    <div class="bar-col" title="{{ $lbl }} — {{ $val }} ms">
-                                        <span class="bar-val">{{ $val }}</span>
-                                        <div class="bar-fill" style="--bar-h: {{ $pct }}%;"></div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="empty-cell">Chưa có dữ liệu để vẽ biểu đồ.</div>
-                        @endif
                     </div>
 
                     <div class="table-wrap">
