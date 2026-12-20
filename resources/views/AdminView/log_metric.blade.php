@@ -138,7 +138,7 @@
                             @forelse ($groupedLogs as $maNhom => $items)
                                 <tbody>
                                     <tr class="group-row">
-                                        <td colspan="4" class="mono-code">Nhóm: {{ $maNhom ?: 'KHONG_CO_MA_NHOM' }} ({{ count($items) }} bản ghi)</td>
+                                        <td colspan="4" class="mono-code">Nhóm: {{ $maNhom ?: 'KHONG_CO_MA_NHOM' }}</td>
                                     </tr>
                                     @foreach ($items as $item)
                                         <tr>
