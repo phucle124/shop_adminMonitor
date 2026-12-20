@@ -50,32 +50,19 @@ class LogChiSoController extends Controller
         }
 
         // Lấy 50 record mới nhất
-        $logs = $query->orderByDesc('created_at')
-            ->orderByDesc('malog_chiso')
-            ->limit(50)
-            ->get();
+        $logs = $query->orderByDesc('created_at')->orderByDesc('malog_chiso')->limit(50)->get();
+
         //  Gom nhóm theo ma_nhom
         $groupedLogs = $logs->groupBy('ma_nhom');
 
-        // Tách giá trị số để tính KPI + 60 mẫu gần nhất (đảo chiều cũ -> mới) cho biểu đồ
         $giaTri = [];
-        $chartLabels = [];
-        $chartValues = [];
 
         foreach ($logs as $row) {
             if (is_numeric($row->giatri)) {
                 $giaTri[] = $row->giatri;
             }
         }
-
-        foreach ($logs->take(60)->reverse() as $row) {
-            $chartLabels[] = $row->created_at;
-            $chartValues[] = $row->giatri;
-        }
-
-        $chartSeries = ['labels' => $chartLabels, 'values' => $chartValues];
-
-        // Tính KPI (giữ nguyên giá trị gốc)
+  
         $n = count($giaTri);
         $sorted = $giaTri;
         sort($sorted);
@@ -88,12 +75,9 @@ class LogChiSoController extends Controller
             'max'   => $n ? max($giaTri) : 0,
         ];
 
-        // 6. Danh sách loại chỉ số cho <select>
+        // Danh sách loại chỉ số cho select
         $metricTypes = [];
-        $rowsLoai = LogChiSo::select('loai_chiso')
-            ->whereNotNull('loai_chiso')
-            ->distinct()
-            ->get();
+        $rowsLoai = LogChiSo::select('loai_chiso')->distinct()->get();
 
         foreach ($rowsLoai as $row) {
             if ($row->loai_chiso !== '') {
@@ -104,15 +88,15 @@ class LogChiSoController extends Controller
         $tongLog  = LogChiSo::count();
         $tongNhom = LogChiSo::whereNotNull('ma_nhom')->distinct('ma_nhom')->count('ma_nhom');
 
-        // 7. Đẩy dữ liệu sang giao diện Blade
+        // Đẩy dữ liệu sang giao diện Blade
         return view('AdminView.log_metric', compact(
             'groupedLogs',
             'loai',
             'ma',
             'khunggio',
             'summary',
-            'chartSeries',
             'metricTypes',
+
             'tongLog',
             'tongNhom'
         ));

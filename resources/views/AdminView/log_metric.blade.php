@@ -15,16 +15,7 @@
         $summary = $summary ?? ['count' => 0, 'avg' => 0, 'p95' => 0, 'max' => 0];
         $metricTypes = $metricTypes ?? [];
         $groupedLogs = $groupedLogs ?? collect();
-        $labels = $chartSeries['labels'] ?? [];
-        $values = $chartSeries['values'] ?? [];
-
-        $numericChartValues = [];
-        foreach ($values as $v) {
-            if (is_numeric($v)) {
-                $numericChartValues[] = (float) $v;
-            }
-        }
-        $maxVal = !empty($numericChartValues) ? max($numericChartValues) : 0;
+        
     @endphp
 
     <header class="topbar">
