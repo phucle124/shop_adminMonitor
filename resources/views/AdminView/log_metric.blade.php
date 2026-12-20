@@ -9,9 +9,9 @@
 </head>
 <body class="index-admin-body">
     @php
-        $loai = $loai;
-        $khunggio = (int) ($khunggio);
-        $ma = $ma;
+        $loai = $loai ?? '';
+        $khunggio = (int) ($khunggio ?? 0);
+        $ma = $ma ?? '';
         $summary = $summary ?? ['count' => 0, 'avg' => 0, 'p95' => 0, 'max' => 0];
         $metricTypes = $metricTypes ?? [];
         $groupedLogs = $groupedLogs ?? collect();
@@ -146,7 +146,7 @@
                                         <tr>
                                             <td class="mono-code">{{ $item->created_at }}</td>
                                             <td><span class="pill">{{ $item->loai_chiso }}</span></td>
-                                            <td class="mono-code val-exact">{{ $item->giatri }} {{ $donvi}}</td>
+                                            <td class="mono-code val-exact">{{ $item->giatri }} {{ $item->donvi}}</td>
                                            
                                         </tr>
                                     @endforeach
