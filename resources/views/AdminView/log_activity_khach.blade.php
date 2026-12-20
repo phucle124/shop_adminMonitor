@@ -26,10 +26,9 @@
                 <span>3. Log hệ thống</span>
                 <span class="badge-soon">Chờ làm</span>
             </div>
-            <div class="nav-item disabled">
+            <a href="{{ route('admin.logchiso') }}" class="nav-item active">
                 <span>4. Log chỉ số</span>
-                <span class="badge-soon">Chờ làm</span>
-            </div>
+            </a>
         </aside>
 
         <div class="main-wrapper">

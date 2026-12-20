@@ -5,6 +5,7 @@ use App\Http\Controllers\DonHangController;
 use App\Http\Controllers\GiaoDichQRController;
 use App\Http\Controllers\KhachHangController;
 use App\Http\Controllers\LogActivityKhachController;
+use App\Http\Controllers\LogChiSoController;
 use App\Http\Controllers\LogExportController;
 use App\Http\Controllers\LogTrangThaiController;
 use App\Http\Controllers\QuanTriVienController;
@@ -66,6 +67,7 @@ Route::prefix('admin')->group(function () {
     Route::middleware('admin.auth')->group(function () {
         Route::get('/', [LogTrangThaiController::class, 'adminIndex'])->name('admin.logtrangthai');
         Route::get('/log-act-khach', [LogActivityKhachController::class, 'adminIndex'])->name('admin.logactkhach');
+        Route::get('/log-chiso',[LogChiSoController::class, 'adminIndex'])->name('admin.logchiso');
         Route::get('/logTT/export', [LogExportController::class, 'export_LogTT'])->name('logTT.export');
     });
     
