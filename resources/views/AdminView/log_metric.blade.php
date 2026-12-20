@@ -17,14 +17,21 @@
         $groupedLogs = $groupedLogs ?? collect();
         $labels = $chartSeries['labels'] ?? [];
         $values = $chartSeries['values'] ?? [];
-        $maxVal = !empty($values) ? max($values) : 0;
+
+        $numericChartValues = [];
+        foreach ($values as $v) {
+            if (is_numeric($v)) {
+                $numericChartValues[] = (float) $v;
+            }
+        }
+        $maxVal = !empty($numericChartValues) ? max($numericChartValues) : 0;
     @endphp
 
     <header class="topbar">
         <div class="topbar-title">Quản trị hệ thống</div>
         <div class="topbar-right">
             <span class="user-dot"></span>
-            <span><strong>{{ session('admin_ten') ?: 'Phú' }}</strong></span>
+            <span><strong>{{ session('admin_ten') }}</strong></span>
             <form action="{{ route('admin.logout') }}" method="POST" class="logout-form">
                 @csrf
                 <button type="submit" class="btn-logout">Đăng xuất</button>
@@ -57,19 +64,19 @@
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-title">Bản ghi khớp lọc</div>
-                        <div class="stat-value">{{ number_format((int) ($summary['count'] ?? 0)) }}</div>
+                        <div class="stat-value">{{ (int) ($summary['count'] ?? 0) }}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-title">Trung bình (ms)</div>
-                        <div class="stat-value">{{ number_format((float) ($summary['avg'] ?? 0), 3) }}</div>
+                        <div class="stat-value">{{ $summary['avg'] ?? 0 }}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-title">P95 (ms)</div>
-                        <div class="stat-value">{{ number_format((float) ($summary['p95'] ?? 0), 3) }}</div>
+                        <div class="stat-value">{{ $summary['p95'] ?? 0 }}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-title">Cao nhất (ms)</div>
-                        <div class="stat-value">{{ number_format((float) ($summary['max'] ?? 0), 3) }}</div>
+                        <div class="stat-value">{{ $summary['max'] ?? 0 }}</div>
                     </div>
                 </div>
 
@@ -96,17 +103,19 @@
 
                     <div class="chart-box">
                         <div class="chart-header">
-                            <span>Biểu đồ giá trị (ms) — {{ count($values) }} mẫu gần nhất</span>
-                            <span>Max: {{ number_format((float) $maxVal, 3) }} ms</span>
+                            <span>Biểu đồ giá trị từng bản ghi (ms) — {{ count($values) }} mẫu gần nhất</span>
+                            <span>Max: {{ $maxVal }} ms</span>
                         </div>
                         @if (!empty($values) && $maxVal > 0)
                             <div class="bar-chart">
                                 @foreach ($values as $idx => $val)
                                     @php
-                                        $pct = max(2, min(100, round(((float) $val / (float) $maxVal) * 100, 1)));
+                                        $numVal = is_numeric($val) ? (float) $val : 0;
+                                        $pct = max(2, min(100, round(($numVal / $maxVal) * 100, 1)));
                                         $lbl = $labels[$idx] ?? '';
                                     @endphp
-                                    <div class="bar-col" title="{{ $lbl }} — {{ number_format((float) $val, 3) }} ms">
+                                    <div class="bar-col" title="{{ $lbl }} — {{ $val }} ms">
+                                        <span class="bar-val">{{ $val }}</span>
                                         <div class="bar-fill" style="--bar-h: {{ $pct }}%;"></div>
                                     </div>
                                 @endforeach
@@ -121,33 +130,29 @@
                             <thead>
                                 <tr>
                                     <th>Thời gian</th>
-                                    <th>Mã Log</th>
-                                    <th>Mã dịch vụ</th>
                                     <th>Loại chỉ số</th>
-                                    <th>Giá trị</th>
+                                    <th>Giá trị cụ thể</th>
                                     <th>Đơn vị</th>
                                 </tr>
                             </thead>
                             @forelse ($groupedLogs as $maNhom => $items)
                                 <tbody>
                                     <tr class="group-row">
-                                        <td colspan="6" class="mono-code">Nhóm: {{ $maNhom }} ({{ $items->count() }} bản ghi)</td>
+                                        <td colspan="4" class="mono-code">Nhóm: {{ $maNhom ?: 'KHONG_CO_MA_NHOM' }} ({{ count($items) }} bản ghi)</td>
                                     </tr>
                                     @foreach ($items as $item)
                                         <tr>
                                             <td class="mono-code">{{ $item->created_at }}</td>
-                                            <td class="mono-code">#{{ data_get($item, 'malog_chiso', data_get($item, 'id')) }}</td>
-                                            <td class="mono-code">{{ data_get($item, 'ma_dichvu') ?: '—' }}</td>
-                                            <td><span class="pill">{{ data_get($item, 'loai_chiso') }}</span></td>
-                                            <td>{{ number_format((float) data_get($item, 'giatri', 0), 3) }}</td>
-                                            <td>{{ data_get($item, 'donvi', 'ms') }}</td>
+                                            <td><span class="pill">{{ $item->loai_chiso }}</span></td>
+                                            <td class="mono-code val-exact">{{ $item->giatri }}</td>
+                                            <td>{{ $item->donvi ?? 'ms' }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             @empty
                                 <tbody>
                                     <tr>
-                                        <td colspan="6" class="empty-cell">Chưa có bản ghi log_chiso khớp bộ lọc.</td>
+                                        <td colspan="4" class="empty-cell">Chưa có bản ghi log_chiso khớp bộ lọc.</td>
                                     </tr>
                                 </tbody>
                             @endforelse

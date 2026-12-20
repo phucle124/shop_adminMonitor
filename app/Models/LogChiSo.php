@@ -26,7 +26,7 @@ class LogChiSo extends Model
 
     public function gomMaNhom(string $madh, string $maqr): string{
         if($madh === '' && $maqr === '') return '';
-        $subMaQR  = substr($maqr,0,20);
+        $subMaQR  = Str::after($maqr,'VQR');
         return (string) Str::of("DH-{$madh}-QR-{$subMaQR}")->limit(50,'');
     }
 
