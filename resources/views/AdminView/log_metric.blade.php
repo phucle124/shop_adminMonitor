@@ -8,15 +8,6 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 <body class="index-admin-body">
-    @php
-        $loai = $loai ?? '';
-        $khunggio = (int) ($khunggio ?? 0);
-        $ma = $ma ?? '';
-        $summary = $summary ?? ['count' => 0, 'avg' => 0, 'p95' => 0, 'max' => 0];
-        $metricTypes = $metricTypes ?? [];
-        $groupedLogs = $groupedLogs ?? collect();
-        
-    @endphp
 
     <header class="topbar">
         <div class="topbar-title">Quản trị hệ thống</div>

@@ -62,13 +62,7 @@
                 </div>
 
                 <section class="panel">
-                    @php
-
-                        //Lấy từ selector và input => Gửi về Controller
-                        $loai = $loai ?? '';
-                        $khunggio = (int) ($khunggio ?? '');
-                        $ma = $ma ?? '';
-                    @endphp
+                    
                     <form action="{{ route('admin.logtrangthai') }}" method="GET" class="filter-bar">
                         <select name="loai">
                             <option value="" {{ $loai === '' ? 'selected' : '' }}>-- Tất cả loại đối tượng --</option>
