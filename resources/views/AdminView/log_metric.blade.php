@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 <body class="index-admin-body">
-    @php
+    {{-- @php
         $loai = $loai ?? '';
         $khunggio = (int) ($khunggio ?? 0);
         $ma = $ma ?? '';
@@ -16,7 +16,7 @@
         $metricTypes = $metricTypes ?? [];
         $groupedLogs = $groupedLogs ?? collect();
         
-    @endphp
+    @endphp --}}
 
     <header class="topbar">
         <div class="topbar-title">Quản trị hệ thống</div>
