@@ -2056,5 +2056,11 @@ body.index-admin-body {
     justify-content: flex-end;
 }
 
+.chart-header span{
+    font-style: italic;
+    font-size: medium;
+    color: gray;
+}
+
 
 /*****************************/

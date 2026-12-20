@@ -103,8 +103,7 @@
 
                     <div class="chart-box">
                         <div class="chart-header">
-                            <span>Biểu đồ giá trị từng bản ghi (ms) — {{ count($values) }} mẫu gần nhất</span>
-                            <span>Max: {{ $maxVal }} ms</span>
+                            <span>-Biểu đồ sẽ được phát triển sau-</span>
                         </div>
                         @if (!empty($values) && $maxVal > 0)
                             <div class="bar-chart">
