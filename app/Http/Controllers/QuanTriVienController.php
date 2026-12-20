@@ -81,7 +81,7 @@ class QuanTriVienController extends Controller
 
     public function dataTheoKhungGio(Request $request, string $tenTable){
 
-        $dsTable = ['log_trangthai', 'donhang', 'giaodich_qr','log_chiso'];
+        $dsTable = ['log_trangthai', 'donhang', 'giaodichqr','log_chiso'];
 
         //Bật optional 'true' để so sánh tuyệt đối (giá trị và kiểu dữ liệu của param 1 trong array-param 2)
         if (!in_array($tenTable, $dsTable, true)) {

@@ -30,10 +30,12 @@ class LogChiSoController extends Controller
 
     public function adminIndex(Request $request){
 
-        $loai = $request->input('loai', '');
-        $ma = trim((string) $request->input('ma', ''));
+        
+        $loai     = $request->input('loai', '');
+        $ma       = trim((string) $request->input('ma', ''));
         $khunggio = (int) $request->input('khunggio', 0);
 
+        // lấy query bảng log_chiso theo khung giờ 
         $query = app(QuanTriVienController::class)->dataTheoKhungGio($request, 'log_chiso');
 
         if ($loai !== '') {
@@ -47,34 +49,63 @@ class LogChiSoController extends Controller
             });
         }
 
+        // Lấy 50 record mới nhất
         $logs = $query->orderByDesc('created_at')
             ->orderByDesc('malog_chiso')
-            ->limit(200)
+            ->limit(50)
             ->get();
+        //  Gom nhóm theo ma_nhom
+        $groupedLogs = $logs->groupBy('ma_nhom');
 
-        $groupedLogs = $logs->groupBy(fn ($item) => $item->ma_nhom ?: 'KHONG_CO_MA_NHOM');
+        // Tách giá trị số để tính KPI + 60 mẫu gần nhất (đảo chiều cũ -> mới) cho biểu đồ
+        $giaTri = [];
+        $chartLabels = [];
+        $chartValues = [];
 
-        $values = $logs->pluck('giatri')->map(fn ($v) => (float) $v);
-        $count = $values->count();
-        $sorted = $values->sort()->values();
+        foreach ($logs as $row) {
+            if (is_numeric($row->giatri)) {
+                $giaTri[] = $row->giatri;
+            }
+        }
+
+        foreach ($logs->take(60)->reverse() as $row) {
+            $chartLabels[] = $row->created_at;
+            $chartValues[] = $row->giatri;
+        }
+
+        $chartSeries = ['labels' => $chartLabels, 'values' => $chartValues];
+
+        // Tính KPI (giữ nguyên giá trị gốc)
+        $n = count($giaTri);
+        $sorted = $giaTri;
+        sort($sorted);
+        $idxP95 = $n ? max(0, min($n - 1, (int) ceil(0.95 * $n) - 1)) : 0;
 
         $summary = [
-            'count' => $count,
-            'avg'   => $count ? round($values->avg(), 3) : 0,
-            'p95'   => $count ? round((float) $sorted[(int) ceil(0.95 * $count) - 1], 3) : 0,
-            'max'   => $count ? round($values->max(), 3) : 0,
+            'count' => $n,
+            'avg'   => $n ? round(array_sum($giaTri) / $n, 3) : 0,
+            'p95'   => $n ? $sorted[$idxP95] : 0,
+            'max'   => $n ? max($giaTri) : 0,
         ];
 
-        $chartSeries = [
-            'labels' => $logs->take(60)->reverse()->pluck('created_at')->values()->all(),
-            'values' => $logs->take(60)->reverse()->pluck('giatri')->map(fn ($v) => (float) $v)->values()->all(),
-        ];
+        // 6. Danh sách loại chỉ số cho <select>
+        $metricTypes = [];
+        $rowsLoai = LogChiSo::select('loai_chiso')
+            ->whereNotNull('loai_chiso')
+            ->distinct()
+            ->get();
 
-        $metricTypes = LogChiSo::distinct()->pluck('loai_chiso')->filter()->values()->all();
-        $tongLog = LogChiSo::count();
+        foreach ($rowsLoai as $row) {
+            if ($row->loai_chiso !== '') {
+                $metricTypes[] = $row->loai_chiso;
+            }
+        }
+
+        $tongLog  = LogChiSo::count();
         $tongNhom = LogChiSo::whereNotNull('ma_nhom')->distinct('ma_nhom')->count('ma_nhom');
 
-        return view('adminView.log_metric', compact(
+        // 7. Đẩy dữ liệu sang giao diện Blade
+        return view('AdminView.log_metric', compact(
             'groupedLogs',
             'loai',
             'ma',
