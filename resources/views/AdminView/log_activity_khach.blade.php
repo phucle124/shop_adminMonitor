@@ -73,7 +73,7 @@
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
                         <a href="{{ route('admin.logactkhach') }}" class="btn-reset">Xóa lọc</a>
 
-                        <a href="{{ route('logs.export', request()->only(['loai', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV</a>
+                        <a href="{{ route('logTT.export', request()->only(['loai', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV</a>
                     </form>
 
                     <div class="table-wrap">
