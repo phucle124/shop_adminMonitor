@@ -25,8 +25,6 @@
             }
         }
         $maxVal = !empty($numericChartValues) ? max($numericChartValues) : 0;
-
-        $donvi = strtolower($item->donvi);
     @endphp
 
     <header class="topbar">
@@ -134,7 +132,7 @@
                                     <th>Thời gian</th>
                                     <th>Loại chỉ số</th>
                                     <th>Giá trị cụ thể</th>
-                                 
+                                    <th>Đơn vị</th>
                                 </tr>
                             </thead>
                             @forelse ($groupedLogs as $maNhom => $items)
@@ -143,11 +141,14 @@
                                         <td colspan="4" class="mono-code">Nhóm: {{ $maNhom ?: 'KHONG_CO_MA_NHOM' }}</td>
                                     </tr>
                                     @foreach ($items as $item)
+                                    @php
+                                        $donvi = strtolower($item->donvi);
+                                    @endphp
                                         <tr>
                                             <td class="mono-code">{{ $item->created_at }}</td>
                                             <td><span class="pill">{{ $item->loai_chiso }}</span></td>
-                                            <td class="mono-code val-exact">{{ $item->giatri }} {{ $item->donvi}}</td>
-                                           
+                                            <td class="mono-code val-exact">{{ $item->giatri }} {{$donvi}}</td>
+                                            
                                         </tr>
                                     @endforeach
                                 </tbody>
