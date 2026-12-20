@@ -9,10 +9,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LogExportController extends Controller
 {
-    public function export_LogTT(Request $request): StreamedResponse
-    {
-        $query = DB::table('log_trangthai')
-            ->select([
+
+
+    public function export_LogTT(Request $request): StreamedResponse{
+
+        $query = DB::table('log_trangthai')->select([
                 'malog_tt',
                 'ma_doituong',
                 'loai_doituong',

@@ -293,13 +293,6 @@ class GiaoDichQRController extends Controller{
         }
     }
 
-    // public function layMaQR(int $madh): string{
-
-    //     $query = DB::table('giaodichqr')->where('',$madh)->value('ma_tra_cuu_qr');
-
-    //     $maqr = 
-    // }
-
 
     public function capNhat_QR_Time(int $orderId): array{
 
