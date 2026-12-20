@@ -47,6 +47,16 @@ ul {
     font-style: normal;
 }
 
+.green-dot-online {
+    box-sizing: border-box;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: #22c55e;
+    margin-right: 4px;
+}
+
 /*CSS Trang register.blade.php*/
 
 .register-container{
@@ -1766,16 +1776,6 @@ body.index-admin-body {
     gap: 12px;
     font-size: 14px;
     color: #cbd5e1;
-}
-
-.user-dot {
-    box-sizing: border-box;
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background-color: #22c55e;
-    margin-right: 4px;
 }
 
 .logout-form {

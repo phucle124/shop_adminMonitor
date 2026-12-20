@@ -12,7 +12,7 @@
     <header class="topbar">
         <div class="topbar-title">Quản trị hệ thống</div>
         <div class="topbar-right">
-            <span class="user-dot"></span>
+            
             <span><strong>{{ session('admin_ten') }}</strong></span>
             <form action="{{ route('admin.logout') }}" method="POST" class="logout-form">
                 @csrf
