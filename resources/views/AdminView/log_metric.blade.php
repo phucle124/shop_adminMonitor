@@ -132,7 +132,7 @@
                                     <th>Thời gian</th>
                                     <th>Loại chỉ số</th>
                                     <th>Giá trị cụ thể</th>
-                                    <th>Đơn vị</th>
+                
                                 </tr>
                             </thead>
                             @forelse ($groupedLogs as $maNhom => $items)
