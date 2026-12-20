@@ -8,6 +8,18 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 <body class="index-admin-body">
+    @php
+        $loai = $loai ?? '';
+        $khunggio = (int) ($khunggio ?? 0);
+        $ma = $ma ?? '';
+        $summary = $summary ?? ['count' => 0, 'avg' => 0, 'p95' => 0, 'max' => 0];
+        $metricTypes = $metricTypes ?? [];
+        $groupedLogs = $groupedLogs ?? collect();
+        $labels = $chartSeries['labels'] ?? [];
+        $values = $chartSeries['values'] ?? [];
+        $maxVal = !empty($values) ? max($values) : 0;
+    @endphp
+
     <header class="topbar">
         <div class="topbar-title">Quản trị hệ thống</div>
         <div class="topbar-right">
@@ -23,7 +35,6 @@
     <div class="admin-layout">
         <aside class="sidebar">
             <div class="nav-label">Danh mục log</div>
-
             <a href="{{ route('admin.logactkhach') }}" class="nav-item">
                 <span>1. Activity log khách</span>
             </a>
@@ -41,34 +52,34 @@
 
         <div class="main-wrapper">
             <main class="content">
-                <h1 class="page-heading">Log trạng thái (Đơn hàng &amp; Giao dịch QR)</h1>
+                <h1 class="page-heading">Tốc độ xử lý/Thời gian phản hồi</h1>
 
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <div class="stat-title">Tổng bản ghi log_trangthai</div>
-                        <div class="stat-value">{{ $tongLog }}</div>
+                        <div class="stat-title">Bản ghi khớp lọc</div>
+                        <div class="stat-value">{{ number_format((int) ($summary['count'] ?? 0)) }}</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-title">Log đơn hàng (DON_HANG)</div>
-                        <div class="stat-value">{{ $tongDonHang }}</div>
+                        <div class="stat-title">Trung bình (ms)</div>
+                        <div class="stat-value">{{ number_format((float) ($summary['avg'] ?? 0), 3) }}</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-title">Log giao dịch QR (GIAO_DICH_QR)</div>
-                        <div class="stat-value">{{ $tongGiaoDich }}</div>
+                        <div class="stat-title">P95 (ms)</div>
+                        <div class="stat-value">{{ number_format((float) ($summary['p95'] ?? 0), 3) }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Cao nhất (ms)</div>
+                        <div class="stat-value">{{ number_format((float) ($summary['max'] ?? 0), 3) }}</div>
                     </div>
                 </div>
 
                 <section class="panel">
-                    @php
-                        $loai = $loai ?? '';
-                        $khunggio = (int) ($khunggio ?? 0);
-                        $ma = $ma ?? '';
-                    @endphp
-                    <form action="{{ route('admin.logtrangthai') }}" method="GET" class="filter-bar">
+                    <form action="{{ route('admin.logchiso') }}" method="GET" class="filter-bar">
                         <select name="loai">
-                            <option value="" {{ $loai === '' ? 'selected' : '' }}>-- Tất cả loại đối tượng --</option>
-                            <option value="DON_HANG" {{ $loai === 'DON_HANG' ? 'selected' : '' }}>ĐƠN HÀNG</option>
-                            <option value="GIAO_DICH_QR" {{ $loai === 'GIAO_DICH_QR' ? 'selected' : '' }}>GIAO DỊCH QR</option>
+                            <option value="" {{ $loai === '' ? 'selected' : '' }}>-- Tất cả loại chỉ số --</option>
+                            @foreach ($metricTypes as $type)
+                                <option value="{{ $type }}" {{ $loai === $type ? 'selected' : '' }}>{{ $type }}</option>
+                            @endforeach
                         </select>
 
                         <select name="khunggio">
@@ -77,13 +88,33 @@
                             <option value="24" {{ $khunggio === 24 ? 'selected' : '' }}>Trong 24h</option>
                         </select>
 
-                        <input type="text" name="ma" value="{{ $ma }}" placeholder="Nhập mã đơn hàng">
+                        <input type="text" name="ma" value="{{ $ma }}" placeholder="Nhập mã nhóm / mã dịch vụ">
 
                         <button type="submit" class="btn-filter">Lọc dữ liệu</button>
-                        <a href="{{ route('admin.logtrangthai') }}" class="btn-reset">Xóa lọc</a>
-
-                        <a href="{{ route('logTT.export', request()->only(['loai', 'khunggio', 'ma', 'from', 'to'])) }}" class="btn-filter">Xuất CSV</a>
+                        <a href="{{ route('admin.logchiso') }}" class="btn-reset">Xóa lọc</a>
                     </form>
+
+                    <div class="chart-box">
+                        <div class="chart-header">
+                            <span>Biểu đồ giá trị (ms) — {{ count($values) }} mẫu gần nhất</span>
+                            <span>Max: {{ number_format((float) $maxVal, 3) }} ms</span>
+                        </div>
+                        @if (!empty($values) && $maxVal > 0)
+                            <div class="bar-chart">
+                                @foreach ($values as $idx => $val)
+                                    @php
+                                        $pct = max(2, min(100, round(((float) $val / (float) $maxVal) * 100, 1)));
+                                        $lbl = $labels[$idx] ?? '';
+                                    @endphp
+                                    <div class="bar-col" title="{{ $lbl }} — {{ number_format((float) $val, 3) }} ms">
+                                        <div class="bar-fill" style="--bar-h: {{ $pct }}%;"></div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="empty-cell">Chưa có dữ liệu để vẽ biểu đồ.</div>
+                        @endif
+                    </div>
 
                     <div class="table-wrap">
                         <table class="data-table">
@@ -91,34 +122,36 @@
                                 <tr>
                                     <th>Thời gian</th>
                                     <th>Mã Log</th>
-                                    <th>Loại đối tượng</th>
-                                    <th>Mã đối tượng</th>
-                                    <th>Trạng thái đơn hàng</th>
-                                    <th>Trạng thái thanh toán</th>
+                                    <th>Mã dịch vụ</th>
+                                    <th>Loại chỉ số</th>
+                                    <th>Giá trị</th>
+                                    <th>Đơn vị</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @foreach ($logs as $item)
-                                    <tr>
-                                        <td class="mono-code">{{ $item->created_at }}</td>
-                                        <td class="mono-code">#{{ $item->malog_tt }}</td>
-                                        <td>
-                                            @if ($item->loai_doituong === 'DON_HANG')
-                                                <span class="pill pill-dh">DON_HANG</span>
-                                            @elseif ($item->loai_doituong === 'GIAO_DICH_QR')
-                                                <span class="pill pill-qr">GIAO_DICH_QR</span>
-                                            @endif
-                                        </td>
-                                        <td><strong>{{ $item->ma_doituong }}</strong></td>
-                                        <td>{{ $item->trangthai_dh }}</td>
-                                        <td>{{ $item->trangthai_tt }}</td>
+                            @forelse ($groupedLogs as $maNhom => $items)
+                                <tbody>
+                                    <tr class="group-row">
+                                        <td colspan="6" class="mono-code">Nhóm: {{ $maNhom }} ({{ $items->count() }} bản ghi)</td>
                                     </tr>
-                                @endforeach
-                            </tbody>
+                                    @foreach ($items as $item)
+                                        <tr>
+                                            <td class="mono-code">{{ $item->created_at }}</td>
+                                            <td class="mono-code">#{{ data_get($item, 'malog_chiso', data_get($item, 'id')) }}</td>
+                                            <td class="mono-code">{{ data_get($item, 'ma_dichvu') ?: '—' }}</td>
+                                            <td><span class="pill">{{ data_get($item, 'loai_chiso') }}</span></td>
+                                            <td>{{ number_format((float) data_get($item, 'giatri', 0), 3) }}</td>
+                                            <td>{{ data_get($item, 'donvi', 'ms') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            @empty
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="empty-cell">Chưa có bản ghi log_chiso khớp bộ lọc.</td>
+                                    </tr>
+                                </tbody>
+                            @endforelse
                         </table>
-                        <div class="pagination-wrap">
-                            {{ $logs->links() }}
-                        </div>
                     </div>
                 </section>
             </main>
