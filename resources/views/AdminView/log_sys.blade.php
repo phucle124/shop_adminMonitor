@@ -60,14 +60,19 @@
                                     Khách hàng {{ $row->makh }} đã đăng nhập thành công.
                                 @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED')
                                     Khách hàng {{ $row->makh }} đăng nhập thất bại.
-                                    
-                                {{-- @else Người dùng không rõ ( UNKNOWN ) đã cố đăng nhập --}}
 
+                                {{-- @else Người dùng không rõ ( UNKNOWN ) đã cố đăng nhập --}}
+                                @php
+                                    use Illuminate\Support\Str;
+                                    
+                                    if($row->loai_log === 'PHAN_HOI_VIETQR' && $row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
+                                        $madoituong = Str::after($row->ma_doituong,'VQR');
+                                @endphp
                                 @elseif (!empty($row->trangthai_dh))
                                     @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
                                         Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đang chờ xác nhận
                                     @else
-                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} cập nhật trạng thái: {{ $row->trangthai_dh }}
+                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đơn hàng đã được xác nhận
                                     @endif
 
                                     @if (!empty($row->makh))
@@ -88,7 +93,7 @@
                                     @endif
                                 @endif
 
-                                @if ($row->thoigian_xuly !== null && $row->thoigian_xuly !== '')
+                                @if ($row->thoigian_xuly !== null)
                                 @php
                                     $tgianxuly = ($row->thoigian_xuly ?: 'UNKNOWN');
                                     $donvi = strtolower($row->donvi);

@@ -37,6 +37,7 @@ class LogTrangThaiController extends Controller
         
 
         $logs = $logs->orderBy('created_at')
+
             ->paginate(10)
             ->withQueryString();
 
