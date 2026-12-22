@@ -54,11 +54,11 @@
                     @else
                         @foreach ($logs as $row)
                         @php
-                            use Illuminate\Support\Str;
+                            // use Illuminate\Support\Str;
 
                             $madoituong  = '';
                             if($row->loai_log === 'PHAN_HOI_VIETQR' || $row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
-                                $madoituong = Str::after($row->ma_doituong,'VQR');
+                                $madoituong = Illuminate\Support\Str::after($row->ma_doituong,'VQR');
                         @endphp
                         <tr>
                             <td class="mono-code">{{ $row->created_at }}</td>
