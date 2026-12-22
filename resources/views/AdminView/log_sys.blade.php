@@ -56,9 +56,9 @@
                         @php
                             // use Illuminate\Support\Str;
 
-                            $madoituong  = '';
+                            $maqr  = '';
                             if($row->loai_log === 'PHAN_HOI_VIETQR' || $row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
-                                $madoituong = Illuminate\Support\Str::after($row->ma_doituong,'VQR');
+                                $maqr = Illuminate\Support\Str::after($row->ma_doituong,'VQR');
                         @endphp
                         <tr>
                             <td class="mono-code">{{ $row->created_at }}</td>
@@ -72,9 +72,9 @@
                                 
                                 @elseif (!empty($row->trangthai_dh) && ($row->loai_log ===  'KHOI_TAO_DON_HANG' || $row->loai_log === 'TRANG_THAI_DON_HANG'))
                                     @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
-                                        Đơn hàng #{{ $madoituong ?: 'UNKNOWN' }} đang chờ xác nhận
-                                    @else
-                                        Đơn hàng #{{ $madoituong ?: 'UNKNOWN' }} đơn hàng đã được xác nhận
+                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đang chờ xác nhận
+                                    @elseif ($row->trangthai_dh === 'DA_XAC_NHAN')
+                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đơn hàng đã được xác nhận
                                     @endif
 
                                     @if (!empty($row->makh))
@@ -88,11 +88,9 @@
                                     @else
                                         
                                     @endif
+                                @elseif ($row->loai_log === 'PHAN_HOI_VIETQR' || $row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
                                 @else
-                                    Sự kiện {{ $row->loai_log ?: 'UNKNOWN' }}
-                                    @if ($row->ma_doituong)
-                                        (#{{ $row->ma_doituong }})
-                                    @endif
+                                    Sự kiện 'UNKNOWN' 
                                 @endif
 
                                 @if ($row->thoigian_xuly !== null)
