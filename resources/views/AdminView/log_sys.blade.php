@@ -64,14 +64,10 @@
                                     @endif
 
                                     @if ($row->trangthai_dh) , đã đặt đơn hàng số: #{{ $row->ma_doituong }} ở trạng thái: {{ $row->trangthai_dh }}
+                                        
                                     @endif
+
                                     
-                                    @if ($row->thoigian_xuly !== null)
-                                        @php
-                                            $donvi = strtolower($row->donvi);
-                                        @endphp
-                                        {{ $row->thoigian_xuly }} {{ $donvi }}
-                                    @endif
                                 </td>
                             </tr>
                         @endforeach

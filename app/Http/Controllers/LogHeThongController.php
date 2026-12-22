@@ -14,9 +14,7 @@ class LogHeThongController extends Controller
      */
     public function index(){
 
-        $logs = LogHeThong::orderByDesc('created_at')
-            ->limit(20)
-            ->get();
+        $logs = LogHeThong::orderByAsc('created_at')->limit(20)->get();
 
         return view('AdminView.log_sys', compact('logs'));
     }
