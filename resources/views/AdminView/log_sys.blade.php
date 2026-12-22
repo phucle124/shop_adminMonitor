@@ -61,15 +61,16 @@
                                         @if ($row->loai_log === 'KHACH_DANG_NHAP_OK') đã đăng nhập thành công
                                         @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED') đã đăng nhập thất bại
                                         @endif
-
-                                        @if ($row->trangthai_dh) , đã đặt đơn hàng số: #{{ $row->ma_doituong }} ở trạng thái: {{ $row->trangthai_dh }}
-                                        @endif
                                     @endif
+
+                                    @if ($row->trangthai_dh) , đã đặt đơn hàng số: #{{ $row->ma_doituong }} ở trạng thái: {{ $row->trangthai_dh }}
+                                    @endif
+                                    
                                     @if ($row->thoigian_xuly !== null)
                                         @php
                                             $donvi = strtolower($row->donvi);
                                         @endphp
-                                        {{ $row->thoigian_xuly }} $donvi
+                                        {{ $row->thoigian_xuly }} {{ $donvi }}
                                     @endif
                                 </td>
                             </tr>
