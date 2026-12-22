@@ -12,8 +12,8 @@ class LogHeThongController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
+    public function index(){
+
         $logs = LogHeThong::orderByDesc('created_at')
             ->orderByDesc('malog_hethong')
             ->limit(20)

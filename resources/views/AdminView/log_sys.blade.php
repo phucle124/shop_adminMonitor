@@ -47,32 +47,34 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($logs as $row)
-                        @php
-                            $tenLoai = match ($row->loai_log) {
-                                'DONHANG_TAO' => 'Tạo đơn hàng',
-                                'QR_TAO' => 'Tạo mã QR',
-                                'QR_XACNHAN', 'THANHTOAN_THANHCONG' => 'Xác nhận thanh toán',
-                                'DONHANG_HUY', 'THANHTOAN_LOI' => 'Hủy / lỗi xử lý',
-                                default => $row->loai_log,
-                            };
-                        @endphp
+                    @if ($logs->isEmpty())
                         <tr>
-                            <td class="mono-code">{{ $row->created_at }}</td>
-                            <td>
-                                {{ $tenLoai }}
-                                @if ($row->ma_doituong) — mã {{ $row->ma_doituong }} @endif
-                                @if ($row->makh) (KH: {{ $row->makh }}) @endif
-                                @if ($row->trangthai_dh) · ĐH: {{ $row->trangthai_dh }} @endif
-                                @if ($row->trangthai_tt) · TT: {{ $row->trangthai_tt }} @endif
-                                @if ($row->thoigian_xuly !== null) · {{ $row->thoigian_xuly }} {{ $row->donvi ?: 'ms' }} @endif
-                            </td>
+                            <td colspan="2" class="empty-cell">Chưa có bản ghi khớp bộ lọc.</td>
                         </tr>
-                        @empty
+                    @else
+                        @foreach ($logs as $row)
                             <tr>
-                                <td colspan="2" class="empty-cell">Chưa có bản ghi khớp bộ lọc.</td>
+                                <td class="mono-code">{{ $row->created_at }}</td>
+                                <td>
+                                    @if ($row->makh)
+                                        (Khách hàng có mã số là: {{ $row->makh }})
+                                        @if ($row->loai_log === 'KHACH_DANG_NHAP_OK') đã đăng nhập thành công
+                                        @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED') đã đăng nhập thất bại
+                                        @endif
+
+                                        @if ($row->trangthai_dh) , đã đặt đơn hàng số: #{{ $row->ma_doituong }} ở trạng thái: {{ $row->trangthai_dh }}
+                                        @endif
+                                    @endif
+                                    @if ($row->thoigian_xuly !== null)
+                                        @php
+                                            $donvi = strtolower($row->donvi);
+                                        @endphp
+                                        {{ $row->thoigian_xuly }} $donvi
+                                    @endif
+                                </td>
                             </tr>
-                        @endforelse
+                        @endforeach
+                    @endif
                 </tbody>
             </table>
         </div>  
