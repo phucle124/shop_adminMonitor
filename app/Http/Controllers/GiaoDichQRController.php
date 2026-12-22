@@ -5,9 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\DonHang;
 use App\Models\GiaoDichQR;
 use App\Models\SanPham;
-use Exception;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -146,8 +143,9 @@ class GiaoDichQRController extends Controller{
                 $maNganHang      = (string) $callback->bankCode;
 
                 
-     
-                $maTraCuuQr = (string) Cache::get('maqr');
+                $key = 'maqr_' . ($orderId > 0 ? $orderId : 'tmp');
+                $maTraCuuQr = (string) Cache::get($key, '');
+                Cache::forget($key);
 
                 Log::info('[VQR][transactionSync] Raw content từ VietQR', [
                     'content_raw'   => $rawContent,
@@ -268,7 +266,7 @@ class GiaoDichQRController extends Controller{
                 return $maTraCuuQr;
             });
 
-            Cache::forget('maqr');
+            
 
         $res = new SuccessResponse(
             false,

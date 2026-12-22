@@ -104,7 +104,8 @@ class VietQrAuthController extends Controller
 
             $ma_tra_cuu_qr = (string) (data_get($dataObject, 'qrCode'));
 
-            Cache::remember("maqr", $ma_tra_cuu_qr, now()->addMinutes(30));
+            $key = 'maqr_' . ($info['orderId'] ?: 'tmp');
+            Cache::put($key, $ma_tra_cuu_qr, now()->addMinutes(30));
 
             $madh = $info['orderId'];
 
