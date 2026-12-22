@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giám sát Log - DeviceShop Admin</title>
+    <title>Log Trạng thái</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 
@@ -15,8 +15,7 @@
                 <span>Hệ thống theo dõi Log</span>
             </div>
 
-            <div class="nav-label">Danh mục Log (4)</div>
-
+            <div class="nav-label">Danh mục Log</div>
 
             <a href="{{ route('admin.logactkhach') }}" class="nav-item">
                 <span>1. Activity log khách</span>
@@ -38,12 +37,13 @@
                 <h1 class="topbar-title">Log trạng thái (Đơn hàng & Giao dịch QR)</h1>
                 <div class="topbar-right">
                     <span>Quản trị: <strong>{{ session('admin_ten') }}</strong></span>
-                    <form action="{{ route('admin.logout') }}" method="POST" style="margin: 0;">
+                    <form action="{{ route('admin.logout') }}" method="POST" class="logout-form">
                         @csrf
                         <button type="submit" class="btn-logout">Đăng xuất</button>
                     </form>
                 </div>
             </header>
+      
 
             <main class="content">
                 <div class="stats-grid">

@@ -81,7 +81,7 @@ class QuanTriVienController extends Controller
 
     public function dataTheoKhungGio(Request $request, string $tenTable){
 
-        $dsTable = ['log_trangthai', 'donhang', 'giaodichqr','log_chiso'];
+        $dsTable = ['log_trangthai', 'donhang', 'giaodichqr','log_chiso','log_hethong'];
 
         //Bật optional 'true' để so sánh tuyệt đối (giá trị và kiểu dữ liệu của param 1 trong array-param 2)
         if (!in_array($tenTable, $dsTable, true)) {
@@ -93,8 +93,8 @@ class QuanTriVienController extends Controller
         $khungGio = (int) $request->input('khunggio');
 
         $tgian = [
-            'from' =>  null,
-            'to' => null,
+            'from' =>  Carbon::now('Asia/Ho_Chi_Minh'),
+            'to' => Carbon::now('Asia/Ho_Chi_Minh'),
         ];
 
         //Bật optional 'true' để so sánh tuyệt đối

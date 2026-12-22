@@ -7,6 +7,7 @@ use App\Http\Controllers\KhachHangController;
 use App\Http\Controllers\LogActivityKhachController;
 use App\Http\Controllers\LogChiSoController;
 use App\Http\Controllers\LogExportController;
+use App\Http\Controllers\LogHeThongController;
 use App\Http\Controllers\LogTrangThaiController;
 use App\Http\Controllers\QuanTriVienController;
 use App\Http\Controllers\SanPhamController;
@@ -68,6 +69,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/', [LogTrangThaiController::class, 'adminIndex'])->name('admin.logtrangthai');
         Route::get('/log-act-khach', [LogActivityKhachController::class, 'adminIndex'])->name('admin.logactkhach');
         Route::get('/log-chiso',[LogChiSoController::class, 'adminIndex'])->name('admin.logchiso');
+        Route::get('/log-he-thong', [LogHeThongController::class, 'adminIndex'])->name('loghethong');
         Route::get('/logTT/export', [LogExportController::class, 'export_LogTT'])->name('logTT.export');
     });
     

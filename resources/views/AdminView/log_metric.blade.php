@@ -23,7 +23,9 @@
 
     <div class="admin-layout">
         <aside class="sidebar">
+            
             <div class="nav-label">Danh mục log</div>
+
             <a href="{{ route('admin.logactkhach') }}" class="nav-item">
                 <span>1. Activity log khách</span>
             </a>
