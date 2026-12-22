@@ -70,7 +70,7 @@
                                     @elseif ($row->loai_log === 'KHOI_TAO_DON_HANG')
                                         Đã khởi tạo đơn hàng số: #{{ $madoituong ?: 'UNKNOWN' }}.
                                     @elseif ($row->loai_log === 'PHAN_HOI_VIETQR')
-                                        Phản hồi VietQR cho mã: #{{ $madoituong ?: 'UNKNOWN' }}.
+                                        Mã VietQR được bắn về trang web: #{{ $madoituong ?: 'UNKNOWN' }}.
                                     @elseif ($row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
                                         Giao dịch QR #{{ $madoituong ?: 'UNKNOWN' }} ở trạng thái: {{ $row->trangthai_dh ?: 'UNKNOWN' }}
                                         @if ($row->trangthai_tt === 'SUCCESS')
@@ -111,12 +111,12 @@
                                         @endif
                                     @endif
 
-                                    @if ($row->thoigian_xuly !== null && $row->thoigian_xuly !== '')
+                                    @if (!empty($row->thoigian_xuly))
                                         @php
                                             $tgianxuly = $row->thoigian_xuly;
                                             $donvi = strtolower((string) ($row->donvi ?: 'ms'));
                                         @endphp
-                                        · {{ $tgianxuly }} {{ $donvi }}
+                                        mất {{ $tgianxuly }} {{ $donvi }}
                                     @endif
                                 </td>
                             </tr>
