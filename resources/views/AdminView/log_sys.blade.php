@@ -68,9 +68,9 @@
                                     @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED')
                                         Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đăng nhập thất bại.
                                     @elseif ($row->loai_log === 'KHOI_TAO_DON_HANG')
-                                        Đã khởi tạo đơn hàng số: #{{ $madoituong ?: 'UNKNOWN' }}.
+                                        Đã khởi tạo đơn hàng số: #{{ $madoituong ?: 'UNKNOWN' }}
                                     @elseif ($row->loai_log === 'PHAN_HOI_VIETQR')
-                                        Mã VietQR được bắn về trang web: #{{ $madoituong ?: 'UNKNOWN' }}.
+                                        Mã VietQR được bắn về trang web: #{{ $madoituong ?: 'UNKNOWN' }}
                                     @elseif ($row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
                                         Giao dịch QR #{{ $madoituong ?: 'UNKNOWN' }} ở trạng thái: {{ $row->trangthai_dh ?: 'UNKNOWN' }}
                                         @if ($row->trangthai_tt === 'SUCCESS')
@@ -78,9 +78,7 @@
                                         @elseif ($row->trangthai_tt === 'FAILED')
                                             , thanh toán thất bại.
                                         @elseif (!empty($row->trangthai_tt))
-                                            , {{ $row->trangthai_tt }}.
-                                        @else
-                                            .
+                                            , {{ $row->trangthai_tt }}                 
                                         @endif
                                     @elseif (!empty($row->trangthai_dh))
                                         @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
