@@ -64,21 +64,21 @@
                                 <td class="mono-code">{{ $row->created_at }}</td>
                                 <td>
                                     @if ($row->loai_log === 'KHACH_DANG_NHAP_OK')
-                                        Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đã đăng nhập thành công.
+                                        Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đã đăng nhập thành công
                                     @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED')
-                                        Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đăng nhập thất bại.
+                                        Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đăng nhập thất bại
                                     @elseif ($row->loai_log === 'KHOI_TAO_DON_HANG')
                                         Đã khởi tạo đơn hàng số: #{{ $madoituong ?: 'UNKNOWN' }}
                                     @elseif ($row->loai_log === 'PHAN_HOI_VIETQR')
                                         Mã VietQR được bắn về trang web: #{{ $madoituong ?: 'UNKNOWN' }}
                                     @elseif ($row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
-                                        Giao dịch QR #{{ $madoituong ?: 'UNKNOWN' }} ở trạng thái: {{ $row->trangthai_dh ?: 'UNKNOWN' }}
+                                        Giao dịch QR #{{ $madoituong ?: 'UNKNOWN' }} ở trạng thái:
                                         @if ($row->trangthai_tt === 'SUCCESS')
-                                            , thanh toán thành công.
+                                            , thanh toán chuyển khoản thành công
                                         @elseif ($row->trangthai_tt === 'FAILED')
-                                            , thanh toán thất bại.
+                                            , thanh toán chuyển khoản thất bại
                                         @elseif (!empty($row->trangthai_tt))
-                                            , {{ $row->trangthai_tt }}                 
+                                            , xảy ra lỗi trong ghi nhận trạng thái thanh toán                 
                                         @endif
                                     @elseif (!empty($row->trangthai_dh))
                                         @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
@@ -94,13 +94,11 @@
                                         @endif
 
                                         @if ($row->trangthai_tt === 'CHUA_THANH_TOAN')
-                                            , chưa thanh toán.
+                                            , chưa thanh toán
                                         @elseif ($row->trangthai_tt === 'DA_THANH_TOAN')
-                                            , đã thanh toán.
+                                            , đã thanh toán
                                         @elseif (!empty($row->trangthai_tt))
-                                            , {{ $row->trangthai_tt }}.
-                                        @else
-                                            .
+                                            , {{ $row->trangthai_tt }}
                                         @endif
                                     @else
                                         Sự kiện {{ $row->loai_log ?: 'UNKNOWN' }}
@@ -112,7 +110,7 @@
                                     @if (!empty($row->thoigian_xuly))
                                         @php
                                             $tgianxuly = $row->thoigian_xuly;
-                                            $donvi = strtolower((string) ($row->donvi ?: 'ms'));
+                                            $donvi = strtolower($row->donvi);
                                         @endphp
                                         mất {{ $tgianxuly }} {{ $donvi }}
                                     @endif
