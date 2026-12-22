@@ -57,9 +57,12 @@
                             <td class="mono-code">{{ $row->created_at }}</td>
                             <td>
                                 @if ($row->loai_log === 'KHACH_DANG_NHAP_OK')
-                                    Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đã đăng nhập thành công.
+                                    Khách hàng {{ $row->makh }} đã đăng nhập thành công.
                                 @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED')
-                                    Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đăng nhập thất bại.
+                                    Khách hàng {{ $row->makh }} đăng nhập thất bại.
+                                    
+                                {{-- @else Người dùng không rõ ( UNKNOWN ) đã cố đăng nhập --}}
+
                                 @elseif (!empty($row->trangthai_dh))
                                     @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
                                         Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đang chờ xác nhận
@@ -86,7 +89,11 @@
                                 @endif
 
                                 @if ($row->thoigian_xuly !== null && $row->thoigian_xuly !== '')
-                                    · {{ $row->thoigian_xuly }} {{ strtolower((string) ($row->donvi ?: 'UNKNOWN')) }}
+                                @php
+                                    $tgianxuly = ($row->thoigian_xuly ?: 'UNKNOWN');
+                                    $donvi = strtolower($row->donvi);
+                                @endphp
+                                     {{ $tgianxuly }} {{ $donvi }}
                                 @endif
                                 </td>
                             </tr>
