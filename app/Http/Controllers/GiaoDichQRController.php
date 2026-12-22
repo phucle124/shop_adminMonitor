@@ -130,7 +130,7 @@ class GiaoDichQRController extends Controller{
                             $q->whereNull('qr_expires_at')
                             ->orWhere('qr_expires_at', '>', now());
                         })
-                        ->orderByDesc('madh')
+                        ->orderBy('created_at')
                         ->value('madh'));
                 }
 

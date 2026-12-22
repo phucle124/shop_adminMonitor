@@ -82,8 +82,7 @@ class LogActivityKhachController extends Controller
             ->when($ma !== '', function ($q) use ($ma) {
                 $q->where('ma_kh', 'like', '%' . $ma . '%');
             })
-            ->orderByDesc('created_at')
-            ->orderByDesc('malog_act_khach')
+            ->orderBy('created_at')
             ->paginate(10)
             ->withQueryString();
 

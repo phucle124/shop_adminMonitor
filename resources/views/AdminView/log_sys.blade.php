@@ -49,25 +49,45 @@
                 <tbody>
                     @if ($logs->isEmpty())
                         <tr>
-                            <td colspan="2" class="empty-cell">Chưa có bản ghi khớp bộ lọc.</td>
+                            <td colspan="2" class="empty-cell">Chưa có bản ghi.</td>
                         </tr>
                     @else
                         @foreach ($logs as $row)
-                            <tr>
-                                <td class="mono-code">{{ $row->created_at }}</td>
-                                <td>
-                                    @if ($row->makh)
-                                        (Khách hàng có mã số là: {{ $row->makh }})
-                                        @if ($row->loai_log === 'KHACH_DANG_NHAP_OK') đã đăng nhập thành công
-                                        @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED') đã đăng nhập thất bại
-                                        @endif
+                        <tr>
+                            <td class="mono-code">{{ $row->created_at }}</td>
+                            <td>
+                                @if ($row->loai_log === 'KHACH_DANG_NHAP_OK')
+                                    Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đã đăng nhập thành công.
+                                @elseif ($row->loai_log === 'KHACH_DANG_NHAP_FAILED')
+                                    Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đăng nhập thất bại.
+                                @elseif (!empty($row->trangthai_dh))
+                                    @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
+                                        Đơn hàng {{ $row->ma_doituong ? '#' . $row->ma_doituong : 'UNKNOWN' }} đang chờ xác nhận
+                                    @else
+                                        Đơn hàng {{ $row->ma_doituong ? '#' . $row->ma_doituong : 'UNKNOWN' }} cập nhật trạng thái: {{ $row->trangthai_dh }}
                                     @endif
 
-                                    @if ($row->trangthai_dh) , đã đặt đơn hàng số: #{{ $row->ma_doituong }} ở trạng thái: {{ $row->trangthai_dh }}
-                                        
+                                    @if (!empty($row->makh))
+                                        (KH: {{ $row->makh }})
                                     @endif
 
-                                    
+                                    @if ($row->trangthai_tt === 'CHUA_THANH_TOAN')
+                                        , chưa thanh toán.
+                                    @elseif ($row->trangthai_tt === 'DA_THANH_TOAN')
+                                        , đã thanh toán.
+                                    @else
+                                        .
+                                    @endif
+                                @else
+                                    Sự kiện {{ $row->loai_log ?: 'UNKNOWN' }}
+                                    @if ($row->ma_doituong)
+                                        (#{{ $row->ma_doituong }})
+                                    @endif
+                                @endif
+
+                                @if ($row->thoigian_xuly !== null && $row->thoigian_xuly !== '')
+                                    · {{ $row->thoigian_xuly }} {{ strtolower((string) ($row->donvi ?: 'UNKNOWN')) }}
+                                @endif
                                 </td>
                             </tr>
                         @endforeach

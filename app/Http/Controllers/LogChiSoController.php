@@ -43,7 +43,7 @@ class LogChiSoController extends Controller
         if ($ma !== '') $query->where('ma_nhom', 'like', "%{$ma}%");
             
         // Lấy 50 record mới nhất
-        $logs = $query->orderByDesc('created_at')->orderByDesc('malog_chiso')->limit(50)->get();
+        $logs = $query->orderBy('created_at')->limit(50)->get();
 
         //  Gom nhóm theo ma_nhom
         $groupedLogs = $logs->groupBy('ma_nhom');
