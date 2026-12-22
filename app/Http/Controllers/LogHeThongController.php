@@ -15,7 +15,6 @@ class LogHeThongController extends Controller
     public function index(){
 
         $logs = LogHeThong::orderByDesc('created_at')
-            ->orderByDesc('malog_hethong')
             ->limit(20)
             ->get();
 
