@@ -22,9 +22,9 @@ class LogHeThongController extends Controller
 
     public function ghiLogHeThong_logActKhach(int $ma_log, string $loaiLog, int $makh):LogHeThong{
         $Kq = LogHeThong::create([
-            'ma_log' => 'ACT_LOG_'.$ma_log,
+            'ma_log' => $ma_log,
             'loai_log'      => $loaiLog,
-            'makh' => 'KH_'.$makh,
+            'makh' => $makh,
         ]);
 
         return $Kq;
@@ -32,7 +32,7 @@ class LogHeThongController extends Controller
 
     public function ghiLogHeThong_logTrangThai(int $ma_log, string $loaiLog, string $ma_doituong, string $trangthai_dh, string $trangthai_tt):LogHeThong{
         $Kq = LogHeThong::create([
-            'ma_log' => 'TT_' . $ma_log,
+            'ma_log' => $ma_log,
             'loai_log'      => $loaiLog,
             'ma_doituong'   => $ma_doituong,
             'trangthai_dh' => $trangthai_dh,
@@ -43,7 +43,7 @@ class LogHeThongController extends Controller
 
     public function ghiLogHeThong_logChiSo(int $ma_log, string $loaiLog, string $ma_doituong, float $giatri, string $donvi):LogHeThong{
         $Kq = LogHeThong::create([
-            'ma_log'        => 'CHISO_'.$ma_log,
+            'ma_log'        => $ma_log,
             'loai_log'      => $loaiLog,
             'ma_doituong'   => $ma_doituong,
             'thoigian_xuly' => $giatri,

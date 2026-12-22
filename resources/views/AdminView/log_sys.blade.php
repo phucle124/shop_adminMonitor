@@ -62,9 +62,9 @@
                                     Khách hàng {{ $row->makh ?: 'UNKNOWN' }} đăng nhập thất bại.
                                 @elseif (!empty($row->trangthai_dh))
                                     @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
-                                        Đơn hàng {{ $row->ma_doituong ? '#' . $row->ma_doituong : 'UNKNOWN' }} đang chờ xác nhận
+                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đang chờ xác nhận
                                     @else
-                                        Đơn hàng {{ $row->ma_doituong ? '#' . $row->ma_doituong : 'UNKNOWN' }} cập nhật trạng thái: {{ $row->trangthai_dh }}
+                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} cập nhật trạng thái: {{ $row->trangthai_dh }}
                                     @endif
 
                                     @if (!empty($row->makh))
@@ -76,7 +76,7 @@
                                     @elseif ($row->trangthai_tt === 'DA_THANH_TOAN')
                                         , đã thanh toán.
                                     @else
-                                        .
+                                        
                                     @endif
                                 @else
                                     Sự kiện {{ $row->loai_log ?: 'UNKNOWN' }}
