@@ -30,7 +30,7 @@
             <a href="{{ route('admin.logtrangthai') }}" class="nav-item">
                 <span>2. Log trạng thái</span>
             </a>
-            <a href="{{ route('admin.logchiso') }}" class="nav-item active">
+            <a href="{{ route('admin.loghethong') }}" class="nav-item active">
                 <span>3. Log hệ thống</span>
             </a>
             <a href="{{ route('admin.logchiso') }}" class="nav-item">
