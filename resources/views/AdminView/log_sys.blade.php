@@ -70,7 +70,7 @@
 
                                 {{-- @else Người dùng không rõ ( UNKNOWN ) đã cố đăng nhập --}}
                                 
-                                @elseif (!empty($row->trangthai_dh))
+                                @elseif (!empty($row->trangthai_dh) && ($row->loai_log ===  'KHOI_TAO_DON_HANG' || $row->loai_log === 'TRANG_THAI_DON_HANG'))
                                     @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
                                         Đơn hàng #{{ $madoituong ?: 'UNKNOWN' }} đang chờ xác nhận
                                     @else
