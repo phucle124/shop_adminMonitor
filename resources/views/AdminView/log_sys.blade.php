@@ -53,6 +53,13 @@
                         </tr>
                     @else
                         @foreach ($logs as $row)
+                        @php
+                            use Illuminate\Support\Str;
+
+                            $madoituong  = '';
+                            if($row->loai_log === 'PHAN_HOI_VIETQR' || $row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
+                                $madoituong = Str::after($row->ma_doituong,'VQR');
+                        @endphp
                         <tr>
                             <td class="mono-code">{{ $row->created_at }}</td>
                             <td>
@@ -62,17 +69,12 @@
                                     Khách hàng {{ $row->makh }} đăng nhập thất bại.
 
                                 {{-- @else Người dùng không rõ ( UNKNOWN ) đã cố đăng nhập --}}
-                                @php
-                                    use Illuminate\Support\Str;
-                                    
-                                    if($row->loai_log === 'PHAN_HOI_VIETQR' && $row->loai_log === 'TRANG_THAI_GIAO_DICH_QR')
-                                        $madoituong = Str::after($row->ma_doituong,'VQR');
-                                @endphp
+                                
                                 @elseif (!empty($row->trangthai_dh))
                                     @if ($row->trangthai_dh === 'CHO_XAC_NHAN')
-                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đang chờ xác nhận
+                                        Đơn hàng #{{ $madoituong ?: 'UNKNOWN' }} đang chờ xác nhận
                                     @else
-                                        Đơn hàng #{{ $row->ma_doituong ?: 'UNKNOWN' }} đơn hàng đã được xác nhận
+                                        Đơn hàng #{{ $madoituong ?: 'UNKNOWN' }} đơn hàng đã được xác nhận
                                     @endif
 
                                     @if (!empty($row->makh))
