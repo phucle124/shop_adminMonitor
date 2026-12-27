@@ -41,7 +41,7 @@ class LogChiSoController extends Controller
 
         // Lọc theo loại
         if ($loai !== '') {
-            dd('Loại chỉ số được chọn: ', $loai);
+            
             $query->where('loai_chiso', $loai);
         }
 
@@ -50,11 +50,14 @@ class LogChiSoController extends Controller
             $query->where('ma_nhom', 'like', "%{$ma}%");
         }
 
+       
         // Lấy 50 bản ghi mới nhất nhưng hiển thị tăng dần theo thời gian
-        $logs = $query->orderByDesc('created_at')->limit(50)->get();
+        $sub_query = $query->orderByDesc('created_at')->limit(50);
 
         //Phân trang
-        $logs = $logs->orderBy('created_at')
+        $logs = LogChiSo::query()
+            ->fromSub($sub_query, 'sub_logs')
+            ->orderBy('created_at')
             ->paginate(10)
             ->withQueryString();
 
