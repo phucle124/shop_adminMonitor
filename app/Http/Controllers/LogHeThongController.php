@@ -14,12 +14,12 @@ class LogHeThongController extends Controller
      */
     public function index(){
 
-        $logs = LogHeThong::orderBy('created_at')->limit(50)->get();
+        $sub_query = LogHeThong::orderByDesc('created_at')->limit(50);
 
         //Phân trang
-        $logs = $logs->orderBy('created_at')
-                    ->paginate(10)
-                    ->withQueryString();
+        $logs = LogHeThong::query()->fromSub($sub_query,'sub_logs')
+        ->orderBy('created_at')
+        ->paginate(10)->withQueryString();
         
 
         return view('AdminView.log_sys', compact('logs'));

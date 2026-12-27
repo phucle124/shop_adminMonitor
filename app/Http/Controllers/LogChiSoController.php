@@ -51,12 +51,12 @@ class LogChiSoController extends Controller
         }
 
        
-        // Lấy 50 bản ghi mới nhất nhưng hiển thị tăng dần theo thời gian tồn tại record
+        // Lấy 50 bản ghi mới nhất vào sub query (query con/phụ)
         $sub_query = $query->orderByDesc('created_at')->limit(50);
 
         //Phân trang
         $logs = LogChiSo::query()
-            ->fromSub($sub_query, 'sub_logs')
+            ->fromSub($sub_query, 'sub_logs')   //Khi dùng sub query thì Laravel yêu cầu có dùng bí danh phục vụ cho việc render SQL
             ->orderBy('created_at')
             ->paginate(10)
             ->withQueryString();
