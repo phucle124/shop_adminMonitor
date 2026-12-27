@@ -51,7 +51,7 @@ class LogChiSoController extends Controller
         }
 
        
-        // Lấy 50 bản ghi mới nhất nhưng hiển thị tăng dần theo thời gian
+        // Lấy 50 bản ghi mới nhất nhưng hiển thị tăng dần theo thời gian tồn tại record
         $sub_query = $query->orderByDesc('created_at')->limit(50);
 
         //Phân trang
