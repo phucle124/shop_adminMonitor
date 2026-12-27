@@ -1235,7 +1235,15 @@ th {
     margin-top: 8px;
 }
 
+.pagination-wrap svg {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+}
 
+.pagination-wrap nav > div:first-child {
+    display: none; /* ẩn dòng "Showing 1 to 10 of ..." nếu không cần */
+}
 
 /*******  Trang About Us  *******/
 
@@ -1501,6 +1509,7 @@ th {
 }
 
 /*******  Trang select payment *****/
+
 .payment-page {
     max-width: 42rem;
     margin: 2rem auto 3.5rem;
@@ -1704,7 +1713,7 @@ th {
 /***************************/
 
 
-/***********Trang Log  chỉ số**********/
+/***********Trang Log trạng thái + Trang Log chỉ số**********/
 
 body.index-admin-body {
     box-sizing: border-box;

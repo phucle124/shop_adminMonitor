@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\ProvinceService;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -40,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
         View::composer('authentications.register', function ($view) {
             $view->with('provinces', app(ProvinceService::class)->getAllProvinces());
         });
+
+        Paginator::useBootstrapFive();
     }
 
     /**
