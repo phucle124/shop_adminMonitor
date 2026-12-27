@@ -51,7 +51,12 @@ class LogChiSoController extends Controller
         }
 
         // Lấy 50 bản ghi mới nhất nhưng hiển thị tăng dần theo thời gian
-        $logs = $query->orderByDesc('created_at')->limit(50)->get()->sortBy('created_at');
+        $logs = $query->orderByDesc('created_at')->limit(50)->get();
+
+        //Phân trang
+        $logs = $logs->orderBy('created_at')
+            ->paginate(10)
+            ->withQueryString();
 
         // Gom nhóm theo ma_nhom
         $nhomLog = $logs->groupBy('ma_nhom');
@@ -60,6 +65,7 @@ class LogChiSoController extends Controller
         $tongNhom = LogChiSo::distinct('ma_nhom')->count('ma_nhom');
 
         return view('AdminView.log_metric', compact(
+            'logs',
             'nhomLog',
             'loai',
             'ma',
