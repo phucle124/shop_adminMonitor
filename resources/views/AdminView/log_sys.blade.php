@@ -116,10 +116,13 @@
                                 </td>
                             </tr>
                         @endforeach
-        
-                    @endif
-                </tbody>
-            </table>
+            
+                        @endif
+                    </tbody>
+                </table>
+            <div class="pagination-wrap">
+                {{ $logs->links() }}
+            </div>
         </div>  
     </div>
     

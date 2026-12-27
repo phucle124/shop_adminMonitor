@@ -108,6 +108,9 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        <div class="pagination-wrap">
+                            {{ $logs->links() }}
+                        </div>
                     </div>
 
                 </section>
