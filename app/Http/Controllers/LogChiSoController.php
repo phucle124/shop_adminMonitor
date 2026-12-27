@@ -30,68 +30,37 @@ class LogChiSoController extends Controller
 
     public function adminIndex(Request $request){
 
-        
-        $loai     = $request->input('loai', '');
+        $loai     = (string) $request->input('loai', '');
         $ma       = (string) $request->input('ma', '');
-        $khunggio = (int) $request->input('khunggio', 0);
+        $khunggio = (int) $request->input('khunggio', '');
 
-        // lấy query bảng log_chiso theo khung giờ 
-        $query = app(QuanTriVienController::class)->dataTheoKhungGio($request, 'log_chiso');
+        // Lấy query bảng log_chiso theo khung giờ
+        $query = app(QuanTriVienController::class)->dataTheoKhungGio($khunggio, 'log_chiso');
 
-        if ($loai !== '') $query->where('loai_chiso', $loai);
-        
-        if ($ma !== '') $query->where('ma_nhom', 'like', "%{$ma}%");
-            
-        // Lấy 50 record mới nhất
-        $logs = $query->orderBy('created_at')->limit(50)->get();
-
-        //  Gom nhóm theo ma_nhom
-        $groupedLogs = $logs->groupBy('ma_nhom');
-
-        $giaTri = [];
-
-        foreach ($logs as $row) {
-            if (is_numeric($row->giatri)) {
-                $giaTri[] = $row->giatri;
-            }
+        // Lọc theo loại
+        if ($loai !== '') {
+            $query->where('loai_chiso', $loai);
         }
-  
-        $n = count($giaTri);
-        $sorted = $giaTri;
-        sort($sorted);
-        $idxP95 = $n ? max(0, min($n - 1, (int) ceil(0.95 * $n) - 1)) : 0;
 
-        $summary = [
-            'count' => $n,
-            'avg'   => $n ? round(array_sum($giaTri) / $n, 3) : 0,
-            'p95'   => $n ? $sorted[$idxP95] : 0,
-            'max'   => $n ? max($giaTri) : 0,
-        ];
-
-        // Danh sách loại chỉ số cho select
-        $metricTypes = [];
-
-        // SELECT DISTINCT loai_chiso FROM log_chiso;
-        $rowsLoai = LogChiSo::select('loai_chiso')->distinct()->get();
-
-        foreach ($rowsLoai as $row) {
-            if ($row->loai_chiso !== '') {
-                $metricTypes[] = $row->loai_chiso;
-            }
+        // Lọc theo mã
+        if ($ma !== '') {
+            $query->where('ma_nhom', 'like', "%{$ma}%");
         }
+
+        // Lấy 50 bản ghi mới nhất nhưng hiển thị tăng dần theo thời gian
+        $logs = $query->orderByDesc('created_at')->limit(50)->get()->sortBy('created_at');
+
+        // Gom nhóm theo ma_nhom
+        $nhomLog = $logs->groupBy('ma_nhom');
 
         $tongLog  = LogChiSo::count();
-        $tongNhom = LogChiSo::whereNotNull('ma_nhom')->distinct('ma_nhom')->count('ma_nhom');
+        $tongNhom = LogChiSo::distinct('ma_nhom')->count('ma_nhom');
 
-        // Đẩy dữ liệu sang giao diện Blade
         return view('AdminView.log_metric', compact(
-            'groupedLogs',
+            'nhomLog',
             'loai',
             'ma',
             'khunggio',
-            'summary',
-            'metricTypes',
-
             'tongLog',
             'tongNhom'
         ));

@@ -1140,34 +1140,6 @@ header {
     padding: 24px;
 }
 
-.stats-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-}
-
-.stat-card {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 200px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 16px 18px;
-}
-
-.stat-title {
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 6px;
-}
-
-.stat-value {
-    font-size: 24px;
-    font-weight: 700;
-    color: #0f172a;
-}
-
 .panel {
     display: flex;
     flex-direction: column;

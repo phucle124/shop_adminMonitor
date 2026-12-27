@@ -79,7 +79,7 @@ class QuanTriVienController extends Controller
         ];
     }
 
-    public function dataTheoKhungGio(Request $request, string $tenTable){
+    public function dataTheoKhungGio(int $khungGio, string $tenTable){
 
         $dsTable = ['log_trangthai', 'donhang', 'giaodichqr','log_chiso','log_hethong'];
 
@@ -90,7 +90,7 @@ class QuanTriVienController extends Controller
 
         $query = DB::table($tenTable);
 
-        $khungGio = (int) $request->input('khunggio');
+        $khungGio = $khungGio;
 
         $tgian = [
             'from' =>  Carbon::now('Asia/Ho_Chi_Minh'),

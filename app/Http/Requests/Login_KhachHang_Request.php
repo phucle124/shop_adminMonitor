@@ -30,9 +30,9 @@ class Login_KhachHang_Request extends FormRequest
         ];
     }
 
-    public function validate_Value(Validator $validator): void{
+    public function withValidator(Validator $validator): void{
         $validator->after(function(Validator $validator){
-            $identifier = trim($this->input('identifier'));
+            $identifier = $this->input('identifier');
 
             //Email
             $validEmail = filter_var($identifier,FILTER_VALIDATE_EMAIL);

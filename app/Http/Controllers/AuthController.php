@@ -68,7 +68,6 @@ class AuthController extends Controller
             $KH_Info = KhachHang::where('sdt',$identifier)->first();
 
 
-        
         if( !$KH_Info || !Hash::check($loginReq->matkhau, $KH_Info->matkhau)){
 
             app(LogActivityKhachController::class)->ghiLogActKhach(
@@ -78,9 +77,6 @@ class AuthController extends Controller
 
             return back()->withInput($loginReq->only('identifier'))->with('auth_message','Sai thông tin đăng nhập hoặc mật khẩu !');
         }
-
-        $ten_avatar = $KH_Info->hoten;
-
 
         //Tạo 1 session 
         $loginReq->session()->regenerate();
@@ -98,7 +94,7 @@ class AuthController extends Controller
 
         //Chuyển tiếp tới trang mặc định khi Khách hàng đăng nhập/đăng ký thành công
         
-        return view('KhachHangView.index',compact('ten_avatar'));
+        return view('KhachHangView.index');
 
     }
 
@@ -123,43 +119,35 @@ class AuthController extends Controller
 
     public function showLogin_Admin(){
 
-        if (session()->has('admin_id')) {
-            return redirect()->route('Admin.index');
-        }
+        if (session()->has('admin_id')) 
+        
+            return redirect()->route('admin.login');
+        
 
         return view('authentications.loginAdmin');
     }
 
-    public function login_Admin(Request $request){
+    public function login_Admin(Login_Admin_Request $LoginReq){
 
-        $credentials = $request->validate([
-            'email'   => ['required', 'email'],
-            'matkhau' => ['required', 'string'],
-        ], [
-            'email.required'   => 'Vui lòng nhập email quản trị viên.',
-            'email.email'      => 'Định dạng email không hợp lệ.',
-            'matkhau.required' => 'Vui lòng nhập mật khẩu.',
-        ]);
+        $emailInput = $LoginReq->input('email');
+        $matkhauInput = $LoginReq->input('matkhau');
 
-        $admin = QuanTriVien::where('email',$credentials['email'])->first();
+        $adminRecord = QuanTriVien::where('email', $emailInput)->first();
 
-        if (!$admin || !Hash::check($credentials['matkhau'], $admin->matkhau)) {
-            return back()
-                ->withInput($request->only('email'))
-                ->with('error', 'Email hoặc mật khẩu quản trị viên không đúng.');
-        }
+        if (!$adminRecord || !Hash::check($matkhauInput, $adminRecord->matkhau)) 
+            
+            return back()->withInput($LoginReq->only('email'))->with('error', 'Email hoặc mật khẩu quản trị viên không đúng.');
+        
 
-        $request->session()->regenerate();
+        $LoginReq->session()->regenerate();
 
         session([
-            'admin_id'    => $admin->maqt,
-            'admin_ten'   => $admin->hoten,
-            'admin_email' => $admin->email,
+            'admin_id'    => $adminRecord->maqt,
+            'admin_ten'   => $adminRecord->hoten,
+            'admin_email' => $adminRecord->email,
         ]);
 
-        return redirect()
-            ->route('admin.logtrangthai')
-            ->with('success', 'Đăng nhập quản trị viên thành công.');
+        return redirect()->route('admin.logtrangthai')->with('success', 'Đăng nhập quản trị viên thành công.');
     }
 
     public function logout_Admin(Request $request){
@@ -173,8 +161,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()
-            ->route('admin.login')
-            ->with('success', 'Đã đăng xuất khỏi trang quản trị.');
+        return redirect()->route('admin.login')->with('success', 'Đã đăng xuất khỏi trang quản trị.');
     }
 }

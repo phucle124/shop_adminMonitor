@@ -30,10 +30,10 @@ class Login_Admin_Request extends FormRequest
         ];
     }
 
-    public function validate_Value(Validator $validator){
+    public function withValidator(Validator $validator){
         $validator->after(function (Validator $validator){
 
-            $email = trim($this->input('email'));
+            $email = $this->input('email');
 
             //Email
             $validEmail = filter_var($email,FILTER_VALIDATE_EMAIL);

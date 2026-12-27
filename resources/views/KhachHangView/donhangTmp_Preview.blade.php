@@ -320,7 +320,7 @@
                 countdown();
                 setInterval(countdown, 1000);
                 checkStatus();
-                setInterval(checkStatus, 5000);
+                setInterval(checkStatus, 1000);
             });
 
         </script>

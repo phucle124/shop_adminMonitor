@@ -26,7 +26,7 @@ class VietQrAuthController extends Controller
             $password = config('services.vietqr.password', env('VIETQR_AUTH_PASSWORD'));
 
             if (empty($username) || empty($password)) {
-                throw new \Exception('Thiếu cấu hình VIETQR_AUTH_USERNAME hoặc VIETQR_AUTH_PASSWORD');
+                throw new \RuntimeException('Thiếu cấu hình VIETQR_AUTH_USERNAME hoặc VIETQR_AUTH_PASSWORD');
             }
 
             $response = Http::withBasicAuth($username, $password)
@@ -35,14 +35,14 @@ class VietQrAuthController extends Controller
                 ->post('https://dev.vietqr.org/vqr/api/token_generate', []);
 
             if ($response->failed()) {
-                throw new \Exception('Lấy token VietQR thất bại (HTTP ' . $response->status() . ') - Body: ' . $response->body());
+                throw new \RuntimeException('Lấy token VietQR thất bại (HTTP ' . $response->status() . ') - Body: ' . $response->body());
             }
 
             $data  = $response->json() ?? [];
             $token = $data['access_token'] ?? data_get($data, 'data.access_token');
 
             if (empty($token)) {
-                throw new \Exception('Không tìm thấy access_token trong phản hồi của VietQR');
+                throw new \RuntimeException('Không tìm thấy access_token trong phản hồi của VietQR');
             }
 
             Log::info('[VQR] Lấy Token VietQR thành công', [

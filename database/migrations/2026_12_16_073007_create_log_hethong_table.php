@@ -16,11 +16,11 @@ return new class extends Migration
             $table->id('malog_hethong')->autoIncrement();
 
             //Định danh UNIQUE mỗi bảng log con khác nhau
-            $table->string('ma_log', 50)->unique();
-            $table->string('loai_log', 20);
+            $table->string('ma_log', 191)->unique();
+            $table->string('loai_log', 50);
 
             $table->string('ma_doituong', 191)->nullable();
-            $table->unsignedBigInteger('makh')->nullable();
+            $table->string('makh',191)->nullable();
 
             // Dữ liệu log chỉ số + trạng thái
             $table->decimal('thoigian_xuly', 6, 2)->nullable();

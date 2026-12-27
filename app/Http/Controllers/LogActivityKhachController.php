@@ -63,12 +63,14 @@ class LogActivityKhachController extends Controller
         //
     }
 
+    
     public function ghiLogActKhach(string $makh, ?string $loai_hanhdong = null): void{
         LogActivityKhach::create([
             'makh' => $makh,
             'loai_hanhdong' => $loai_hanhdong,
         ]);
     }
+
 
     public function adminIndex(Request $request){
         

@@ -142,18 +142,18 @@ class KhachHangController extends Controller
 
 
     //Hàm chính thức lưu vào Database khi khách bấm "Xác nhận đặt hàng"
-    public function xacNhanDatHang(Request $request){
+    public function xacNhanDatHang(){
 
         $maKhachHang = (int) session('ma_khach_hang');
         
-        if ($maKhachHang <= 0) {
+        if ($maKhachHang <= 0) 
             return redirect()->route('login')->with('error', 'Vui lòng đăng nhập trước khi xác nhận đặt hàng!');
-        }
+        
 
         $donhangtmp = session('don_hang_tam');
-        if (!$donhangtmp) {
+        if (!$donhangtmp) 
             return redirect()->route('KhachHang.index')->with('error', 'Không tìm thấy dữ liệu đơn hàng tạm trong phiên làm việc!');
-        }
+        
 
         $donhangtmp_KH = $donhangtmp['khach_hang'];
         $donhangtmp_SP = $donhangtmp['san_pham'];
@@ -176,14 +176,15 @@ class KhachHangController extends Controller
             $soluongInput = $soLuongMua;
 
             $donHang = app(DonHangController::class)->buyNow(
-                $request,
                 $makhInput,
                 $maspInput,
                 $soluongInput
             );
 
-            Log::info('Kiểm tra donHang type', ['type' => get_debug_type($donHang)]);
+            //Log::info('Kiểm tra donHang type', ['type' => get_debug_type($donHang)]);
 
+            //Lấy ngay đối tượng đơn hàng mới được tạo ra. Vì phần tạo đơn hàng [Mua ngay ] trước đó có cùng scope. Mà đáng lẽ
+            // ...phần [$donHang = app(DonHangController::class)->buyNow] phải được cô lập phạm vi xử lý (để trả về đơn hàng trước)
             if (!$donHang instanceof DonHang) return $donHang;
 
             $qrInfo = null;
@@ -194,8 +195,7 @@ class KhachHangController extends Controller
             session()->forget('don_hang_tam');
 
             $donhang       = $donhangtmp;
-            $open_qr_modal = true;
-
+            $open_qr_modal = true;          //Flag mở popup (khi có mã qr đổ về FE)
 
 
             return view(
@@ -209,7 +209,7 @@ class KhachHangController extends Controller
                 'masp'    => $masp,
             ]);
 
-            return redirect()->back()->with('error', $e->getMessage());
+            return redirect()->back()->with('error', "Lỗi xác nhận đơn hàng");
         }
     }
 

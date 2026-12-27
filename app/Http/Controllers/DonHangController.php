@@ -73,62 +73,39 @@ class DonHangController extends Controller
         //
     }
 
-    public function buyNow(Request $req, int $makhInput, int $maspInput, int $soluongInput):DonHang {
+    public function buyNow(int $makhInput, int $maspInput, int $soluongInput):DonHang {
 
         $start = microtime(true);
-         
+ 
+        //Khởi tạo các biến hứng giá trị tham số
         $masp = 0;
         $sl_Mua = 0;
         $maKhachHang = 0;
+
+        //Biến dùng để tính tổng tiền
         $tongtien = 0.0;
 
 
-        //Nếu Thông tin "đơn hàng" và "chi tiết đơn hàng" => HỢP LỆ thì cập nhật vào biến nội bộ của hàm
-                                                        //=> KO thì đem đi validate dữ liệu
-
     // *Validate trong hàm buyNow này dùng để tránh việc thông tin đơn hàng (mã sp, số lượng) bị thay đổi đột ngột ngay sau khi bấm xác nhận đặt hàng 
-        if ($maspInput > 0) {
-            $masp = $maspInput;
-        } else {
-            $req->validate([
-                'masp' => 'required|exists:sanpham,masp',
-            ]);
-            $masp = (int) $req->input('masp');
-        }
+        
+        //Kiểm tra sản phẩm hợp lệ
+        if ($maspInput > 0) $masp = $maspInput; 
 
         $sp = SanPham::find($masp);
         if (!$sp) throw new \RuntimeException('Không tìm thấy sản phẩm !');
         
-
+        //Kiểm tra input hợp lệ còn lại
         if ($soluongInput > 0) $sl_Mua = $soluongInput;
-        else {
-            $req->validate([
-                'soluong_mua' => 'required|integer|min:1|max:' . $sp->soluong_tonkho,
-            ], [
-                'soluong_mua.max' => '!!![CẢNH BÁO]: không được mua vượt quá số lượng tồn kho là (' . $sp->soluong_tonkho . ') cái',
-            ]);
-            $sl_Mua = (int) $req->input('soluong_mua');
-        }
-
-
         if ($makhInput > 0) $maKhachHang = $makhInput;
-        else {
-            if ($req->filled('makh')) {
-                $maKhachHang = (int) $req->input('makh');
-            } else {
-                $maKhachHang = (int) session('ma_khach_hang');
-            }
-        }
 
-        if ($maKhachHang < 0) {
-            
+
+        if ($maKhachHang < 0) 
             throw new \RuntimeException('Vui lòng đăng nhập trước khi đặt hàng!');
-        }
+        
 
-        if ($sl_Mua > (int) $sp->soluong_tonkho) {
-            
+        if ($sl_Mua > (int) $sp->soluong_tonkho) 
             throw new \RuntimeException('Sản phẩm không đủ');
-        }
+        
 
         // Tổng tiền khách cần thanh toán (không voucher/khuyến mãi => giaban = dongia)
         $tongtien = (float) $sp->dongia * $sl_Mua;
@@ -182,7 +159,8 @@ class DonHangController extends Controller
 
             
         } catch (\Throwable $e) {
-            Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), [
+            Log::error('Lỗi ghi log chỉ số buyNow: ' . $e->getMessage(), 
+            [
                 'madh' => $donhang->madh,
             ]);
             throw $e;

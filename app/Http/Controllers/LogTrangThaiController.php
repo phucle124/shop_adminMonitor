@@ -27,13 +27,14 @@ class LogTrangThaiController extends Controller
         $khunggio = (int) $request->input('khunggio','');
      
 
-        $logs = app(QuanTriVienController::class)->dataTheoKhungGio($request, 'log_trangthai');
+        $logs = app(QuanTriVienController::class)->dataTheoKhungGio($khunggio, 'log_trangthai');
 
         if (in_array($loai, ['DON_HANG', 'GIAO_DICH_QR'], true)) {
             $logs->where('loai_doituong', $loai);
         }
 
-        if ($ma != '')  $logs->where('ma_doituong', 'like', "%$ma%");
+        //Lọc theo mã đơn hàng
+        if ($ma != '')  $logs->where('ma_doituong', 'like', "%$ma%")->where('loai_doituong','DON_HANG');
         
 
         $logs = $logs->orderBy('created_at')

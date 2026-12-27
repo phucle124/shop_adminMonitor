@@ -71,19 +71,17 @@ class LogExportController extends Controller
             ]);
 
             // In ra 1000 dòng, r in ra tiếp 2000 dòng ... n + 1000 (dòng tiếp theo từ [n + 1] -> [n + 1000])
-            $query->chunkById(1000, function ($rows) use ($handle) {
-                foreach ($rows as $row) {
-                    fputcsv($handle, [
-                        (int) $row->malog_tt,
-                        (string) $row->ma_doituong,
-                        (string) $row->loai_doituong,
-                        (string) $row->trangthai_dh,
-                        (string) $row->trangthai_tt,
-                        (string) $row->created_at,
-                        (string) $row->updated_at,
-                    ]);
-                }
-            }, 'malog_tt');
+            foreach ($query->cursor() as $row) {
+                fputcsv($handle, [
+                    $row->malog_tt,
+                    $row->ma_doituong,
+                    $row->loai_doituong,
+                    $row->trangthai_dh,
+                    $row->trangthai_tt,
+                    $row->created_at,
+                    $row->updated_at,
+                ]);
+            }
 
             fclose($handle);
         }, $fileName, [

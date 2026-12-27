@@ -56,9 +56,8 @@
                             @php
                                 $rawMa = (string) ($row->ma_doituong ?? '');
                                 $isQrLog = in_array($row->loai_log, ['PHAN_HOI_VIETQR', 'TRANG_THAI_GIAO_DICH_QR'], true);
-                                $madoituong = $isQrLog && str_contains($rawMa, 'VQR')
-                                    ? trim(\Illuminate\Support\Str::after($rawMa, 'VQR'))
-                                    : $rawMa;
+                                $madoituong = \Illuminate\Support\Str::after($rawMa, 'VQR');
+                                    
                             @endphp
                             <tr>
                                 <td class="mono-code">{{ $row->created_at }}</td>

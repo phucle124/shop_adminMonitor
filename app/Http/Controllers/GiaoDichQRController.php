@@ -156,11 +156,9 @@ class GiaoDichQRController extends Controller{
 
                 
 
-                if ($orderId <= 0 || $amount <= 0) {
-                    throw new \Exception(
-                        'Mã đơn hàng (madh) hoặc số tiền chuyển khoản QR không hợp lệ (orderId=' . $rawOrderId . ', amount=' . $amount . ')'
-                    );
-                }
+                if ($orderId <= 0 || $amount <= 0) 
+                    throw new \RuntimeException('Mã đơn hàng (madh) hoặc số tiền chuyển khoản QR không hợp lệ (orderId=' . $rawOrderId . ', amount=' . $amount . ')');
+                
             
                 $donHang = DonHang::with('chitiet_donhangs')
                     ->lockForUpdate()
@@ -168,7 +166,7 @@ class GiaoDichQRController extends Controller{
                     ->first();
 
                 if (!$donHang) {
-                    throw new \Exception('Đơn hàng #' . $orderId . ' không tồn tại!');
+                    throw new \RuntimeException('Đơn hàng #' . $orderId . ' không tồn tại!');
                 }
 
                 if ((string) $donHang->trangthai_thanhtoan === 'DA_THANH_TOAN') {
@@ -180,11 +178,11 @@ class GiaoDichQRController extends Controller{
                         'trangthai_donhang' => 'DA_HUY',
                     ]);
 
-                    throw new \Exception('Đơn hàng #' . $donHang->madh . ' đã quá thời hạn 15 phút, không thể ghi nhận thanh toán.');
+                    throw new \RuntimeException('Đơn hàng #' . $donHang->madh . ' đã quá thời hạn 15 phút, không thể ghi nhận thanh toán.');
                 }
 
                 if ((string) $donHang->trangthai_donhang === 'DA_HUY') {
-                    throw new \Exception('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
+                    throw new \RuntimeException('Đơn hàng #' . $donHang->madh . ' đang ở trạng thái DA_HUY.');
                 }
 
                 $soTienFloat  = (float) $amount;
@@ -210,7 +208,7 @@ class GiaoDichQRController extends Controller{
                         'FAILED'
                     );
 
-                    throw new \Exception('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
+                    throw new \RuntimeException('Số tiền chi trả nhỏ hơn số tiền đơn hàng yêu cầu');
                 }
 
                 $paidAt = now('Asia/Ho_Chi_Minh');
@@ -276,9 +274,10 @@ class GiaoDichQRController extends Controller{
         );
 
         return response()->json($res, 200);
-        } catch (\Exception $e) {
-            Log::error('Lỗi xử lý transactionSync VietQR', [
-                'message' => $e->getMessage(),
+        } catch (\RuntimeException $e) {
+
+            Log::error('Lỗi xử lý transactionSync VietQR'.$e->getMessage(), 
+            [
                 'orderId' => (string) ($callback->orderId ?? ''),
                 'file'    => $e->getFile(),
                 'line'    => $e->getLine(),
@@ -292,6 +291,7 @@ class GiaoDichQRController extends Controller{
     }
 
 
+    //Vừa cập nhật vào record vừa trả về cùng dữ liệu (thời điểm tạo và thời điểm hết hạn qr) đó ở cột trong bảng table
     public function capNhat_QR_Time(int $orderId): array{
 
         $qrCreatedAt = now('Asia/Ho_Chi_Minh');
@@ -308,14 +308,14 @@ class GiaoDichQRController extends Controller{
         ];
     }
 
-
+    //Hàm từ tài liệu của VietQR cung cấp
     private function respondWithError(ErrorResponse $errorResponse, int $statusCode = 400)
     {
         return response()->json($errorResponse, $statusCode);
     }
 
 
-
+    //Hàm tự tạo để gửi [request] tới [api giả lập thanh toán] => phía VietQR sẽ trả status vào api nội bộ chứa [hàm transactionSync] phía server của trang web
     public function testTransactionCallback(Request $request, VietQrAuthController $VqrAuthController)
     {
         try {

@@ -43,33 +43,13 @@
         <div class="main-wrapper">
             <main class="content">
                 <h1 class="page-heading">Tốc độ xử lý/Thời gian phản hồi</h1>
-
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-title">Bản ghi khớp lọc</div>
-                        <div class="stat-value">{{ (int) ($summary['count'] ?? 0) }}</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-title">Trung bình (ms)</div>
-                        <div class="stat-value">{{ $summary['avg'] ?? 0 }}</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-title">P95 (ms)</div>
-                        <div class="stat-value">{{ $summary['p95'] ?? 0 }}</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-title">Cao nhất (ms)</div>
-                        <div class="stat-value">{{ $summary['max'] ?? 0 }}</div>
-                    </div>
-                </div>
-
                 <section class="panel">
                     <form action="{{ route('admin.logchiso') }}" method="GET" class="filter-bar">
                         <select name="loai">
                             <option value="" {{ $loai === '' ? 'selected' : '' }}>-- Tất cả loại chỉ số --</option>
-                            @foreach ($metricTypes as $type)
-                                <option value="{{ $type }}" {{ $loai === $type ? 'selected' : '' }}>{{ $type }}</option>
-                            @endforeach
+                            <option value="TOCDO_XULY_DH" {{ $loai === 'TOCDO_XULY_DH' ? 'selected' : '' }}>Thời gian xử lý đơn hàng</option>
+                            <option value="RESPONSE_TIME_VQR_API" {{ $loai === 'RESPONSE_TIME_VQR_API' ? 'selected' : '' }}>Thời gian mã QR phản hồi</option>
+                            
                         </select>
 
                         <select name="khunggio">
@@ -100,7 +80,7 @@
                 
                                 </tr>
                             </thead>
-                            @forelse ($groupedLogs as $maNhom => $items)
+                            @forelse ($nhomLog as $maNhom => $items)
                                 <tbody>
                                     <tr class="group-row">
                                         <td colspan="4" class="mono-code">Nhóm: {{ $maNhom ?: 'KHONG_CO_MA_NHOM' }}</td>
@@ -120,7 +100,7 @@
                             @empty
                                 <tbody>
                                     <tr>
-                                        <td colspan="4" class="empty-cell">Chưa có bản ghi log_chiso khớp bộ lọc.</td>
+                                        <td>Chưa có bản ghi</td>
                                     </tr>
                                 </tbody>
                             @endforelse
