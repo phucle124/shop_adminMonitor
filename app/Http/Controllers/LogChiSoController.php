@@ -34,13 +34,14 @@ class LogChiSoController extends Controller
         $ma       = (string) $request->input('ma', '');
         $khunggio = (int) $request->input('khunggio', '');
 
-        dd('Loại chỉ số được chọn: ', $loai);
+        
 
         // Lấy query bảng log_chiso theo khung giờ
         $query = app(QuanTriVienController::class)->dataTheoKhungGio($khunggio, 'log_chiso');
 
         // Lọc theo loại
         if ($loai !== '') {
+            dd('Loại chỉ số được chọn: ', $loai);
             $query->where('loai_chiso', $loai);
         }
 
