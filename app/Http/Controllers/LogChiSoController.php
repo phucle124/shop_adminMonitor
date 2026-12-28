@@ -56,7 +56,7 @@ class LogChiSoController extends Controller
 
         //Phân trang
         $logs = LogChiSo::query()
-            ->fromSub($sub_query, 'sub_logs')   //Khi dùng sub query thì Laravel yêu cầu có dùng bí danh phục vụ cho việc render SQL
+            ->fromSub($sub_query, 'sub_logs')   //Khi dùng sub query thì Laravel yêu cầu có dùng bí danh phục vụ cho việc render qua raw SQL
             ->orderBy('created_at')
             ->paginate(10)
             ->withQueryString();

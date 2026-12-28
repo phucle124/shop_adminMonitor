@@ -151,6 +151,7 @@ class KhachHangController extends Controller
         
 
         $donhangtmp = session('don_hang_tam');
+        
         if (!$donhangtmp) 
             return redirect()->route('KhachHang.index')->with('error', 'Không tìm thấy dữ liệu đơn hàng tạm trong phiên làm việc!');
         

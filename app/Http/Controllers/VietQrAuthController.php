@@ -75,13 +75,13 @@ class VietQrAuthController extends Controller
             $token = $VQRController->getVietQrAccessToken();
 
             
-            $apiStart = hrtime(true);
+            $apiStart = microtime(true);
 
             //Gọi tới API $qrEndpoint tạo QR với payload là $info bằng METHOD POST
             //Và hứng "data" hoặc {"status" , "message"} vào biến $response
             $response = Http::withToken($token)->acceptJson()->timeout(15)->post($qrEndpoint, $info);
 
-            $apiEnd = hrtime(true);
+            $apiEnd = microtime(true);
 
             if ($response->failed()) {
 
@@ -97,7 +97,7 @@ class VietQrAuthController extends Controller
             $OrderID = $request->input('orderId');
             app(GiaoDichQRController::class)->capNhat_QR_Time($OrderID);
      
-            $Tgian_API_Response_MiliGiay = round(($apiEnd - $apiStart)/1000000 ,2);
+            $Tgian_API_Response_MiliGiay = round(($apiEnd - $apiStart) * 1000, 2);
             
             //Gán tạm biến hứng response
             $dataObject  = $response->json();
