@@ -41,7 +41,7 @@ class Login_KhachHang_Request extends FormRequest
             //Số điện thoại( kí tự số bắt đầu sau số 0 => cho giống với regex trong req Đăng ký)
             $validPhone = preg_match('/^0(3|5|7|8|9)\d{8}$/',$identifier);
 
-            if(!$validEmail || !$validPhone){
+            if(!$validEmail && !$validPhone){
 
                 dd(compact('raw', 'identifier', 'validEmail', 'validPhone'));
 
