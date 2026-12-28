@@ -90,13 +90,15 @@
                                     </tr>
                                     @foreach ($items as $item)
                                     @php
+                                        $rawMa = ($item->ma_dichvu ?? '');
                                         $donvi = strtolower($item->donvi);
+                                        $madichvu = \Illuminate\Support\Str::after($rawMa, 'VQR');
                                     @endphp
                                         <tr>
-                                            <td class="mono-code">{{ $item->created_at }}</td>
-                                            <td>{{ $item->ma_dichvu }}</td>
+                                            <td>{{ $item->created_at }}</td>
+                                            <td>{{ $madichvu }}</td>
                                             <td><span class="pill">{{ $item->loai_chiso }}</span></td>
-                                            <td class="mono-code val-exact">{{ $item->giatri }} {{$donvi}}</td>
+                                            <td>{{ $item->giatri }} {{$donvi}}</td>
                                             
                                         </tr>
                                     @endforeach

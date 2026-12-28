@@ -54,7 +54,7 @@
                     @else
                         @foreach ($logs as $row)
                             @php
-                                $rawMa = (string) ($row->ma_doituong ?? '');
+                                $rawMa = ($row->ma_doituong ?? '');
                                 $isQrLog = in_array($row->loai_log, ['PHAN_HOI_VIETQR', 'TRANG_THAI_GIAO_DICH_QR'], true);
                                 $madoituong = \Illuminate\Support\Str::after($rawMa, 'VQR');
                                     
