@@ -36,8 +36,8 @@ class Login_KhachHang_Request extends FormRequest
 
             //Email
             $validEmail = filter_var($identifier,FILTER_VALIDATE_EMAIL);
-            //Số điện thoại
-            $validPhone = preg_match('/^0[0,9]{9}$/',$identifier);
+            //Số điện thoại( kí tự số bắt đầu sau số 0 => cho giống với regex trong req Đăng ký)
+            $validPhone = preg_match('/^0(3|5|7|8|9)\d{8}$/',$identifier);
 
             if(!$validEmail || !$validPhone)
                 $validator->errors()->add( 'identifier','Email hoặc Số điện thoại không hợp lệ',);
