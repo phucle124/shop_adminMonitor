@@ -11,7 +11,7 @@ class LogExportController extends Controller
 {
 
 
-    public function export_LogTT(Request $request): StreamedResponse{
+    public function export_LogTT(): StreamedResponse{
 
         $query = DB::table('log_trangthai')->select([
                 'malog_tt',
@@ -23,33 +23,6 @@ class LogExportController extends Controller
                 'updated_at',
             ]);
 
-        // Lọc theo loại đối tượng DON_HANG hoặc GIAO_DICH_QR
-        if ($request->filled('loai_doituong')) {
-            $loai = (string) $request->string('loai_doituong');
-            if (in_array($loai, ['DON_HANG', 'GIAO_DICH_QR'], true)) {
-                $query->where('loai_doituong', $loai);
-            }
-        }
-
-        // Lọc theo mã đối tượng (madh hoặc mã tra cứu QR)
-        if ($request->filled('ma_doituong')) {
-            $ma = (string) $request->string('ma_doituong');
-            $query->where('ma_doituong', '=', $ma);
-        }
-
-
-        
-        // Lọc theo khoảng ngày (tận dụng index scan đã thêm trong db)
-
-        //Thời điểm cũ nhất
-        if ($request->filled('from')) {
-            $query->where('created_at', '>=', $request->date('from')->startOfDay());
-        }
-
-        //Thời điểm gần đây nhất
-        if ($request->filled('to')) {
-            $query->where('created_at', '<=', $request->date('to')->endOfDay());
-        }
 
         $fileName = 'log-trangthai-' . now()->format('Y-m-d_H-i-s') . '.csv';
 
@@ -70,7 +43,7 @@ class LogExportController extends Controller
                 'Ngày cập nhật',
             ]);
 
-            // In ra 1000 dòng, r in ra tiếp 2000 dòng ... n + 1000 (dòng tiếp theo từ [n + 1] -> [n + 1000])
+            // In ra mỗi 1000 dòng
             foreach ($query->cursor() as $row) {
                 fputcsv($handle, [
                     $row->malog_tt,
@@ -90,8 +63,6 @@ class LogExportController extends Controller
             'Cache-Control' => 'max-age=0, no-cache, must-revalidate, private',
         ]);
     }
-
-
 
     
 }
