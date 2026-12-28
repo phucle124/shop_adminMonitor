@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         // $this->configureDefaults();
         Schema::defaultStringLength(191);
 
+        //Bắt buộc ép url dự án thành đường dẫn https thay vì mặc định là http (khi không có phần này)
         if ($this->app->environment('production') || str_starts_with((string)config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }

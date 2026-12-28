@@ -29,7 +29,7 @@
 
             <div class="form-field">
                 <label>Email/Số điện thoại: </label>
-                <input type="text" name="identifier" value="{{ old('identifier') }}">
+                <input type="text" name="identifier" value="{{ old('identifier') }} required">
                 @error('identifier')
                     <span class="err-message">{{ $message }}</span>
                 @enderror
@@ -45,7 +45,7 @@
 
             <div class="form-field">
                 <label>Giới tính: </label>
-                <select name="gioitinh">
+                <select name="gioitinh" required>
                     <option value="">-- Chọn giới tính --</option>
                     <option value="NAM" {{ old('gioitinh') === 'NAM' ? 'selected' : '' }}>Nam</option>
                     <option value="NU" {{ old('gioitinh') === 'NU' ? 'selected' : '' }}>Nữ</option>

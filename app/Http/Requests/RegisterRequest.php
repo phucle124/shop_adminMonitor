@@ -112,7 +112,7 @@ class RegisterRequest extends FormRequest
     }
 
 
-    // Helper lấy dữ liệu đã chuẩn hóa sau khi validate pass
+    // Ghi chú: Cần Gói lại thành component để Dùng cho các dự án sau này
     public function isEmail(): bool{
 
         $identifier = (string) $this->input('identifier');

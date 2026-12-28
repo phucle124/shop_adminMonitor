@@ -71,6 +71,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/log-chiso',[LogChiSoController::class, 'adminIndex'])->name('admin.logchiso');
         Route::get('/log-he-thong', [LogHeThongController::class, 'index'])->name('admin.loghethong');
         Route::get('/logTT/export', [LogExportController::class, 'export_LogTT'])->name('logTT.export');
+        Route::get('/logActKhach/export', [LogExportController::class, 'export_LogActKhach'])->name('logActKH.export');
+        
     });
     
 

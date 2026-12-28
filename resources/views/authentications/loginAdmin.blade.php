@@ -26,28 +26,16 @@
             @csrf
 
             <div class="form-field">
-                <label for="email">Email:</label>
-                <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value="{{ old('email') }}"
-                    required
-                    autofocus
-                >
+                <label>Email:</label>
+                <input type="email" name="email" value="{{ old('email') }}" required>
                 @error('email')
                     <span class="err-message">{{ $message }}</span>
                 @enderror
             </div>
 
             <div class="form-field">
-                <label for="matkhau">Mật khẩu:</label>
-                <input
-                    id="matkhau"
-                    type="password"
-                    name="matkhau"
-                    required
-                >
+                <label>Mật khẩu:</label>
+                <input type="password" name="matkhau" required>
                 @error('matkhau')
                     <span class="err-message">{{ $message }}</span>
                 @enderror
