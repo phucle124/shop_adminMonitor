@@ -17,13 +17,13 @@ class VietQrAuthController extends Controller
     //
     //Lấy token từ api của VietQR với method POST
     public function getVietQrAccessToken(): string {
+
         Cache::forget('vietqr_access_token');
 
         return Cache::remember('vietqr_access_token', now()->addMinutes(50), function () {
-            // Nên khai báo trong config/services.php:
-            // 'vietqr' => ['username' => env('VIETQR_AUTH_USERNAME'), 'password' => env('VIETQR_AUTH_PASSWORD')]
-            $username = config('services.vietqr.username', env('VIETQR_AUTH_USERNAME'));
-            $password = config('services.vietqr.password', env('VIETQR_AUTH_PASSWORD'));
+  
+            $username = config('services.vietqr.username');
+            $password = config('services.vietqr.password');
 
             if (empty($username) || empty($password)) {
                 throw new \RuntimeException('Thiếu cấu hình VIETQR_AUTH_USERNAME hoặc VIETQR_AUTH_PASSWORD');
