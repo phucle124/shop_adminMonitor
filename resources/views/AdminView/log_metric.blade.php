@@ -77,6 +77,7 @@
                             <thead>
                                 <tr>
                                     <th>Thời gian</th>
+                                    <th>Mã sự kiện/dịch vụ</th>
                                     <th>Loại chỉ số</th>
                                     <th>Giá trị cụ thể</th>
                 
@@ -93,6 +94,7 @@
                                     @endphp
                                         <tr>
                                             <td class="mono-code">{{ $item->created_at }}</td>
+                                            <td>{{ $item->ma_dichvu }}</td>
                                             <td><span class="pill">{{ $item->loai_chiso }}</span></td>
                                             <td class="mono-code val-exact">{{ $item->giatri }} {{$donvi}}</td>
                                             
