@@ -39,7 +39,7 @@ class VietQrAuthController extends Controller
             }
 
             $data  = $response->json() ?? [];
-            $token = $data['access_token'] ?? data_get($data, 'data.access_token');
+            $token = $data['access_token'];
 
             if (empty($token)) {
                 throw new \RuntimeException('Không tìm thấy access_token trong phản hồi của VietQR');
