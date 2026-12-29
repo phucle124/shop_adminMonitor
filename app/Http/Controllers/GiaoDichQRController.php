@@ -173,6 +173,7 @@ class GiaoDichQRController extends Controller{
                     return $maTraCuuQr;
                 }
 
+                //Giả  lập Hủy Đơn hàng
                 if (!empty($donHang->qr_expires_at) && now()->greaterThan($donHang->qr_expires_at)) {
                     DonHang::where('madh', (int) $donHang->madh)->update([
                         'trangthai_donhang' => 'DA_HUY',

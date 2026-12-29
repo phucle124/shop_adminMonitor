@@ -186,7 +186,7 @@ class KhachHangController extends Controller
 
             //Lấy ngay đối tượng đơn hàng mới được tạo ra. Vì phần tạo đơn hàng [Mua ngay ] trước đó có cùng scope. Mà đáng lẽ
             // ...phần [$donHang = app(DonHangController::class)->buyNow] phải được cô lập phạm vi xử lý (để trả về đơn hàng trước)
-            if (!$donHang instanceof DonHang) return $donHang;
+            // if (!$donHang instanceof DonHang) return $donHang;
 
             $qrInfo = null;
             $qrLink = null;
