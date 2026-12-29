@@ -250,7 +250,7 @@ class KhachHangController extends Controller
     {
         //
 
-        session()->forget('don_hang_tam');
+        if(session()->has('don_hang_tam'))  session()->forget('don_hang_tam');
 
         return redirect()->route('sanphamIntroduce.index')->with('message', 'Đơn hàng đã hủy. Bạn được chuyển về trang Products');
     }

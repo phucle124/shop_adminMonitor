@@ -20,7 +20,7 @@
             @csrf
             <div class="form-field">
                 <label>Email/Số điện thoại: </label>
-                <input type="text"  name="identifier" value="{{ old('identifier') }} required">
+                <input type="text"  name="identifier" value="{{ old('identifier') }}">
                 @error('identifier')
                     <span class="err-message">{{ $message }}</span>
                 @enderror
@@ -28,7 +28,7 @@
 
             <div class="form-field">
                 <label>Mật khẩu: </label>
-                <input type="password" name="matkhau" required>
+                <input type="password" name="matkhau">
                 @error('matkhau')
                     <span class="err-message">{{ $message }}</span>
                 @enderror
