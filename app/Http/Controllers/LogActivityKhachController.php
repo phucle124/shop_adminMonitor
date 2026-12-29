@@ -77,13 +77,22 @@ class LogActivityKhachController extends Controller
         $loai = $request->input('loai');
         $ma   = (string) $request->input('ma');
 
+        $query = LogActivityKhach::query();
+
+        if ($loai === 'LOGIN_SUCCESS' || $loai === 'LOGIN_FAILED') {
+            $query->where('loai_hanhdong', $loai);
+        }
+
+        if ($ma !== '') {
+            $query->where('ma_kh', 'like', "%$ma%");
+        }
+
+        // Lấy 50 bản ghi mới nhất vào sub query (query con/phụ)
+        $sub_query = (clone $query)->orderByDesc('created_at')->limit(50);
+
+        // Phân trang
         $logs = LogActivityKhach::query()
-            ->when(in_array($loai, ['LOGIN_SUCCESS', 'LOGIN_FAILED'], true), function ($q) use ($loai) {
-                $q->where('loai_hanhdong', $loai);
-            })
-            ->when($ma !== '', function ($q) use ($ma) {
-                $q->where('ma_kh', 'like', '%' . $ma . '%');
-            })
+            ->fromSub($sub_query, 'sub_logs') // Khi dùng sub query thì Laravel yêu cầu có dùng bí danh phục vụ cho việc render qua raw SQL
             ->orderBy('created_at')
             ->paginate(10)
             ->withQueryString();
