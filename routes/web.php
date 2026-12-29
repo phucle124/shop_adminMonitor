@@ -47,7 +47,7 @@ Route::middleware('khach.auth')->group(function () {
     Route::post('/khach-hang/tao-donhang-tmp', [KhachHangController::class, 'DonHangTmp'])->name('donhangtmp.post');
     Route::get('/khach-hang/xem-lai-don-hang', [KhachHangController::class, 'xemLaiDonHang'])->name('donhangtmp.preview');
     Route::post('/khach-hang/xac-nhan-don-hang', [KhachHangController::class, 'xacNhanDatHang'])->name('donhang.confirm');
-    Route::post('/khach-hang/huy-don-hang', [KhachHangController::class, 'HuyDatHang'])->name('donhangtmp.cancel');
+    Route::get('/khach-hang/huy-don-hang', [KhachHangController::class, 'HuyDatHang'])->name('donhangtmp.cancel');
     Route::get('/khach-hang/don-hang/{madh}/trang-thai', [KhachHangController::class, 'kiemTraTrangThaiDonHang'])->name('khachhang.donhang.trang-thai');
     Route::post('/don-hang/create', [DonHangController::class, 'buyNow'])->name('donhang.buy-now');
 });
